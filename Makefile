@@ -1,7 +1,7 @@
 PROJECT_DIR := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
 BIOME := @biomejs/biome@2.4.10
 SHELLCHECK := docker run --rm -v $(PROJECT_DIR)/scripts:/mnt:ro,z -w /mnt koalaman/shellcheck:v0.10.0
-EILE_VERSION ?= v0.1.2
+EILE_VERSION ?= v0.1.3
 EILE_BIN := $(PROJECT_DIR)/.eile/bin/cms
 EILE_CMS ?= $(EILE_BIN)
 EILE_DB ?= $(PROJECT_DIR)/.eile/dev.db
