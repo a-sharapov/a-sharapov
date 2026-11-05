@@ -22,6 +22,8 @@
       "!**/bot/data",
       "!**/web/static",
       "!**/web/src/lib/components/@Viewer/Video/clips.json",
+      "!**/site/pages",
+      "!**/site/forms/*.html",
       "!**/*.min.js",
       "!**/*.min.css"
     ]

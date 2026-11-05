@@ -1,0 +1,11 @@
+[
+  {
+    "name": "keywords",
+    "label": "Ключевые слова (3–5 фраз из текста страницы)",
+    "type": "text",
+    "options": [],
+    "defaultValue": null,
+    "inherit": false,
+    "templates": ["Card", "Resume", "Services", "Contacts"]
+  }
+]

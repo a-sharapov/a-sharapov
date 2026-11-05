@@ -6,6 +6,7 @@ import {
   Texture,
   TextureLoader,
 } from 'three';
+import { ASSETS } from '#lib/common/constants.ts';
 import { createNoiseTexture } from '../textures';
 
 export var CERAMIC = {
@@ -60,7 +61,7 @@ export var useWood = (geometry: BufferGeometry) => {
   const _catch = (error: unknown) =>
     void console.error('useWood: фактура дуба не загрузилась', error);
   (_oak ??= new TextureLoader()
-    .loadAsync('/textures/oak.jpg')
+    .loadAsync(`${ASSETS}/textures/oak.jpg`)
     .then((loaded) => loaded.source)).then(_handle, _catch);
   onDestroy(() => void ((alive = false), wood.dispose()));
   return wood;

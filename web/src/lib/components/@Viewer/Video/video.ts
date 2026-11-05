@@ -1,3 +1,4 @@
+import { ASSETS } from '#lib/common/constants.ts';
 import type {
   ContactKind,
   ContactRecord,
@@ -89,7 +90,8 @@ export var clipUrl = (
   manifest: Manifest = VIDEO
 ) =>
   ((path) =>
-    ((version) => `/video/${path}.webm${version ? `?v=${version}` : ''}`)(
+    ((version) =>
+      `${ASSETS}/video/${path}.webm${version ? `?v=${version}` : ''}`)(
       manifest.versions[path]
     ))(`${variant}/${theme}/${name}`);
 

@@ -1,0 +1,23 @@
+{
+  "title": "Заявка",
+  "submitLabel": "Отправить заявку",
+  "successText": "Получил. Отвечу в течение дня на указанный контакт.",
+  "successPage": null,
+  "subject": "Заявка с сайта: {topic}",
+  "channels": null,
+  "retentionDays": 365,
+  "minSeconds": 3,
+  "allowLinks": true,
+  "proof": "standard",
+  "goal": "",
+  "storeClientInfo": false,
+  "confirmation": {
+    "enabled": false,
+    "field": "",
+    "subject": "",
+    "text": ""
+  },
+  "webhook": {
+    "url": ""
+  }
+}

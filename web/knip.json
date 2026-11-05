@@ -5,7 +5,9 @@
     "src/hooks.server.ts",
     "src/params.ts",
     "src/__tests__/**/*.test.ts",
-    "src/__tests__/preload/*.ts"
+    "src/__tests__/preload/*.ts",
+    "src/client/main.svelte.ts",
+    "vite.eile.config.ts"
   ],
   "project": ["src/**/*.{ts,svelte}"],
   "ignoreUnresolved": ["^\\$app/"]

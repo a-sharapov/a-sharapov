@@ -19,10 +19,14 @@ CADDY := docker run --rm -v $(PROJECT_DIR)/proxy:/etc/caddy:ro,z
 SHELLCHECK := docker run --rm -v $(PROJECT_DIR)/scripts:/mnt:ro,z -w /mnt koalaman/shellcheck:v0.10.0
 BIOME := @biomejs/biome@2.4.10
 APP := web bot cms
+EILE_CMS ?= cms
+EILE_DB ?= $(PROJECT_DIR)/.eile/dev.db
+EILE_PORT ?= 5704
+EILE_DEV := bun $(PROJECT_DIR)/scripts/eile/dev.ts --cms $(EILE_CMS) --db $(EILE_DB)
 
 .PHONY: help dot-env env env-check run deploy rerun recreate-web stop clean logs \
 	cms-seed cms-admin proxy-reload video check check-lint check-bot check-web check-compose check-proxy \
-	check-deploy check-images
+	check-deploy check-images eile-build eile-db eile-push eile-run
 
 help: ## Список команд
 	@grep -E '^[a-z-]+:.*## ' $(PROJECT_DIR)/Makefile | sed 's/:.*## /\t/' | expand -t 16
@@ -77,6 +81,18 @@ proxy-reload: ## Перечитать Caddyfile без перезапуска pr
 video: ## Клипы видеоверсии из dev-сцены (make run, Chrome и GPU); ONLY=intro,intro-resume THEME=light
 	@cd $(PROJECT_DIR)/scripts/video && bun install --frozen-lockfile --silent && \
 	    bun record.ts $(if $(ONLY),--only $(ONLY)) $(if $(THEME),--theme $(THEME))
+
+eile-build: ## Eile: клиентские скрипты (site/scripts) и сгенерированные компоненты пакета site/
+	@bun $(PROJECT_DIR)/scripts/eile/client.ts && bun $(PROJECT_DIR)/scripts/eile/package.ts
+
+eile-db: eile-build ## Eile: новая dev-база из пакета site/ и медиатеки web/static (прежняя удаляется); EILE_CMS=путь к cms
+	@$(EILE_DEV) db
+
+eile-push: eile-build ## Eile: элементы site/ и медиатека в dev-базу — сервер на ней подхватит сам
+	@$(EILE_DEV) push
+
+eile-run: ## Eile: сайт и менеджер на :5704 (EILE_PORT)
+	@$(EILE_CMS) --db $(EILE_DB) --port $(EILE_PORT)
 
 check: check-lint check-bot check-web check-compose check-proxy check-deploy ## Все проверки (как CI; образы — check-images)
 

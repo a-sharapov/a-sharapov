@@ -4,6 +4,11 @@ export var RETIRED_LOCALES = ['en'] as const;
 
 export var DEFAULT_LOCALE = 'ru' as const;
 
+export var ASSETS: string =
+  typeof import.meta.env === 'undefined'
+    ? ''
+    : (import.meta.env.VITE_ASSETS ?? '');
+
 export var SITE_ORIGIN = 'https://a-sharapov.com' as const;
 
 export var REDIRECTS: Record<string, string> = {

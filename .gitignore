@@ -15,3 +15,12 @@ _TMP/
 *.log
 .DS_Store
 .deploy/
+web/.eile/
+site/scripts/
+.eile/
+site/media/
+site/components/Styles.svelte
+site/components/Fonts.svelte
+site/components/Svg.svelte
+site/components/Art.svelte
+site/components/ShellInit.svelte

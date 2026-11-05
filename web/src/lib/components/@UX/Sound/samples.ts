@@ -1,3 +1,4 @@
+import { ASSETS } from '#lib/common/constants.ts';
 import { dB } from './cues';
 import type { Cue } from './voices';
 
@@ -30,7 +31,7 @@ export type Bank = Map<SampleName, Clip[]>;
 
 export type SampleCue = { sample: SampleName; level: number; rate?: number };
 
-export var SAMPLE_BASE = '/sounds';
+export var SAMPLE_BASE = `${ASSETS}/sounds`;
 
 export var SAMPLE_FILES: Record<SampleName, string[]> = {
   'paper-lift': ['paper-lift-1', 'paper-lift-2'],

@@ -1,0 +1,242 @@
+{
+  "format": 2,
+  "name": "a-sharapov",
+  "title": "Александр Шарапов",
+  "summary": "Сайт-визитка: 3D-стол с визиткой и страницы на листах",
+  "language": "ru",
+  "siteName": "Александр Шарапов",
+  "description": "Разработчик полного цикла с 2010 года: имиджевые 3D сайты и конфигураторы, ИИ-ассистенты по вашей базе знаний, веб-приложения и сайты. Работаю лично.",
+  "settings": {
+    "contacts": {
+      "value": "phone | +375 (44) 570 · 570 · 2 | tel:+375445705702\nphone | +375 (29) 570 · 570 · 2 | tel:+375295705702\n\ntelegram | @asharapov | https://t.me/asharapov\nemail | mail@a-sharapov.com | mailto:mail@a-sharapov.com\n\nlinkedin | LinkedIn | https://www.linkedin.com/in/sharapov-alexander/\ngithub | GitHub | https://github.com/a-sharapov",
+      "note": "Контакты: строка — «вид | подпись | ссылка» (вид: phone, telegram, email, linkedin, github), пустая строка — новая группа"
+    },
+    "section": {
+      "value": "@{ru}",
+      "note": "Раздел с внутренними страницами (/ru/…): меню — главная и его страницы"
+    },
+    "privacy": {
+      "value": "@{privacy}",
+      "note": "Страница политики данных: ссылка в подвале и в согласии формы"
+    },
+    "contactsPage": {
+      "value": "@{contacts}",
+      "note": "Страница контактов: ссылка «Обратитесь ко мне» на визитке"
+    }
+  },
+  "translations": {
+    "meta_title": "Александр Шарапов — 3D-сайты и внедрение ИИ для бизнеса",
+    "meta_description": "Разработчик полного цикла с 2010 года: имиджевые 3D сайты и конфигураторы, ИИ-ассистенты по вашей базе знаний, веб-приложения и сайты. Работаю лично.",
+    "meta_keywords": "имиджевый 3D сайт, 3D конфигуратор, внедрение ИИ, AI-консультант, веб-разработчик полного цикла",
+    "profile_name": "Александр Шарапов",
+    "profile_role": "Веб-разработчик полного цикла",
+    "profile_tagline": "Если бизнесу нужен имидж",
+    "profile_taglineHover": "Обратитесь ко мне",
+    "a11y_navigation": "Основное меню",
+    "a11y_openMenu": "Открыть меню",
+    "a11y_closeMenu": "Закрыть меню",
+    "a11y_theme": "Вечерняя тема",
+    "a11y_sound": "Звук стола",
+    "a11y_flipCard": "Перевернуть визитку",
+    "a11y_scene": "3D-сцена",
+    "a11y_skip": "Перейти к содержанию",
+    "scene_loading": "Раскладываю стол…",
+    "scene_lite_slow": "Сцена грузится дольше обычного",
+    "scene_lite_switch": "Включить облегчённую 2D-версию",
+    "scene_choice_title": "Как показать сайт?",
+    "scene_choice_lead": "Похоже, у этого устройства нет отдельной видеокарты — живая сцена может идти рывками.",
+    "scene_choice_recommended": "Рекомендую",
+    "scene_choice_video_title": "2D-версия",
+    "scene_choice_video_text": "Та же сцена, записанная в видео: плавно даже на слабом ноутбуке и без нагрузки на видеокарту.",
+    "scene_choice_video_action": "Включить 2D",
+    "scene_choice_live_title": "3D-сцена",
+    "scene_choice_live_text": "Живая сцена: свет, тени и отражения в реальном времени считает ваша видеокарта.",
+    "scene_choice_live_action": "Включить 3D",
+    "scene_choice_note": "Режим можно сменить в любой момент — кубик в шапке сайта.",
+    "footer_copyleft": "Александр Шарапов — веб-разработчик полного цикла",
+    "footer_privacy": "Политика обработки данных",
+    "form_topic_label": "Тема беседы",
+    "form_topic_variants": "Имиджевый 3D сайт\nИнтеграция ИИ\nСайт или веб-приложение\nПоддержка и доработка\nВакансия\nДругое",
+    "form_contact_label": "Как с вами связаться",
+    "form_contact_hint": "Например: telegram @username или почта",
+    "form_message_label": "Коротко о задаче",
+    "form_message_hint": "Что нужно сделать, к какому сроку, есть ли примеры",
+    "form_terms": "Согласен на обработку контакта и сообщения для ответа на заявку, в том числе на пересылку заявки мне в Telegram.",
+    "form_submit": "Отправить заявку",
+    "form_sending": "Отправляю…",
+    "form_successTitle": "Сообщение отправлено",
+    "form_success": "Получил. Отвечу в течение дня на указанный контакт.",
+    "form_errorTitle": "Произошла ошибка",
+    "form_error": "Не получилось отправить. Попробуйте ещё раз или напишите в Telegram.",
+    "form_policy": "Политика обработки данных",
+    "form_errors_required": "Заполните",
+    "form_errors_topic": "Выберите тему",
+    "form_errors_terms": "Отметьте согласие",
+    "error_notFound_title": "Страница не найдена",
+    "error_notFound_text": "Такой страницы нет. Зато есть стол, на столе — планшет, на планшете — стол…",
+    "error_notFound_home": "Вернуться к визитке",
+    "seo_alternateName": "Alexander Sharapov",
+    "seo_givenName": "Александр",
+    "seo_familyName": "Шарапов",
+    "seo_knowsAbout": "Разработка полного цикла\nИмиджевые 3D сайты и конфигураторы\nThree.js и WebGPU\nИнтеграция ИИ и LLM\nRAG и ИИ-агенты\nSvelte и Astro\nСистемная аналитика\nВеб-приложения\nDevOps\nЛоготипы и айдентика",
+    "seo_covers_index": "3D-стол с визиткой Александра Шарапова",
+    "seo_covers_cv": "Резюме Александра Шарапова на рабочем столе",
+    "seo_covers_services": "Скетчбук с услугами: имиджевые 3D сайты и интеграция ИИ",
+    "seo_covers_contacts": "Лист с формой заявки на рабочем столе",
+    "seo_llms_pages": "Страницы",
+    "seo_llms_contacts": "Контакты",
+    "seo_llms_full": "Полный текст сайта",
+    "seo_kinds_phone": "Телефон",
+    "seo_kinds_telegram": "Telegram",
+    "seo_kinds_email": "Почта",
+    "seo_kinds_linkedin": "LinkedIn",
+    "seo_kinds_github": "GitHub"
+  },
+  "redirects": [
+    {
+      "from": "/cv",
+      "to": "[~@{cv}~]",
+      "note": "короткий адрес старого сайта"
+    },
+    {
+      "from": "/services",
+      "to": "[~@{services}~]",
+      "note": "короткий адрес старого сайта"
+    },
+    {
+      "from": "/contacts",
+      "to": "[~@{contacts}~]",
+      "note": "короткий адрес старого сайта"
+    },
+    {
+      "from": "/privacy",
+      "to": "[~@{privacy}~]",
+      "note": "короткий адрес старого сайта"
+    },
+    {
+      "from": "/index",
+      "to": "/",
+      "note": "главная"
+    },
+    {
+      "from": "/ru/index",
+      "to": "/",
+      "note": "главная"
+    },
+    {
+      "from": "/en",
+      "to": "/",
+      "note": "английской версии больше нет"
+    },
+    {
+      "from": "/en/index",
+      "to": "/",
+      "note": "английской версии больше нет"
+    },
+    {
+      "from": "/en/*",
+      "to": "/ru/*",
+      "note": "английской версии больше нет"
+    }
+  ],
+  "pages": [
+    {
+      "key": "index",
+      "title": "Визитка",
+      "longTitle": "Александр Шарапов — 3D-сайты и внедрение ИИ для бизнеса",
+      "description": "Разработчик полного цикла с 2010 года: имиджевые 3D сайты и конфигураторы, ИИ-ассистенты по вашей базе знаний, веб-приложения и сайты. Работаю лично.",
+      "template": "Card",
+      "contentFile": "pages/index.html",
+      "fields": {
+        "keywords": "Александр Шарапов, разработчик полного цикла, имиджевый 3D сайт, внедрение ИИ, веб-приложения"
+      },
+      "socialImage": "images/og/index.jpg",
+      "alias": "index"
+    },
+    {
+      "key": "ru",
+      "title": "ru",
+      "alias": "ru",
+      "template": "Resume",
+      "kind": "link",
+      "linkTo": "/",
+      "hiddenFromMenu": true,
+      "searchable": false,
+      "children": [
+        {
+          "key": "cv",
+          "title": "CV",
+          "longTitle": "Резюме — Александр Шарапов, разработчик полного цикла",
+          "description": "Резюме Александра Шарапова: разработчик полного цикла с 2010 года, ведёт проект один в тандеме с LLM — от архитектуры до сопровождения. Также дизайн и айдентика.",
+          "template": "Resume",
+          "contentFile": "pages/cv.html",
+          "fields": {
+            "keywords": "резюме разработчика, разработчик полного цикла, разработка с LLM, Principal Software Engineer, дизайн и айдентика"
+          },
+          "socialImage": "images/og/cv.jpg",
+          "alias": "cv"
+        },
+        {
+          "key": "services",
+          "title": "Услуги",
+          "longTitle": "Услуги — имиджевые 3D сайты и внедрение ИИ для бизнеса",
+          "description": "Имиджевые 3D сайты и конфигураторы, где покупатель сам собирает товар, и ИИ для заявок, документов и поддержки. А ещё веб-приложения, сайты и DevOps.",
+          "template": "Services",
+          "contentFile": "pages/services.html",
+          "fields": {
+            "keywords": "имиджевый 3D сайт, 3D конфигуратор, интеграция ИИ, ИИ-ассистент, веб-приложения"
+          },
+          "socialImage": "images/og/services.jpg",
+          "alias": "services"
+        },
+        {
+          "key": "contacts",
+          "title": "Контакты",
+          "longTitle": "Контакты — Александр Шарапов, 3D-сайты и внедрение ИИ",
+          "description": "Напишите в Telegram, на почту или через форму — отвечу лично. Имиджевые 3D сайты, интеграция ИИ, сайты и веб-приложения.",
+          "template": "Contacts",
+          "contentFile": "pages/contacts.html",
+          "fields": {
+            "keywords": "связаться с разработчиком, заявка на разработку, имиджевый 3D сайт, интеграция ИИ"
+          },
+          "socialImage": "images/og/contacts.jpg",
+          "alias": "contacts"
+        },
+        {
+          "key": "privacy",
+          "title": "Политика обработки данных",
+          "longTitle": "Политика обработки данных — Александр Шарапов",
+          "description": "Какие данные собирает сайт, зачем, кому передаёт, сколько хранит и как их получить или удалить — по требованиям GDPR.",
+          "template": "Resume",
+          "contentFile": "pages/privacy.html",
+          "fields": {
+            "keywords": "политика обработки данных, персональные данные, GDPR"
+          },
+          "alias": "privacy",
+          "hiddenFromMenu": true
+        }
+      ]
+    },
+    {
+      "key": "webmanifest",
+      "title": "site.webmanifest",
+      "alias": "site.webmanifest",
+      "template": "Resume",
+      "contentType": "application/manifest+json",
+      "hiddenFromMenu": true,
+      "searchable": false,
+      "content": "{\n  \"name\": \"Александр Шарапов — 3D-сайты и внедрение ИИ\",\n  \"short_name\": \"a-sharapov\",\n  \"description\": \"Разработчик полного цикла: имиджевые 3D сайты и конфигураторы, интеграция ИИ, веб-приложения.\",\n  \"lang\": \"ru\",\n  \"start_url\": \"/\",\n  \"icons\": [\n    {\n      \"src\": \"/media/favicon.svg\",\n      \"sizes\": \"any\",\n      \"type\": \"image/svg+xml\"\n    },\n    {\n      \"src\": \"/media/icon-192.png\",\n      \"sizes\": \"192x192\",\n      \"type\": \"image/png\"\n    },\n    {\n      \"src\": \"/media/icon-512.png\",\n      \"sizes\": \"512x512\",\n      \"type\": \"image/png\"\n    },\n    {\n      \"src\": \"/media/icon-512.png\",\n      \"sizes\": \"512x512\",\n      \"type\": \"image/png\",\n      \"purpose\": \"maskable\"\n    }\n  ],\n  \"theme_color\": \"#efebe5\",\n  \"background_color\": \"#efebe5\",\n  \"display\": \"standalone\"\n}\n"
+    },
+    {
+      "key": "not-found",
+      "title": "Страница не найдена",
+      "alias": "404",
+      "template": "NotFound",
+      "hiddenFromMenu": true,
+      "searchable": false,
+      "content": ""
+    }
+  ],
+  "home": "index",
+  "notFound": "not-found"
+}
