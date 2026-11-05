@@ -13,13 +13,9 @@
       "**",
       "!!**/node_modules",
       "!!**/dist",
-      "!!**/.svelte-kit",
-      "!!**/web/build",
       "!**/coverage",
       "!**/_TMP",
       "!**/_tmp",
-      "!**/cms/pb_data",
-      "!**/bot/data",
       "!**/web/static",
       "!**/web/src/lib/components/@Viewer/Video/clips.json",
       "!**/site/pages",
@@ -275,23 +271,6 @@
           },
           "performance": {
             "noAccumulatingSpread": "off"
-          }
-        }
-      }
-    },
-    {
-      "includes": ["**/bot/**"],
-      "linter": {
-        "rules": {
-          "suspicious": {
-            "noVar": "off",
-            "noAssignInExpressions": "off"
-          },
-          "style": {
-            "useConst": "off"
-          },
-          "complexity": {
-            "noCommaOperator": "off"
           }
         }
       }

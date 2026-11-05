@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { escapeHtml, localize, lookup, pipe } from '#lib/common/utils.ts';
+import { localize, pipe } from '#lib/common/utils.ts';
 
 describe('utils', () => {
   test('pipe: sync и async шаги, falsy значения проходят', async () => {
@@ -22,12 +22,5 @@ describe('utils', () => {
     expect(t('a.b')).toBe('text');
     expect(t('a.c')).toBe('a.c');
     expect(t('list')).toBe('list');
-    expect(lookup<string[]>({ list: ['x'] }, 'list', [])).toEqual(['x']);
-  });
-
-  test('escapeHtml', () => {
-    expect(escapeHtml(`<a href="x">'&'</a>`)).toBe(
-      '&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;'
-    );
   });
 });

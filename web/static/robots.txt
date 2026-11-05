@@ -1,6 +1,0 @@
-User-agent: *
-Disallow: /api/
-Disallow: /dev/
-Disallow: /*?*
-
-Sitemap: https://a-sharapov.com/sitemap.xml

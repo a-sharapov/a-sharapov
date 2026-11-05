@@ -1,8 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
-  import { DEFAULT_LOCALE, INDEX_SLUG, INQUIRY_SENT, SHOTS } from '#lib/common/constants.ts';
-  import { hrefFor } from '#lib/common/routes.ts';
+  import { INQUIRY_SENT, SHOTS } from '#lib/common/constants.ts';
   import { shell } from '#lib/common/shell.svelte.ts';
   import type { ContactRecord, Shot, Theme } from '#lib/common/types.ts';
   import { delay, localize } from '#lib/common/utils.ts';
@@ -271,7 +270,7 @@
           Promise.resolve()
         ))(here);
 
-  const _home = () => goto(hrefFor({ locale: DEFAULT_LOCALE, slug: INDEX_SLUG }));
+  const _home = () => goto('/');
 
   const _toss = (clip: Clip, at: number) =>
     void (clip.thrown !== undefined &&

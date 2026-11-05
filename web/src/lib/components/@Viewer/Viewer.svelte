@@ -4,8 +4,7 @@
   import { MediaQuery } from 'svelte/reactivity';
   import { NoToneMapping, PCFShadowMap } from 'three';
   import { WebGPURenderer } from 'three/webgpu';
-  import { DEFAULT_LOCALE, INDEX_SLUG, INQUIRY_SENT, SHOTS } from '#lib/common/constants.ts';
-  import { hrefFor } from '#lib/common/routes.ts';
+  import { INQUIRY_SENT, SHOTS } from '#lib/common/constants.ts';
   import type { ContactRecord, Shot } from '#lib/common/types.ts';
   import { delay, localize } from '#lib/common/utils.ts';
   import type { Dictionary } from '#lib/i18n/context.ts';
@@ -95,7 +94,7 @@
       delay(THROW.delay * 1000)
         .then(() => ((rig.thrown = 0), (document.documentElement.dataset.thrown = '')))
         .then(() => delay(THROW.seconds * THROW.away * 1000))
-        .then(() => goto(hrefFor({ locale: DEFAULT_LOCALE, slug: INDEX_SLUG })))
+        .then(() => goto('/'))
     );
 
   beforeNavigate(

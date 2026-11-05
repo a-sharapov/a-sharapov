@@ -23,7 +23,7 @@ export type AfterNavigate = {
   type: NavigationType | 'enter';
 };
 
-export type PageData = { shot: Shot; slug: string; missing: boolean };
+type PageData = { shot: Shot; slug: string; missing: boolean };
 
 type Hooks = {
   before: Set<(navigation: BeforeNavigate) => void>;
@@ -270,8 +270,7 @@ var _settle = (visit: Visit, from: URL, loaded: Loaded): void =>
   ((next) =>
     _swap(next)
       ? (_record(visit, loaded.url),
-        (route.url = loaded.url),
-        (route.data = _readPage(document)),
+        Object.assign(route, { url: loaded.url, data: _readPage(document) }),
         _scroll(visit, loaded.url),
         _announce(next.title),
         _hooks.after.forEach(

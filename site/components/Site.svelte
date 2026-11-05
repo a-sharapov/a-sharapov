@@ -12,8 +12,6 @@
     NotFound: 'tablet',
   };
 
-  const _LISTS = ['form_topic_variants', 'seo_knowsAbout'];
-
   const _SPLIT = /^(.*\)\s*)(.+)$/;
 
   export const shotOf = (template) => _SHOTS[template] ?? 'intro';
@@ -61,10 +59,7 @@
     ((path) =>
       path.reduce(
         (node, part, index) =>
-          index === path.length - 1
-            ? ((node[part] = _LISTS.includes(key) ? value.split('\n').filter(Boolean) : value),
-              node)
-            : (node[part] ??= {}),
+          index === path.length - 1 ? ((node[part] = value), node) : (node[part] ??= {}),
         tree
       ) && tree)(key.split('_'));
 

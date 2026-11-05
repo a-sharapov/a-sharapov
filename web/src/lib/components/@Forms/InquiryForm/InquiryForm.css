@@ -10,7 +10,7 @@
   initial-value: transparent;
 }
 
-.inquiry {
+[data-cms-form='inquiry'] {
   --under: color-mix(in srgb, var(--text), transparent 72%);
   --under-strong: color-mix(in srgb, var(--text), transparent 45%);
   --line: color-mix(in srgb, var(--text), transparent 50%);
@@ -23,6 +23,8 @@
   display: flex;
   flex: 1;
   flex-direction: column;
+  gap: 0;
+  max-width: none;
 
   .fields {
     display: flex;
@@ -33,6 +35,7 @@
 
   :where(input[type='text'], textarea) {
     height: auto;
+    min-height: 0;
     padding: 0.375rem 0 0.4375rem;
     font-size: 1.0625rem;
     line-height: 1.5;
@@ -66,6 +69,7 @@
         var(--under) calc(var(--row) - 0.0625rem) var(--row)
       )
       0 calc(var(--descent) * -1) / 100% var(--row) local;
+    resize: none;
     scrollbar-width: thin;
     scrollbar-color: var(--line) transparent;
     transition: --under var(--motion-med) var(--ease);
@@ -76,6 +80,10 @@
   }
 
   .field {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
     cursor: text;
     transition: --line var(--motion-fast) var(--ease);
 
@@ -203,17 +211,13 @@
   }
 
   input[type='checkbox']:checked {
-    background: var(--primary) url(/i/tick.svg) center / 85% no-repeat;
+    background: var(--primary) url(/media/i/tick.svg) center / 85% no-repeat;
   }
 
   input[type='radio']:checked {
     padding: 0.1875rem;
     background: var(--primary) content-box;
     box-shadow: 0 0 0.5rem -0.125rem var(--glow);
-  }
-
-  &:not([data-phase='idle']) .fields {
-    display: none;
   }
 
   .label {
@@ -227,16 +231,17 @@
   }
 
   @media (hover: hover) {
-    :where(label, .topics):hover .label {
+    :where(.field, .topics):hover .label {
       color: var(--text);
     }
   }
 
-  :is(label, .topics):focus-within .label {
+  :is(.field, .topics):focus-within .label {
     color: var(--focus);
   }
 
-  .error {
+  .field-error {
+    margin: 0;
     font-family: var(--font-narrow);
     font-size: 0.8125rem;
     font-weight: 700;
@@ -245,29 +250,46 @@
     color: var(--focus);
   }
 
-  :is(.field, legend) > .error {
+  :is(.field, .topics) > .field-error {
     position: absolute;
     top: 0;
     right: 0;
   }
 
-  .terms .error {
-    display: block;
-    margin-top: 0.25rem;
+  .topics {
+    position: relative;
   }
 
-  :is(.topics:has(.error), .terms:has(.error))
+  .topics > .field-error {
+    top: calc(-1lh - 0.75rem);
+  }
+
+  .terms .field-error {
+    flex-basis: 100%;
+    padding-left: 1.75rem;
+    margin-top: -0.5rem;
+  }
+
+  :is(.topics:has(.field-error), .terms:has(.field-error))
     :is(input[type='radio'], input[type='checkbox']) {
     border-color: var(--focus);
   }
 
   .terms {
+    display: flex;
+    flex-wrap: wrap;
     flex-direction: row;
     align-items: flex-start;
     gap: 0.75rem;
     font-size: 0.875rem;
     line-height: 1.45;
     color: color-mix(in srgb, var(--text), transparent 25%);
+    cursor: pointer;
+  }
+
+  .terms label {
+    display: block;
+    flex: 1;
     cursor: pointer;
   }
 
@@ -320,11 +342,34 @@
     translate: 0.15em -0.15em;
   }
 
-  .trap {
-    position: absolute;
-    left: -100vw;
+  .send:focus-visible {
+    outline: auto;
   }
 
+  .send[aria-busy='true'] {
+    opacity: 0.7;
+    cursor: progress;
+  }
+
+  .cms-form-message {
+    margin: 0 0 1rem;
+    padding: 0;
+    font-size: 0.875rem;
+    color: var(--danger);
+    background: none;
+  }
+
+  .cms-form-proof {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.cms-form-sent {
   .status {
     display: flex;
     flex-direction: column;
@@ -349,33 +394,38 @@
     }
   }
 
-  &[data-phase='success'] :is(.mark, .title) {
+  :is(.mark, .title) {
     color: var(--success);
-  }
-
-  &[data-phase='error'] :is(.mark, .title) {
-    color: var(--danger);
   }
 }
 
-:root[data-theme='dark'] .inquiry {
+.contacts .cms-form-sent {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  max-width: none;
+  padding: 0;
+  background: none;
+}
+
+:root[data-theme='dark'] :is([data-cms-form='inquiry'], .cms-form-sent) {
   --focus: color-mix(in srgb, var(--primary), var(--primaryDark) 30%);
 }
 
 @media (max-width: 48rem), (max-height: 30rem) {
-  .inquiry .send {
+  [data-cms-form='inquiry'] .send {
     align-self: stretch;
   }
 }
 
 @media (max-width: 30rem) {
-  .inquiry .options {
+  [data-cms-form='inquiry'] .options {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .inquiry .mark {
+  .cms-form-sent .mark {
     .ring {
       animation: mark-ring 0.75s;
     }

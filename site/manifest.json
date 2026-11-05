@@ -55,23 +55,6 @@
     "scene_choice_note": "Режим можно сменить в любой момент — кубик в шапке сайта.",
     "footer_copyleft": "Александр Шарапов — веб-разработчик полного цикла",
     "footer_privacy": "Политика обработки данных",
-    "form_topic_label": "Тема беседы",
-    "form_topic_variants": "Имиджевый 3D сайт\nИнтеграция ИИ\nСайт или веб-приложение\nПоддержка и доработка\nВакансия\nДругое",
-    "form_contact_label": "Как с вами связаться",
-    "form_contact_hint": "Например: telegram @username или почта",
-    "form_message_label": "Коротко о задаче",
-    "form_message_hint": "Что нужно сделать, к какому сроку, есть ли примеры",
-    "form_terms": "Согласен на обработку контакта и сообщения для ответа на заявку, в том числе на пересылку заявки мне в Telegram.",
-    "form_submit": "Отправить заявку",
-    "form_sending": "Отправляю…",
-    "form_successTitle": "Сообщение отправлено",
-    "form_success": "Получил. Отвечу в течение дня на указанный контакт.",
-    "form_errorTitle": "Произошла ошибка",
-    "form_error": "Не получилось отправить. Попробуйте ещё раз или напишите в Telegram.",
-    "form_policy": "Политика обработки данных",
-    "form_errors_required": "Заполните",
-    "form_errors_topic": "Выберите тему",
-    "form_errors_terms": "Отметьте согласие",
     "error_notFound_title": "Страница не найдена",
     "error_notFound_text": "Такой страницы нет. Зато есть стол, на столе — планшет, на планшете — стол…",
     "error_notFound_home": "Вернуться к визитке",
@@ -82,15 +65,7 @@
     "seo_covers_index": "3D-стол с визиткой Александра Шарапова",
     "seo_covers_cv": "Резюме Александра Шарапова на рабочем столе",
     "seo_covers_services": "Скетчбук с услугами: имиджевые 3D сайты и интеграция ИИ",
-    "seo_covers_contacts": "Лист с формой заявки на рабочем столе",
-    "seo_llms_pages": "Страницы",
-    "seo_llms_contacts": "Контакты",
-    "seo_llms_full": "Полный текст сайта",
-    "seo_kinds_phone": "Телефон",
-    "seo_kinds_telegram": "Telegram",
-    "seo_kinds_email": "Почта",
-    "seo_kinds_linkedin": "LinkedIn",
-    "seo_kinds_github": "GitHub"
+    "seo_covers_contacts": "Лист с формой заявки на рабочем столе"
   },
   "redirects": [
     {
@@ -137,6 +112,11 @@
       "from": "/en/*",
       "to": "/ru/*",
       "note": "английской версии больше нет"
+    },
+    {
+      "from": "/favicon.ico",
+      "to": "/media/icons/favicon.ico",
+      "note": "значок по старому адресу"
     }
   ],
   "pages": [
@@ -225,7 +205,7 @@
       "contentType": "application/manifest+json",
       "hiddenFromMenu": true,
       "searchable": false,
-      "content": "{\n  \"name\": \"Александр Шарапов — 3D-сайты и внедрение ИИ\",\n  \"short_name\": \"a-sharapov\",\n  \"description\": \"Разработчик полного цикла: имиджевые 3D сайты и конфигураторы, интеграция ИИ, веб-приложения.\",\n  \"lang\": \"ru\",\n  \"start_url\": \"/\",\n  \"icons\": [\n    {\n      \"src\": \"/media/favicon.svg\",\n      \"sizes\": \"any\",\n      \"type\": \"image/svg+xml\"\n    },\n    {\n      \"src\": \"/media/icon-192.png\",\n      \"sizes\": \"192x192\",\n      \"type\": \"image/png\"\n    },\n    {\n      \"src\": \"/media/icon-512.png\",\n      \"sizes\": \"512x512\",\n      \"type\": \"image/png\"\n    },\n    {\n      \"src\": \"/media/icon-512.png\",\n      \"sizes\": \"512x512\",\n      \"type\": \"image/png\",\n      \"purpose\": \"maskable\"\n    }\n  ],\n  \"theme_color\": \"#efebe5\",\n  \"background_color\": \"#efebe5\",\n  \"display\": \"standalone\"\n}\n"
+      "content": "{\n  \"name\": \"Александр Шарапов — 3D-сайты и внедрение ИИ\",\n  \"short_name\": \"a-sharapov\",\n  \"description\": \"Разработчик полного цикла: имиджевые 3D сайты и конфигураторы, интеграция ИИ, веб-приложения.\",\n  \"lang\": \"ru\",\n  \"start_url\": \"/\",\n  \"icons\": [\n    {\n      \"src\": \"/media/icons/favicon.svg\",\n      \"sizes\": \"any\",\n      \"type\": \"image/svg+xml\"\n    },\n    {\n      \"src\": \"/media/icons/icon-192.png\",\n      \"sizes\": \"192x192\",\n      \"type\": \"image/png\"\n    },\n    {\n      \"src\": \"/media/icons/icon-512.png\",\n      \"sizes\": \"512x512\",\n      \"type\": \"image/png\"\n    },\n    {\n      \"src\": \"/media/icons/icon-512.png\",\n      \"sizes\": \"512x512\",\n      \"type\": \"image/png\",\n      \"purpose\": \"maskable\"\n    }\n  ],\n  \"theme_color\": \"#efebe5\",\n  \"background_color\": \"#efebe5\",\n  \"display\": \"standalone\"\n}\n"
     },
     {
       "key": "not-found",

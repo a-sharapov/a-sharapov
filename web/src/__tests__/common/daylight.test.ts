@@ -21,7 +21,6 @@ const _compile = (path: string) =>
     );
 
 const _SHELL = await _compile('../../../static/js/shell-init.js');
-const _PROXY = await _compile('../../../../proxy/assets/js/theme.js');
 
 const _run = (script: Script, stored: string | null = null) => {
   const dataset: Record<string, string> = {};
@@ -93,22 +92,5 @@ describe('тема по времени', () => {
     expect(_run(_SHELL, `dark@${noon - 1}`).theme).toBe('light');
     expect(_run(_SHELL, 'dark').theme).toBe('light');
     expect(_run(_SHELL, `dusk@${until}`).theme).toBe('light');
-  });
-
-  test('страницы прокси считают тему так же, как сайт', () => {
-    const zones = ['Europe/Berlin', 'Europe/Moscow', 'Asia/Almaty'];
-    const start = new Date('2026-01-01T00:20:00Z').getTime();
-    const differ = zones.flatMap((zone) =>
-      Array.from({ length: 365 * 8 }, (_, step) => start + step * 3 * 36e5)
-        .map(
-          (time) => (
-            (Bun.env.TZ = zone),
-            setSystemTime(new Date(time)),
-            { zone, time, shell: _run(_SHELL).theme, proxy: _run(_PROXY).theme }
-          )
-        )
-        .filter(({ shell, proxy }) => shell !== proxy)
-    );
-    expect(differ).toEqual([]);
   });
 });

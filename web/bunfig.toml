@@ -1,3 +1,2 @@
 [test]
-preload = ["./src/__tests__/preload/test-env.ts"]
 pathIgnorePatterns = ["node_modules/**", "dist/**"]

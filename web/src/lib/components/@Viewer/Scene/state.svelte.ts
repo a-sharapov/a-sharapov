@@ -1,4 +1,4 @@
-import type { Locale, Shot, XYZ } from '#lib/common/types.ts';
+import type { Shot, XYZ } from '#lib/common/types.ts';
 import { PAPER } from './layout';
 import type { Mood } from './mood';
 import { type Pose, SHEET_REST, type Sheet } from './shots';
@@ -19,7 +19,6 @@ export var viewer = $state({
   phase: 'boot' as Phase,
   shot: 'intro' as Shot,
   mood: 'day' as Mood,
-  locale: 'ru' as Locale,
   hover: false,
   glitch: false,
 });

@@ -66,12 +66,10 @@ var _check = (chunks: readonly Chunk[]): Chunk[] =>
     ))(chunks.map((_) => _.name));
 
 var _build = (): Promise<unknown> =>
-  Bun.$`bun --bun vite build -c vite.eile.config.ts --logLevel error`
-    .cwd(_WEB)
-    .env({
-      ...process.env,
-      EILE_CLIENT_OUT: _BUILT,
-    });
+  Bun.$`bun --bun vite build --logLevel error`.cwd(_WEB).env({
+    ...process.env,
+    EILE_CLIENT_OUT: _BUILT,
+  });
 
 var _read = (): Promise<Map<string, string>> =>
   Array.fromAsync(new Bun.Glob('*.js').scan({ cwd: _BUILT })).then((files) =>

@@ -33,36 +33,4 @@ export var localize =
       ($: unknown) => (typeof $ === 'string' ? $ : nestedKey)
     )(nestedKey);
 
-export var lookup = <T>(
-  dictionary: Record<string, unknown>,
-  nestedKey: string,
-  fallback: T
-): T =>
-  (nestedKey
-    .split('.')
-    .reduce<unknown>(
-      (acc, key) => (acc as Record<string, unknown> | undefined)?.[key],
-      dictionary
-    ) as T | undefined) ?? fallback;
-
-var _REPLACEABLE: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-};
-
-export var escapeHtml = (value: unknown): string =>
-  String(value ?? '').replace(/[&<>"']/g, ($) => _REPLACEABLE[$] ?? $);
-
 export var isClient = typeof window !== 'undefined';
-
-export var timestamp = (date = new Date()): string =>
-  date.toISOString().replace('T', ' ').slice(0, 19);
-
-export var log = {
-  info: (...args: unknown[]) => console.info(`[${timestamp()}]`, ...args),
-  warning: (...args: unknown[]) => console.warn(`[${timestamp()}]`, ...args),
-  error: (...args: unknown[]) => console.error(`[${timestamp()}]`, ...args),
-};

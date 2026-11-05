@@ -11,6 +11,9 @@ concurrency:
   group: deploy-production
   cancel-in-progress: false
 
+env:
+  BUN_VERSION: 1.4.4
+
 jobs:
   verify:
     name: Verify CI
@@ -57,7 +60,10 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ needs.verify.outputs.sha }}
-          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
 
       - name: Check settings
         run: |
@@ -96,7 +102,7 @@ jobs:
           chmod 600 ~/.ssh/known_hosts
           known="$(ssh-keygen -F "$host" -f ~/.ssh/known_hosts | grep -v '^#' | ssh-keygen -lf /dev/stdin 2>/dev/null || true)"
           [[ -n "$known" ]] || {
-            echo "::error::DEPLOY_HOST_KEY не читается как ключ хоста $host: нужна одна строка целиком, без переносов внутри — «ssh-ed25519 AAAA…» из таблицы scripts/setup/*.sh или из ssh-keyscan -t ed25519 $DEPLOY_HOST (отпечаток сверить на сервере: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub)"
+            echo "::error::DEPLOY_HOST_KEY не читается как ключ хоста $host: нужна одна строка целиком, без переносов внутри — «ssh-ed25519 AAAA…» из таблицы scripts/setup/server.sh или из ssh-keyscan -t ed25519 $DEPLOY_HOST (отпечаток сверить на сервере: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub)"
             exit 1
           }
           printf 'ключ хоста: %s\n' "$known"
@@ -112,34 +118,43 @@ jobs:
             echo "  ConnectTimeout 15"
             echo "  ServerAliveInterval 30"
           } > ~/.ssh/config
-          ssh -n deploy 'echo "ssh: $(whoami)@$(hostname)"'
+          ssh -n deploy 'echo "ssh: $(whoami)@$(hostname), $(/usr/local/bin/cms version)"; sudo -n /usr/local/bin/cms version >/dev/null && echo "sudo cms: ok"'
 
-      - name: Upload bundle
+      - name: Build site package
+        run: make build
+
+      - name: Upload release
         run: |
           set -euo pipefail
-          git bundle create "$RUNNER_TEMP/repository.bundle" HEAD
-          git bundle verify -q "$RUNNER_TEMP/repository.bundle"
-          printf -v dir '%q' "$DEPLOY_PATH"
+          printf -v dir '%q' "$DEPLOY_PATH/incoming"
           # shellcheck disable=SC2029
-          ssh -n deploy "mkdir -p $dir/.deploy"
-          scp -q "$RUNNER_TEMP/repository.bundle" "deploy:$DEPLOY_PATH/.deploy/repository.bundle.next"
+          ssh -n deploy "mkdir -p $dir/site $dir/video"
+          rsync -rlcz --delete --chmod=D755,F644 --stats site/ "deploy:$DEPLOY_PATH/incoming/site/"
+          rsync -rlc --delete --chmod=D755,F644 --stats web/static/video/ "deploy:$DEPLOY_PATH/incoming/video/"
 
-      - name: Deploy on server
+      - id: release
+        name: Push into the site database
         run: |
           set -euo pipefail
-          printf -v args '%q %q %q' "$DEPLOY_PATH" "$SHA" master
+          printf -v args '%q %q %q' release "$DEPLOY_PATH" "$SHA"
           # shellcheck disable=SC2029
           ssh deploy "bash -s -- $args" < scripts/deploy/receive.sh
 
       - name: Check public site
+        run: bun scripts/eile/smoke.ts --base "$DEPLOY_URL" --video
+
+      - name: Mark release as current
         run: |
           set -euo pipefail
-          for _ in $(seq 1 10); do
-            if curl -fsS --max-time 10 "$DEPLOY_URL/api/health" | grep -q '"ok":true'; then
-              echo "$DEPLOY_URL/api/health: ok"
-              exit 0
-            fi
-            sleep 3
-          done
-          echo "::error::$DEPLOY_URL/api/health не отвечает ok после деплоя"
-          exit 1
+          printf -v args '%q %q %q' promote "$DEPLOY_PATH" "$SHA"
+          # shellcheck disable=SC2029
+          ssh deploy "bash -s -- $args" < scripts/deploy/receive.sh
+
+      - name: Roll back to the last checked release
+        if: failure() && steps.release.conclusion != 'skipped'
+        run: |
+          set -euo pipefail
+          printf -v args '%q %q' rollback "$DEPLOY_PATH"
+          # shellcheck disable=SC2029
+          ssh deploy "bash -s -- $args" < scripts/deploy/receive.sh
+          echo "::error::Деплой ${SHA} не прошёл проверку — в базе снова последний проверенный выпуск"

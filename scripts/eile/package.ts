@@ -2,14 +2,11 @@
 
 import { resolve } from 'node:path';
 
-type Page = { slug: string; content: string };
-
 var _ROOT = resolve(import.meta.dir, '../..');
 var _WEB = resolve(_ROOT, 'web');
 var _LIB = resolve(_WEB, 'src/lib');
 var _STATIC = resolve(_WEB, 'static');
 var _SITE = resolve(_ROOT, 'site');
-var _SEED = resolve(_ROOT, 'cms/seed');
 
 var _CSS = [
   'static/css/normalize.css',
@@ -30,7 +27,7 @@ var _CSS = [
   'src/lib/components/@Content/Card/Card.css',
   'src/lib/components/@Content/Contacts/Contacts.css',
   'src/lib/components/@UX/Loader/Loader.css',
-  'src/lib/components/@Forms/InquiryForm/InquiryForm.eile.css',
+  'src/lib/components/@Forms/InquiryForm/InquiryForm.css',
   'src/lib/components/@Content/Sheet/Sheet.css',
   'src/lib/styles/Article.css',
   'src/lib/styles/Services.css',
@@ -52,36 +49,14 @@ var _ICONS = [
   'turn',
 ];
 
-var _PAGE_FILES: Record<string, string> = {
-  index: 'index',
-  cv: 'cv',
-  services: 'services',
-  contacts: 'contacts',
-  privacy: 'privacy',
-};
-
-var _MEDIA_DIRS = ['fonts', 'textures', 'sounds', 'images', 'i'];
-
-var _MEDIA_FILES = [
-  'favicon.ico',
-  'favicon.svg',
-  'apple-touch-icon.png',
-  'icon-192.png',
-  'icon-512.png',
-];
+var _MEDIA_DIRS = ['fonts', 'icons', 'textures', 'sounds', 'images', 'i'];
 
 var _MEDIA_SKIP = /(^|\/)(LICENSES\.md|\.[^/]*)$/;
 
 var _copyMedia = (): Promise<unknown> =>
   Bun.$`rm -rf ${resolve(_SITE, 'media')}`.then(() =>
-    Promise.all([
-      ..._MEDIA_FILES.map((file) =>
-        Bun.write(
-          resolve(_SITE, 'media', file),
-          Bun.file(resolve(_STATIC, file))
-        )
-      ),
-      ..._MEDIA_DIRS.map((dir) =>
+    Promise.all(
+      _MEDIA_DIRS.map((dir) =>
         Array.fromAsync(
           new Bun.Glob('**/*').scan({ cwd: resolve(_STATIC, dir) })
         ).then((files) =>
@@ -96,14 +71,11 @@ var _copyMedia = (): Promise<unknown> =>
               )
           )
         )
-      ),
-    ])
+      )
+    )
   );
 
 var _text = (path: string): Promise<string> => Bun.file(path).text();
-
-var _json = <T>(path: string): Promise<T> =>
-  Bun.file(path).json() as Promise<T>;
 
 var _media = (css: string): string =>
   css.replace(/url\((['"]?)\/(i|fonts|images|textures)\//g, 'url($1/media/$2/');
@@ -245,23 +217,6 @@ var _art = (): Promise<string> =>
       ].join('\n')
     );
 
-var _content = (html: string): string =>
-  html.replace(/<span data-art="([\w-]+)"[^>]*><\/span>/g, '[[Art name="$1"]]');
-
-var _pages = (): Promise<unknown> =>
-  _json<Page[]>(resolve(_SEED, 'pages.json')).then((pages) =>
-    Promise.all(
-      pages
-        .filter(({ slug }) => slug in _PAGE_FILES)
-        .map(({ slug, content }) =>
-          Bun.write(
-            resolve(_SITE, `pages/${_PAGE_FILES[slug]}.html`),
-            `${_content(content).trim()}\n`
-          )
-        )
-    )
-  );
-
 var _shellInit = (): Promise<string> =>
   _text(resolve(_STATIC, 'js/shell-init.js')).then((code) =>
     [
@@ -287,9 +242,6 @@ await Promise.all([
   _write('components/Art.svelte', _art()),
   _write('components/ShellInit.svelte', _shellInit()),
   _copyMedia(),
-  Bun.argv.includes('--pages') ? _pages() : Promise.resolve(),
 ]);
 
-console.log(
-  `site/: styles, fonts, icons, art, media${Bun.argv.includes('--pages') ? ', pages' : ''}`
-);
+console.log('site/: styles, fonts, icons, art, media');

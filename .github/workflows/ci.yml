@@ -35,36 +35,22 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
-      - name: Install, test, svelte-check, build
+      - name: Install, test, svelte-check
         run: make check-web
 
-  bot:
+  site:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
-      - name: Install, test, build
-        run: make check-bot
+      - name: Eile, package, clean install, pages
+        run: make check-site
 
-  infra:
+  scripts:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
-      - name: Compose configs
-        run: make check-compose
-      - name: Caddyfiles
-        run: make check-proxy
-      - name: Deploy scripts
+      - name: Deploy and server setup scripts
         run: make check-deploy
-
-  images:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - name: Build prod images
-        run: make check-images

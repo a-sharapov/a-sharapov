@@ -1,10 +1,25 @@
 {
-  "extends": "$app/tsconfig",
   "include": ["src", "*.ts"],
-  "exclude": ["node_modules", "build", "src/service-worker"],
+  "exclude": ["node_modules"],
   "compilerOptions": {
     "strict": true,
-    "types": ["$app/types", "bun"],
+    "types": ["bun", "vite/client"],
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "paths": { "$app/navigation": ["./src/client/navigation.ts"] },
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "allowJs": true,
+    "checkJs": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "moduleDetection": "force",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "module": "esnext",
+    "target": "esnext",
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "noEmit": true,
     "sourceMap": true
   }
 }

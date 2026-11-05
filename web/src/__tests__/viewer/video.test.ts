@@ -213,10 +213,10 @@ describe('video version: framing', () => {
 
   test('clip addresses carry the recorded version', () => {
     expect(clipUrl('uhd', 'light', 'intro', _MANIFEST)).toBe(
-      '/video/uhd/light/intro.webm?v=0123456789'
+      '/media/video/uhd/light/intro.webm?v=0123456789'
     );
     expect(clipUrl('hd', 'light', 'intro', _MANIFEST)).toBe(
-      '/video/hd/light/intro.webm'
+      '/media/video/hd/light/intro.webm'
     );
   });
 
