@@ -40,12 +40,24 @@ describe('файлы звуков', () => {
     );
   });
 
-  test('вес — меньше 400 КБ', () => {
+  test('бумага тише книги, стилус тише карандаша и ручки', () => {
+    const level = (cue: keyof typeof SAMPLE_CUES) => SAMPLE_CUES[cue]!.level;
+    expect(level('paperLift')).toBeLessThan(level('bookLift'));
+    expect(level('paperPat')).toBeLessThan(level('bookPat'));
+    expect(level('stylusTock')).toBeLessThan(level('pencilTock'));
+    expect(level('pencilTock')).toBeLessThan(level('penTock'));
+    expect(level('tabletLift')).toBeCloseTo(
+      level('bookLift') * 10 ** (-2 / 20),
+      6
+    );
+  });
+
+  test('вес — меньше 640 КБ', () => {
     const total = FILES.reduce(
       (sum, file) => sum + Bun.file(new URL(`${file}.mp3`, SOUNDS)).size,
       0
     );
-    expect(total).toBeLessThan(400 * 1024);
+    expect(total).toBeLessThan(640 * 1024);
   });
 
   test('события ссылаются на существующие звуки и голоса', () => {

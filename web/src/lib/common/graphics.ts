@@ -82,9 +82,11 @@ var _safeProbe = (): Pick<Device, 'renderer' | 'caveat'> => {
   }
 };
 
+var _probed: Device | null = null;
+
 export var probeDevice = (): Device =>
-  ((navigation) => ({
+  (_probed ??= ((navigation) => ({
     ..._safeProbe(),
     cores: navigation.hardwareConcurrency || Number.POSITIVE_INFINITY,
     memory: navigation.deviceMemory ?? Number.POSITIVE_INFINITY,
-  }))(navigator as Navigator & { deviceMemory?: number });
+  }))(navigator as Navigator & { deviceMemory?: number }));

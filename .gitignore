@@ -15,3 +15,5 @@ site/components/ShellInit.svelte
 env/
 bot/
 cms/
+.impeccable
+.playwright-mcp/

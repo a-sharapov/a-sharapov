@@ -37,6 +37,8 @@ describe('уровни и панорама', () => {
   test('ночью фон глуше, но не тише, и слышны часы', () => {
     expect(AMBIENCE.night.lowpass).toBeLessThan(AMBIENCE.day.lowpass);
     expect(AMBIENCE.night.roomLowpass).toBeLessThan(AMBIENCE.day.roomLowpass);
+    expect(AMBIENCE.day.room).toBeCloseTo(dB(-43.2), 6);
+    expect(AMBIENCE.night.room).toBeCloseTo(AMBIENCE.day.room, 6);
     expect(AMBIENCE.night.room).toBeGreaterThan(AMBIENCE.day.room * dB(-1));
     expect(AMBIENCE.night.air).toBe(0);
     expect(AMBIENCE.day.clock).toBe(0);

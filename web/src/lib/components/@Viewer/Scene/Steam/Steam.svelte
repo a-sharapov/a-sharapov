@@ -15,9 +15,10 @@
     position: XYZ;
     opacity?: number;
     color?: Color;
+    steps?: number;
   }
 
-  let { position, opacity = 0.55, color = new Color('#ffffff') }: ISteam = $props();
+  let { position, opacity = 0.55, color = new Color('#ffffff'), steps = 28 }: ISteam = $props();
 
   const geometry = new CylinderGeometry(
     STEAM_VOLUME.radius,
@@ -27,7 +28,7 @@
   ).translate(0, STEAM_VOLUME.height / 2, 0);
   const { renderer } = useThrelte();
   const drift = createSteamDrift();
-  const steam = createSteamMaterial(0, renderer as unknown as WebGPURenderer, drift.local);
+  const steam = createSteamMaterial(0, renderer as unknown as WebGPURenderer, drift.local, steps);
 
   let mesh = $state.raw<Mesh>();
   const base = new Vector3();

@@ -62,6 +62,7 @@ import {
   type TextureNode,
   type WebGPURenderer,
 } from 'three/webgpu';
+import { setScene } from '#lib/common/shell.svelte.ts';
 import { FEEDBACK_GAIN, feedback } from './feedback';
 import { GLITCH, glitchAt } from './glitch';
 import { sharedGobo } from './gobo';
@@ -74,7 +75,7 @@ import { ABERRATION, lensColor, shutterFor } from './lens/motion';
 import type { MixedMood } from './mood';
 import { movers } from './movers';
 import type { Quality } from './quality';
-import { type FrameSample, nextDpr, windowFull } from './resolution';
+import { adaptFrame, type FrameSample } from './resolution';
 import { rig, viewer } from './state.svelte';
 import { createVolumetrics } from './volumetric';
 
@@ -185,7 +186,14 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
   const pipeline = new RenderPipeline(gpu);
   const controls = _controls();
   const gobo = sharedGobo();
-  const volumetrics = createVolumetrics(scene, gobo.node);
+  const aoOn = quality.ao && !_DISABLED.has('noao');
+  const beamsOn =
+    (quality.beams && !_DISABLED.has('nobeams')) || _DISABLED.has('beamsonly');
+  const traaOn = quality.traa && !_DISABLED.has('notraa');
+  const dofOn = quality.dof && !_DISABLED.has('nodof');
+  const bloomOn = quality.bloom && !_DISABLED.has('nobloom');
+  const motionOn = quality.motion && !_DISABLED.has('nomotion');
+  const volumetrics = beamsOn ? createVolumetrics(scene, gobo.node) : null;
   const focus = new Vector3();
   const _focusUv = new Vector3();
   let ready = false;
@@ -242,80 +250,86 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
     const depth = scenePass.getTextureNode('depth');
     const motion = scenePass.getTextureNode('velocity');
     const viewZ = scenePass.getViewZNode();
-    const normalTexture = scenePass.getTextureNode('normal');
-    const normal = sample((uv: Node<'vec2'>) =>
-      unpackRGBToNormal(normalTexture.sample(uv))
-    );
 
     aoRatio = gpu.getPixelRatio();
-    const aoScale = _aoScale(aoRatio);
-    const occlusion = ao(depth, normal, current);
-    occlusion.resolutionScale = aoScale;
-    occlusion.radius.value = 1.4;
-    occlusion.scale.value = 1.25;
-    occlusion.thickness.value = 2;
-    occlusion.samples.value = 24;
-    _hold(occlusion);
-    const _denoise = (input: Node, radius: number, index: number) =>
-      ((pass) => (
-        (pass.radius.value = radius), (pass.index.value = index), pass
-      ))(denoise(input, depth, normal, current));
-    const _atAoScale = (node: Node) =>
-      _hold(
-        rtt(node, null, null, {
-          ..._FLAT,
-          format: RedFormat,
-          resolutionScale: aoScale,
-        })
-      );
-    const aoFirst = _atAoScale(
-      _denoise(occlusion.getTextureNode(), 12, 0) as unknown as Node
-    );
-    const aoClean = _atAoScale(_denoise(aoFirst, 6, 1) as unknown as Node);
-    rescaleAo = (ratio) =>
-      ((scale) =>
-        void ((occlusion.resolutionScale = scale),
-        aoFirst.setResolutionScale(scale),
-        aoClean.setResolutionScale(scale)))(_aoScale(ratio));
-    const lit: Node<'vec4'> = _DISABLED.has('noao')
-      ? color
-      : vec4(
-          color.rgb.mul(
-            mix(
-              controls.aoColor,
-              vec3(1),
-              max(
-                (aoClean as unknown as Node<'vec4'>).r,
-                smoothstep(_AO_FADE[0], _AO_FADE[1], viewZ.negate())
+    const lit: Node<'vec4'> = aoOn
+      ? ((aoScale) => {
+          const normalTexture = scenePass.getTextureNode('normal');
+          const normal = sample((uv: Node<'vec2'>) =>
+            unpackRGBToNormal(normalTexture.sample(uv))
+          );
+          const occlusion = ao(depth, normal, current);
+          occlusion.resolutionScale = aoScale;
+          occlusion.radius.value = 1.4;
+          occlusion.scale.value = 1.25;
+          occlusion.thickness.value = 2;
+          occlusion.samples.value = 24;
+          _hold(occlusion);
+          const _denoise = (input: Node, radius: number, index: number) =>
+            ((pass) => (
+              (pass.radius.value = radius), (pass.index.value = index), pass
+            ))(denoise(input, depth, normal, current));
+          const _atAoScale = (node: Node) =>
+            _hold(
+              rtt(node, null, null, {
+                ..._FLAT,
+                format: RedFormat,
+                resolutionScale: aoScale,
+              })
+            );
+          const aoFirst = _atAoScale(
+            _denoise(occlusion.getTextureNode(), 12, 0) as unknown as Node
+          );
+          const aoClean = _atAoScale(
+            _denoise(aoFirst, 6, 1) as unknown as Node
+          );
+          rescaleAo = (ratio) =>
+            ((scale) =>
+              void ((occlusion.resolutionScale = scale),
+              aoFirst.setResolutionScale(scale),
+              aoClean.setResolutionScale(scale)))(_aoScale(ratio));
+          return vec4(
+            color.rgb.mul(
+              mix(
+                controls.aoColor,
+                vec3(1),
+                max(
+                  (aoClean as unknown as Node<'vec4'>).r,
+                  smoothstep(_AO_FADE[0], _AO_FADE[1], viewZ.negate())
+                )
               )
-            )
-          ),
-          color.a
-        );
+            ),
+            color.a
+          );
+        })(_aoScale(aoRatio))
+      : color;
 
-    void volumetrics.resolve();
-    const beams = (
-      rtt(volumetrics.node(depth, current), null, null, {
-        ..._FLAT,
-        resolutionScale: 0.5,
-      }) as unknown as Node<'vec4'>
-    ).rgb;
-    const aired: Node<'vec4'> = _DISABLED.has('nobeams')
-      ? lit
-      : _DISABLED.has('beamsonly')
-        ? vec4(beams.mul(6), 1)
-        : vec4(lit.rgb.add(beams), lit.a);
+    void volumetrics?.resolve();
+    const aired: Node<'vec4'> =
+      beamsOn && volumetrics
+        ? ((beams) =>
+            _DISABLED.has('beamsonly')
+              ? vec4(beams.mul(6), 1)
+              : vec4(lit.rgb.add(beams), lit.a))(
+            (
+              rtt(volumetrics.node(depth, current), null, null, {
+                ..._FLAT,
+                resolutionScale: 0.5,
+              }) as unknown as Node<'vec4'>
+            ).rgb
+          )
+        : lit;
 
-    const jittered = _DISABLED.has('notraa')
-      ? null
-      : _steady(
+    const jittered = traaOn
+      ? _steady(
           new TRAANode(
             convertToTexture(aired, null, null, _FLAT) as never,
             depth,
             motion,
             current
           )
-        );
+        )
+      : null;
     prime =
       jittered &&
       (() =>
@@ -338,16 +352,16 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
         .mul(controls.focusRange)
         .mul(smoothstep(_RADIAL.from, _RADIAL.to, fromFocus))
     );
-    const focused: Node<'vec4'> = _DISABLED.has('nodof')
-      ? smooth
-      : (lensDof(
+    const focused: Node<'vec4'> = dofOn
+      ? (lensDof(
           smooth,
           radialViewZ,
           controls.focusDistance,
           controls.focusRange,
           controls.bokeh,
           controls.catEye
-        ) as unknown as Node<'vec4'>);
+        ) as unknown as Node<'vec4'>)
+      : smooth;
     const sharp: Node<'vec4'> = _DISABLED.has('nocores')
       ? focused
       : vec4(focused.rgb.mul(cores.a.oneMinus()).add(cores.rgb), focused.a);
@@ -366,13 +380,14 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
       shutter: controls.shutter,
       pixelRatio: controls.pixelRatio,
       aberration: controls.aberration,
+      motion: motionOn,
     });
 
-    const glowPass = _DISABLED.has('nobloom')
-      ? null
-      : ((node) => (
+    const glowPass = bloomOn
+      ? ((node) => (
           (node.smoothWidth.value = 0.25), node.setResolutionScale(0.33), node
-        ))(bloom(sharp, controls.bloom, 0.72, 0.82));
+        ))(bloom(sharp, controls.bloom, 0.72, 0.82))
+      : null;
     bloomTints = glowPass?.bloomTintColors ?? [];
     const glow: Node<'vec4'> = glowPass
       ? lensed.add(glowPass as unknown as Node<'vec4'>)
@@ -472,7 +487,7 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
     controls.bloom.value = mood.bloom * 0.2;
     controls.vignette.value = mood.vignette;
     controls.shutter.value =
-      _REDUCED_MOTION || _DISABLED.has('nomotion') ? 0 : shutterFor(delta);
+      _REDUCED_MOTION || !motionOn ? 0 : shutterFor(delta);
     controls.pixelRatio.value = gpu.getPixelRatio();
     controls.grade.value = mood.grade;
     controls.gradeAmount.value =
@@ -480,7 +495,7 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
     _glitch(performance.now());
     tintBloom(bloomTints, _DISABLED.has('nohalation') ? 0 : mood.halation);
     gpu.toneMappingExposure = mood.exposure;
-    volumetrics.update(
+    void volumetrics?.update(
       perspective,
       mood.shafts * (_SHAFTS_PAGE + (1 - _SHAFTS_PAGE) * gobo.strength.value),
       mood.beam
@@ -548,18 +563,34 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
     };
   });
 
-  const samples: FrameSample[] = [];
+  let samples: FrameSample[] = [];
+  let pace: number[] = [];
+  let eased = false;
   const _adapt = (interval: number, cpu: number) =>
-    void (['moving', 'settled'].includes(viewer.phase) &&
-      !rig.still &&
-      interval < 0.25 &&
-      document.visibilityState === 'visible' &&
-      samples.push({ interval, cpu }),
-    windowFull(samples) &&
-      ((next) =>
-        void (next !== dpr.current && dpr.set(next), (samples.length = 0)))(
-        nextDpr(dpr.current, samples, quality.dpr[0])
-      ));
+    ((frame) =>
+      void (frame.dpr !== dpr.current && dpr.set(frame.dpr),
+      (samples = frame.samples),
+      (pace = frame.pace),
+      !eased &&
+        !import.meta.env.DEV &&
+        frame.fallback &&
+        ((eased = true), setScene('video'))))(
+      adaptFrame({
+        dpr: dpr.current,
+        interval,
+        cpu,
+        width: size.current.width,
+        height: size.current.height,
+        maxPixels: quality.maxPixels,
+        limit: quality.dpr,
+        phase: viewer.phase,
+        still: rig.still,
+        visible: document.visibilityState === 'visible',
+        escape: quality.tier === 'low',
+        samples,
+        pace,
+      })
+    );
 
   useTask(
     'postfx',

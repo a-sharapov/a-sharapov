@@ -15,9 +15,11 @@
     mood: MixedMood;
     shadows: boolean;
     intro: number;
+    map: number;
+    extraShadows: boolean;
   }
 
-  let { mood, shadows, intro }: ILights = $props();
+  let { mood, shadows, intro, map, extraShadows }: ILights = $props();
 
   const { scene, renderer, invalidate } = useThrelte();
 
@@ -127,8 +129,8 @@
     position={[window.position[0], window.position[1] * (1 - _DUSK_DIP * mood.dusk), window.position[2]]}
     color={mood.colors.sun}
     intensity={mood.sun * window.share}
-    castShadow={shadows}
-    shadow.mapSize={[window.map, window.map]}
+    castShadow={shadows && (i === 0 || extraShadows)}
+    shadow.mapSize={[i === 0 ? map : window.map, i === 0 ? map : window.map]}
     shadow.filterNode={window.filter}
     shadow.bias={-0.0004}
     shadow.normalBias={0.03}

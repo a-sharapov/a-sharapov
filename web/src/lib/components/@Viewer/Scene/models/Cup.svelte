@@ -26,10 +26,11 @@
     placement: Placement;
     steamOpacity: number;
     steamColor: Color;
+    steamSteps: number;
     mood: MixedMood;
   }
 
-  let { placement, steamOpacity, steamColor, mood }: ICup = $props();
+  let { placement, steamOpacity, steamColor, steamSteps, mood }: ICup = $props();
 
   const _DESK = 80;
   const _COFFEE_TOP = 59.15 * MM;
@@ -134,6 +135,7 @@
       position={[0, _LIFT + _COFFEE_TOP * _SCALE + 0.1, 0]}
       opacity={steamOpacity}
       color={steamColor}
+      steps={steamSteps}
     />
   </T.Group>
 </T.Group>

@@ -19,6 +19,7 @@
   import { throttleIdle } from './Scene/idle-fps';
   import { compileAside } from './Scene/pipelines';
   import { detectTier, QUALITY } from './Scene/quality';
+  import { dprLimit } from './Scene/resolution';
   import Scene from './Scene/Scene.svelte';
   import { THROW } from './Scene/staging';
   import { type Phase, rig, viewer } from './Scene/state.svelte';
@@ -147,7 +148,12 @@
 
 <div class="viewer" data-phase={viewer.phase} aria-hidden="true">
   <Canvas
-    dpr={quality.dpr}
+    dpr={dprLimit(
+      window.innerWidth,
+      window.innerHeight,
+      quality.maxPixels,
+      quality.dpr
+    )}
     renderMode="always"
     toneMapping={NoToneMapping}
     shadows={PCFShadowMap}

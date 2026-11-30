@@ -58,7 +58,7 @@ export var SAMPLE_FILES: Record<SampleName, string[]> = {
 };
 
 export var SAMPLE_CUES: Partial<Record<Cue, SampleCue>> = {
-  paperLift: { sample: 'paper-lift', level: dB(-31.5) },
+  paperLift: { sample: 'paper-lift', level: dB(-34.5) },
   bookLift: { sample: 'book-lift', level: dB(-31) },
   tabletLift: { sample: 'book-lift', level: dB(-33), rate: 0.88 },
   paperPat: { sample: 'paper-pat', level: dB(-20.5) },
@@ -67,15 +67,15 @@ export var SAMPLE_CUES: Partial<Record<Cue, SampleCue>> = {
   planePat: { sample: 'plane-pat', level: dB(-27.5) },
   planeLaunch: { sample: 'plane-launch', level: dB(-34.5) },
   strap: { sample: 'strap', level: dB(-32) },
-  coverOpen: { sample: 'cover-open', level: dB(-30.5) },
-  coverClose: { sample: 'cover-close', level: dB(-24) },
+  coverOpen: { sample: 'cover-open', level: dB(-37) },
+  coverClose: { sample: 'cover-close', level: dB(-30) },
   click: { sample: 'lamp-click', level: dB(-21.5) },
   flick: { sample: 'card-flick', level: dB(-27) },
   slide: { sample: 'card-slide', level: dB(-34.5) },
   tap: { sample: 'card-tap', level: dB(-28.5) },
-  penTock: { sample: 'pen', level: dB(-25.5) },
-  pencilTock: { sample: 'pencil', level: dB(-26.5) },
-  stylusTock: { sample: 'stylus', level: dB(-28.5) },
+  penTock: { sample: 'pen', level: dB(-32.5) },
+  pencilTock: { sample: 'pencil', level: dB(-33.5) },
+  stylusTock: { sample: 'stylus', level: dB(-38) },
   clink: { sample: 'clink', level: dB(-28) },
 };
 

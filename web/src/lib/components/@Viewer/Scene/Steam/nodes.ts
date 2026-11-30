@@ -51,7 +51,6 @@ type V2 = Node<'vec2'>;
 type V3 = Node<'vec3'>;
 type V4 = Node<'vec4'>;
 
-var _STEPS = 28;
 var _EDGE_ON = 0.3;
 var _WARP = 0.63;
 var _VEIL = { radius: 2.4, middle: 2.5, density: 0.1 };
@@ -79,7 +78,8 @@ var _safe = (x: F): F => max(abs(x), 1e-5).mul(step(0, x).mul(2).sub(1));
 export var createSteamMaterial = (
   seed: number,
   renderer: WebGPURenderer,
-  drift?: Float32Array
+  drift?: Float32Array,
+  steps = 28
 ) => {
   const opacity = uniform(0.55).setName('steamOpacity');
   const tint = uniform(new Color('#ffffff'));
@@ -107,7 +107,7 @@ export var createSteamMaterial = (
     const y1 = float(height).sub(origin.y).div(dy);
     const near = max(max(b.negate().sub(root).div(a), min(y0, y1)), 0);
     const far = min(b.negate().add(root).div(a), max(y0, y1));
-    const stride = max(far.sub(near), 0).div(_STEPS).toVar();
+    const stride = max(far.sub(near), 0).div(steps).toVar();
     const t = near
       .add(
         stride.mul(
@@ -124,7 +124,7 @@ export var createSteamMaterial = (
     const shade = float(0).toVar();
     const veil = float(0).toVar();
 
-    Loop(_STEPS, () => {
+    Loop(steps, () => {
       const p = origin.add(dir.mul(t)).toVar();
       const h = p.y.div(height).toVar();
       const rise = smoothstep(0.02, 0.2, h)

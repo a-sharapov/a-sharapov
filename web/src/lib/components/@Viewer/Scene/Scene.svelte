@@ -194,7 +194,13 @@
   oncreate={(camera) => void camera.layers.enable(FLAT_LAYER)}
 />
 
-<Lights {mood} shadows intro={intro.current} />
+<Lights
+  {mood}
+  shadows
+  intro={intro.current}
+  map={quality.shadowMap}
+  extraShadows={quality.extraShadows}
+/>
 <ReadingLight {mood} />
 
 <Desk {mood} />
@@ -203,7 +209,13 @@
   <BusinessCard {face} {back} interactive={shot === 'intro'} onhover={(value) => (hover = value)} />
 </Room>
 <Room prop="cup">
-  <Cup placement={CUP} steamOpacity={mood.steam} steamColor={mood.colors.steam} {mood} />
+  <Cup
+    placement={CUP}
+    steamOpacity={mood.steam}
+    steamColor={mood.colors.steam}
+    steamSteps={quality.steamSteps}
+    {mood}
+  />
 </Room>
 <Room prop="penHolder">
   {#if modeled}
@@ -223,6 +235,6 @@
     <Sketchbook placement={ORIGIN} />
   {/if}
 </Actor>
-<Lamp {mood} shadows />
+<Lamp {mood} shadows={quality.extraShadows} />
 <Bokeh {mood} motion={reducedMotion ? 0 : 1} intro={intro.current} />
 <SoundCues />
