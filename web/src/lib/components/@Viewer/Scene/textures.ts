@@ -199,6 +199,38 @@ export var createPaperRelief = () =>
     )
   );
 
+var _lockup = (context: CanvasRenderingContext2D) =>
+  ((logoWidth, cap) =>
+    ((logoHeight) => ({
+      logoWidth,
+      logoHeight,
+      cap,
+      left: (CARD_FACE_SIZE[0] - logoWidth) / 2 - logoWidth * _LOCKUP.centroid,
+      top:
+        CARD_FACE_SIZE[1] * _LOCKUP.center -
+        (logoHeight + _LOCKUP.gap + cap) / 2,
+    }))(logoWidth * _LOGO_ASPECT))(
+    CARD_FACE_SIZE[0] * _LOCKUP.width,
+    ((context.font = `700 ${_LOCKUP.tagline}px ${_NARROW}`),
+    (context.letterSpacing = '8px'),
+    context.measureText('Н').actualBoundingBoxAscent)
+  );
+
+export type FaceBox = [
+  left: number,
+  top: number,
+  width: number,
+  height: number,
+];
+
+export var cardLogoBox = (): FaceBox =>
+  ((lockup) => [
+    lockup.left / CARD_FACE_SIZE[0],
+    lockup.top / CARD_FACE_SIZE[1],
+    lockup.logoWidth / CARD_FACE_SIZE[0],
+    lockup.logoHeight / CARD_FACE_SIZE[1],
+  ])(_lockup(softCanvas(1, 1).getContext('2d')!));
+
 export var drawCardFace = (canvas: HTMLCanvasElement, face: CardFace) => {
   const { 0: width, 1: height } = CARD_FACE_SIZE;
   const context = canvas.getContext('2d')!;
@@ -206,22 +238,10 @@ export var drawCardFace = (canvas: HTMLCanvasElement, face: CardFace) => {
   canvas.height = height;
   _paper(context);
 
-  const logoWidth = width * _LOCKUP.width;
-  const logoHeight = logoWidth * _LOGO_ASPECT;
-  context.font = `700 ${_LOCKUP.tagline}px ${_NARROW}`;
-  context.letterSpacing = '8px';
-  const cap = context.measureText('Н').actualBoundingBoxAscent;
-  const top = height * _LOCKUP.center - (logoHeight + _LOCKUP.gap + cap) / 2;
+  const { left, top, logoWidth, logoHeight, cap } = _lockup(context);
 
   void (
-    face.logo &&
-    context.drawImage(
-      face.logo,
-      (width - logoWidth) / 2 - logoWidth * _LOCKUP.centroid,
-      top,
-      logoWidth,
-      logoHeight
-    )
+    face.logo && context.drawImage(face.logo, left, top, logoWidth, logoHeight)
   );
 
   context.textAlign = 'center';
@@ -254,7 +274,7 @@ export var CV_PAGE_SIZE = [1029, 1455] as const;
 var _CV = {
   left: 20.3,
   width: 169.5,
-  pitch: 9,
+  pitch: 9.05,
   body: 2.6,
 };
 
@@ -293,40 +313,34 @@ export var drawCvPage = (canvas: HTMLCanvasElement) => {
     (context.fillStyle = _RULE),
     context.fillRect(_CV.left * mm, (y + 6) * mm, _CV.width * mm, 0.3 * mm)
   );
-  const point = (y: number, widths: number[]) => (
-    bar(_CV.left + 1.6, y - 0.8, 1.6, 1.6, _QUIET),
-    lines(_CV.left + 6.4, y, widths, _CV.body, _TEXT)
-  );
 
   text(_CV.left, 27.9, 118.9, 8.6, _INK);
-  lines(_CV.left, 42, [163.5, 91.3], 3.4, _ROLE, 9.5);
+  lines(_CV.left, 42.5, [163.5, 91.3], 3.4, _ROLE, 9.6);
   (
     [
-      [65.1, 0, 57.5],
-      [65.1, 64.4, 43.5],
-      [74.1, 0, 92],
-      [74.1, 98.9, 51.3],
+      [65.6, 0, 53.8],
+      [65.6, 62.2, 37.1],
+      [74.6, 0, 86.5],
+      [74.6, 95, 55.2],
+      [74.3, 158.7, 9.7],
     ] as const
   ).forEach(
     ({ 0: y, 1: x, 2: w }) => void text(_CV.left + x, y, w, 2.4, _QUIET)
   );
 
-  section(93.2, 26.6);
-  lines(_CV.left, 109.4, [164.1, 152, 139.8, 159.2, 22.2], _CV.body, _TEXT);
-  lines(_CV.left, 158.6, [165, 44.2], _CV.body, _TEXT);
-
-  section(186.9, 39.5);
-  text(_CV.left, 203.3, 75, 3.2, _INK);
-  text(162.3, 203.7, 27.4, 2.4, _QUIET);
-  text(_CV.left, 212.4, 70.3, _CV.body, _QUIET);
+  section(93.3, 26.6);
   (
     [
-      [223.8, [154.8, 53.7]],
-      [243.5, [151.9, 114.5]],
-      [263.2, [153.6, 135]],
-      [282.9, [160, 87.5]],
+      [110, [164.1, 140.5, 156.1, 148, 73.9]],
+      [159.3, [168.5, 139.4, 67.7]],
+      [190.4, [165, 44.2]],
     ] as const
-  ).forEach(({ 0: y, 1: widths }) => void point(y, [...widths]));
+  ).forEach(
+    ({ 0: y, 1: widths }) =>
+      void lines(_CV.left, y, [...widths], _CV.body, _TEXT)
+  );
+
+  text(98.4, 284.5, 13.1, 2.2, _QUIET);
   return canvas;
 };
 

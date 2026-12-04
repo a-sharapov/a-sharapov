@@ -23,7 +23,7 @@
 <svelte:head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <ShellInit />
-  <meta name="theme-color" content="#efebe5" />
+  <meta name="theme-color" content="#bdbdbd" />
   <link rel="icon" href={media('icons/favicon.ico')} sizes="32x32" />
   <link rel="icon" type="image/svg+xml" href={media('icons/favicon.svg')} />
   <link rel="apple-touch-icon" href={media('icons/apple-touch-icon.png')} />

@@ -8,6 +8,8 @@ export type Mood = 'day' | 'evening';
 export type MoodNumbers = {
   hemisphere: number;
   sun: number;
+  key: number;
+  side: number;
   fill: number;
   reading: number;
   lamp: number;
@@ -35,6 +37,7 @@ export type MoodColors = {
   hemisphereSky: string;
   hemisphereGround: string;
   sun: string;
+  side: string;
   lamp: string;
   dust: string;
   steam: string;
@@ -48,14 +51,16 @@ export var THEME_MOOD: Record<Theme, Mood> = { light: 'day', dark: 'evening' };
 
 export var MOODS: Record<Mood, MoodSpec> = {
   day: {
-    hemisphere: 0.62,
+    hemisphere: 0.5,
     sun: 2.7,
+    key: 1.9,
+    side: 0.65,
     fill: 0,
     reading: 0,
     lamp: 0,
     bulb: 0,
     shadeGlow: 0,
-    environment: 0.38,
+    environment: 0.25,
     exposure: 1,
     bloom: 0.4,
     dust: 0,
@@ -66,25 +71,28 @@ export var MOODS: Record<Mood, MoodSpec> = {
     reflection: 1.25,
     reflectionFalloff: 3.6,
     reflectionFar: 0,
-    shafts: 0.1,
+    shafts: 0.018,
     beam: 0,
     grade: 0,
     halation: 0.1,
     colors: {
-      background: '#d4d4d4',
-      hemisphereSky: '#f4f4f4',
-      hemisphereGround: '#d6d6d6',
-      sun: '#ffffff',
+      background: '#b1b1b1',
+      hemisphereSky: '#eef2f8',
+      hemisphereGround: '#d0d3d8',
+      sun: '#fff8f0',
+      side: '#e9f0ff',
       lamp: '#ffe2c4',
       dust: '#fff6e8',
       steam: '#ffffff',
-      desk: '#cacaca',
+      desk: '#b5b5b5',
       screen: '#f4f5f6',
     },
   },
   evening: {
     hemisphere: 0.14,
     sun: 0.22,
+    key: 1,
+    side: 1,
     fill: 1,
     reading: 1,
     lamp: 1,
@@ -110,6 +118,7 @@ export var MOODS: Record<Mood, MoodSpec> = {
       hemisphereSky: '#2f4268',
       hemisphereGround: '#12161d',
       sun: '#7d95d6',
+      side: '#7d95d6',
       lamp: '#ffbb80',
       dust: '#ffc27a',
       steam: '#7a8292',
@@ -175,5 +184,6 @@ export var mixLit = (ambient: number, power: number): MixedMood =>
         .clone()
         .lerp(new Color(MOODS.evening.colors.lamp), Math.sqrt(power)),
       sun: mood.colors.sun.clone().lerp(_SUNSET, 0.35 * glow),
+      side: mood.colors.side.clone().lerp(_SUNSET, 0.35 * glow),
     },
   }))(mixMood(ambient), dusk(ambient));

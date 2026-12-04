@@ -1,33 +1,36 @@
 <div class="fields">
-<fieldset class="topics" data-field="radio" data-label="Тема беседы" data-message="Выберите тему">
-  <legend class="label">Тема беседы</legend>
+<p class="sr-only" role="alert" data-summary></p>
+<fieldset class="topics" data-field="checkbox" data-label="Тема заявки" data-message="Выберите тему">
+  <legend class="label">Тема заявки</legend>
   <div class="options">
-    <label class="option"><input type="radio" name="topic" value="Имиджевый 3D сайт" required><span>Имиджевый 3D сайт</span></label>
-    <label class="option"><input type="radio" name="topic" value="Интеграция ИИ" required><span>Интеграция ИИ</span></label>
-    <label class="option"><input type="radio" name="topic" value="Сайт или веб-приложение" required><span>Сайт или веб-приложение</span></label>
-    <label class="option"><input type="radio" name="topic" value="Поддержка и доработка" required><span>Поддержка и доработка</span></label>
-    <label class="option"><input type="radio" name="topic" value="Вакансия" required><span>Вакансия</span></label>
-    <label class="option"><input type="radio" name="topic" value="Другое" required><span>Другое</span></label>
+    <label class="option"><input type="checkbox" name="topic" value="Имиджевый 3D-сайт"><span>Имиджевый 3D-сайт</span></label>
+    <label class="option"><input type="checkbox" name="topic" value="Внедрение ИИ"><span>Внедрение ИИ</span></label>
+    <label class="option"><input type="checkbox" name="topic" value="Сайт или веб-приложение"><span>Сайт или веб-приложение</span></label>
+    <label class="option"><input type="checkbox" name="topic" value="Поддержка и доработка"><span>Поддержка и доработка</span></label>
+    <label class="option"><input type="checkbox" name="topic" value="Вакансия"><span>Вакансия</span></label>
+    <label class="option"><input type="checkbox" name="topic" value="Другое"><span>Другое</span></label>
   </div>
+  <input type="checkbox" name="topic" value="Другое" required disabled hidden>
 </fieldset>
-<div class="field" data-field="text" data-label="Как с вами связаться" data-message="Заполните">
+<div class="field" data-field="text" data-label="Как с вами связаться" data-message="Укажите контакт">
   <label class="label" for="contact">Как с вами связаться</label>
-  <input id="contact" type="text" name="contact" required maxlength="200" autocomplete="email" placeholder="Например: telegram @username или почта">
+  <input id="contact" type="text" name="contact" required maxlength="200" autocomplete="on" placeholder="Например: telegram @username или почта">
 </div>
-<div class="field" data-field="textarea" data-label="Коротко о задаче" data-message="Заполните">
+<div class="field" data-field="textarea" data-label="Коротко о задаче" data-message="Опишите задачу">
   <label class="label" for="message">Коротко о задаче</label>
   <textarea id="message" name="message" rows="4" required maxlength="4000" placeholder="Что нужно сделать, к какому сроку, есть ли примеры"></textarea>
 </div>
 <div class="terms" data-field="consent" data-label="Политика обработки данных" data-message="Отметьте согласие">
   <input id="terms" type="checkbox" name="terms" value="yes" required>
-  <label for="terms">Согласен на обработку контакта и сообщения для ответа на заявку, в том числе на пересылку заявки мне в Telegram. <a href="/ru/privacy" data-shot="resume">Политика обработки данных</a></label>
+  <label for="terms">Соглашаюсь на обработку данных из заявки: Александр получит их в Telegram и ответит на указанный контакт. <a href="/ru/privacy" data-shot="resume">Политика обработки данных</a></label>
 </div>
 <button type="submit" class="button send">Отправить заявку <span class="plane" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M21.5 2.5 2.75 10.1l6.9 3.2L21.5 2.5Zm0 0-11.85 10.8.6 7.95 3.7-5.3 4.9 2.35L21.5 2.5Z"/></svg></span></button>
 </div>
 <template data-sent>
 <div class="status">
-  <span class="mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle class="ring" cx="48" cy="48" r="44" stroke-width="4"/><path class="tick" d="M27 50l14 14 29-30" stroke-width="5" pathLength="1"/></svg></span>
-  <h2 class="title" tabindex="-1">Сообщение отправлено</h2>
+  <span class="mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle class="ring" cx="32" cy="32" r="30"/><path class="tick" d="M19 33.5l9 9 17.5-19.5" pathLength="1"/></svg></span>
+  <h2 class="title" tabindex="-1">Заявка отправлена</h2>
   <p>Получил. Отвечу в течение дня на указанный контакт.</p>
+  <p class="urgent">Срочно — напишите в <a href="https://t.me/asharapov" target="_blank" rel="noopener noreferrer external">Telegram</a></p>
 </div>
 </template>

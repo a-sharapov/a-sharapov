@@ -6,6 +6,10 @@ import PaperCard from '#lib/components/@Content/Card/PaperCard.svelte';
 import SceneLoaderExtras from '#lib/components/@UX/SceneLoader/SceneLoaderExtras.svelte';
 import type { Dictionary } from '#lib/i18n/context.ts';
 import HeaderHost from './HeaderHost.svelte';
+import { watchInquiry } from './inquiry.ts';
+import { mountLeaves, watchLeaves } from './leaves.ts';
+import { watchPan } from './pan.ts';
+import { addPrintLink } from './print-link.ts';
 import { onPageSwap, startRouter } from './router.svelte.ts';
 import ViewerHost from './ViewerHost.svelte';
 
@@ -31,13 +35,16 @@ var _replace = <P extends Record<string, unknown>>(
       )
     : null;
 
-var _pageMounts = (boot: Boot): Instance[] =>
+var _pageMounts = (boot: Boot): Instance[] => (
+  addPrintLink(boot.i18n),
+  mountLeaves(boot.i18n),
   [...document.querySelectorAll('#content [data-mount="paper-card"]')].flatMap(
     (node): Instance[] =>
       ((instance) => (instance ? [instance] : []))(
         _replace(node, PaperCard, { t: boot.i18n, contacts: boot.contacts })
       )
-  );
+  )
+);
 
 var _alignRows = (event: Event): void =>
   ((area) =>
@@ -75,8 +82,12 @@ var _start = (boot: Boot): void =>
     _replace(document.querySelector('[data-mount="viewer"]'), ViewerHost, {
       t: boot.i18n,
       contacts: boot.contacts,
+      nav: boot.nav,
     }),
     _inert(),
+    watchInquiry(boot.i18n),
+    watchPan(),
+    watchLeaves(),
     onPageSwap(
       () =>
         void (pages.current.forEach((instance) => void unmount(instance)),

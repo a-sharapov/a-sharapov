@@ -11,12 +11,10 @@
   import Steam from '../Steam/Steam.svelte';
   import {
     bakeStudios,
-    CUP_ZONES,
     createPorcelain,
     createPorcelainLight,
     glazeLevel,
-    HANDLE_ZONES,
-    SAUCER_ZONES,
+    PORCELAIN_ZONES,
     type Studios,
   } from './porcelain';
   import { latheFrom, MM, parseSvg, sweepFrom } from './svg';
@@ -41,7 +39,11 @@
 
   const paths = parseSvg(source);
   const _lathe = (id: string) =>
-    latheFrom(paths[id]!, { baseline: _DESK, segments: 96, divisions: 3 });
+    latheFrom(paths[id]!, {
+      baseline: _DESK,
+      segments: 96,
+      divisions: 3,
+    }).deleteAttribute('uv');
   const cup = _lathe('cup');
   const saucer = _lathe('saucer');
   const coffee = new RingGeometry(0.0005, _COFFEE_RADIUS, 192, 72).rotateX(-Math.PI / 2);
@@ -80,9 +82,7 @@
     .sub(_BULB)
     .normalize();
   let studios: Studios | null = null;
-  let porcelain = $state<Record<'saucer' | 'cup' | 'handle', MeshPhysicalNodeMaterial> | null>(
-    null
-  );
+  let porcelain = $state.raw<MeshPhysicalNodeMaterial | null>(null);
   void (renderer as unknown as WebGPURenderer).init().then(
     () =>
       void ((studios = bakeStudios(
@@ -93,11 +93,7 @@
           .sub(new Vector3(...placement.position))
           .toArray() as XYZ
       )),
-      (porcelain = {
-        saucer: createPorcelain(light, SAUCER_ZONES(), studios),
-        cup: createPorcelain(light, CUP_ZONES(), studios),
-        handle: createPorcelain(light, HANDLE_ZONES(), studios),
-      })),
+      (porcelain = createPorcelain(light, studios))),
     (error: unknown) => void console.error('Cup: окружение не запеклось', error)
   );
 
@@ -108,21 +104,34 @@
   });
 
   onDestroy(() => {
-    void (porcelain && Object.values(porcelain).forEach((material) => void material.dispose()));
+    porcelain?.dispose();
     studios?.dispose();
   });
 </script>
 
 <T.Group name="cup" position={placement.position} rotation.y={placement.yaw}>
   {#if porcelain}
-    <T.Mesh geometry={saucer} material={porcelain.saucer} castShadow receiveShadow />
+    <T.Mesh
+      geometry={saucer}
+      material={porcelain}
+      userData={{ porcelain: PORCELAIN_ZONES.saucer }}
+      castShadow
+      receiveShadow
+    />
   {/if}
   <T.Group position.y={_LIFT} scale={_SCALE}>
     {#if porcelain}
-      <T.Mesh geometry={cup} material={porcelain.cup} castShadow receiveShadow />
+      <T.Mesh
+        geometry={cup}
+        material={porcelain}
+        userData={{ porcelain: PORCELAIN_ZONES.cup }}
+        castShadow
+        receiveShadow
+      />
       <T.Mesh
         geometry={handle}
-        material={porcelain.handle}
+        material={porcelain}
+        userData={{ porcelain: PORCELAIN_ZONES.handle }}
         position.y={_DESK * MM}
         castShadow
         receiveShadow

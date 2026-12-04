@@ -15,7 +15,7 @@ footer.colophon {
   p {
     max-width: 37.5rem;
     margin: 0;
-    font-size: 0.6875rem;
+    font-size: var(--fs-1);
     line-height: 1.25rem;
     letter-spacing: 0.02em;
     pointer-events: auto;
@@ -32,14 +32,22 @@ footer.colophon {
   a {
     color: inherit;
     text-decoration-color: transparent;
+    transition-duration: var(--chrome-fade, var(--motion-med));
 
-    &:hover {
+    &:active {
       color: var(--text);
-      text-decoration-color: color-mix(
-        in srgb,
-        var(--primary),
-        transparent 30%
-      );
+      text-decoration-color: var(--primary);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--text);
+        text-decoration-color: color-mix(
+          in srgb,
+          var(--primary),
+          transparent 30%
+        );
+      }
     }
   }
 
@@ -53,6 +61,15 @@ footer.colophon {
   footer.colophon {
     position: static;
     min-height: auto;
-    padding-top: 0.5rem;
+    padding-top: var(--space-2);
+
+    p {
+      font-size: 0.75rem;
+      line-height: 1.5rem;
+    }
+
+    a {
+      display: inline-block;
+    }
   }
 }

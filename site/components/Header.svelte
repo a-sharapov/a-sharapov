@@ -42,30 +42,30 @@
       class="glyph-toggle bulb-switch"
       aria-pressed="false"
       aria-label={t('a11y_theme')}
-      title={t('a11y_theme')}
       data-look="off"
     >
       <Svg name="bulb" />
+      <span class="glyph-label" aria-hidden="true">{t('chrome_theme')}</span>
     </button>
     <button
       type="button"
       class="glyph-toggle sound"
       aria-pressed="false"
       aria-label={t('a11y_sound')}
-      title={t('a11y_sound')}
       data-look="off"
     >
       <Svg name="sound" />
+      <span class="glyph-label" aria-hidden="true">{t('chrome_sound')}</span>
     </button>
     <button
       type="button"
       class="glyph-toggle scene-switch"
       aria-pressed="true"
       aria-label={t('a11y_scene')}
-      title={t('a11y_scene')}
       data-look="on"
     >
       <Svg name="cube" />
+      <span class="glyph-label" aria-hidden="true">{t('chrome_scene')}</span>
     </button>
   </div>
 </header>

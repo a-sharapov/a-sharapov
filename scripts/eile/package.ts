@@ -26,12 +26,15 @@ var _CSS = [
   'src/lib/styles/Html.css',
   'src/lib/components/@Content/Card/Card.css',
   'src/lib/components/@Content/Contacts/Contacts.css',
-  'src/lib/components/@UX/Loader/Loader.css',
   'src/lib/components/@Forms/InquiryForm/InquiryForm.css',
   'src/lib/components/@Content/Sheet/Sheet.css',
   'src/lib/styles/Article.css',
+  'src/lib/styles/Leaves.css',
   'src/lib/styles/Services.css',
   'src/lib/components/@Content/NotFound/NotFound.css',
+  'src/client/SentNote.css',
+  'src/lib/styles/ForcedColors.css',
+  'static/css/print.css',
 ];
 
 var _ICONS = [

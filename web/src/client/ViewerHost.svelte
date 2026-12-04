@@ -1,7 +1,7 @@
 <script lang="ts">
   import { SCENE_MEDIA } from '#lib/common/constants.ts';
   import { shell } from '#lib/common/shell.svelte.ts';
-  import type { ContactRecord } from '#lib/common/types.ts';
+  import type { ContactRecord, NavItem } from '#lib/common/types.ts';
   import Island from '#lib/components/@UX/Island/Island.svelte';
   import type { Dictionary } from '#lib/i18n/context.ts';
   import { route } from './router.svelte.ts';
@@ -9,9 +9,10 @@
   interface IViewerHost {
     t: Dictionary;
     contacts: ContactRecord[];
+    nav: NavItem[];
   }
 
-  let { t, contacts }: IViewerHost = $props();
+  let { t, contacts, nav }: IViewerHost = $props();
 
   const loadViewer = () => import('#lib/components/@Viewer/Viewer.svelte');
   const loadVideo = () => import('#lib/components/@Viewer/Video/VideoViewer.svelte');
@@ -30,6 +31,7 @@
       shot: route.data.missing ? 'tablet' : route.data.shot,
       notFound: route.data.missing,
       contacts,
+      nav,
     }}
   >
     {#snippet fallback()}

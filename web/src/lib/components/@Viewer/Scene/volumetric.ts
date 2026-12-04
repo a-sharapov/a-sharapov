@@ -57,6 +57,8 @@ export var VOLUME = {
 
 export var WINDOW_LIGHT = 'keyWindow';
 
+export var WINDOW_HALF = 60;
+
 export var LAMP_LIGHT = 'lampSpot';
 
 var _placeholder = () =>

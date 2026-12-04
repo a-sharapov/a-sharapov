@@ -2,7 +2,9 @@ import { useTask, useThrelte } from '@threlte/core';
 import type { PerspectiveCamera } from 'three';
 import type { Shot } from '#lib/common/types.ts';
 import { clamp, lerp } from '#lib/common/utils.ts';
+import { beforeNavigate } from '$app/navigation';
 import { movers } from './movers';
+import { hurries, markSeen, pacedSeconds, wasSeen } from './pace';
 import {
   arcRoll,
   bank,
@@ -126,12 +128,20 @@ var _fallbackSheet = (viewport: Size): Rect => ({
   height: viewport.height * 0.76,
 });
 
+var _offset = (
+  element: HTMLElement | null,
+  side: 'offsetLeft' | 'offsetTop'
+): number =>
+  element
+    ? element[side] + _offset(element.offsetParent as HTMLElement | null, side)
+    : 0;
+
 var _measureSheet = (viewport: Size): Rect =>
   ((element) =>
     element
       ? {
-          left: element.offsetLeft,
-          top: element.offsetTop,
+          left: _offset(element, 'offsetLeft') - window.scrollX,
+          top: _offset(element, 'offsetTop') - window.scrollY,
           width: element.offsetWidth,
           height: element.offsetHeight,
         }
@@ -148,6 +158,8 @@ export var bindCameraRig = (options: RigOptions) => {
   let fit: Rect | null = null;
   const cache: Partial<Record<Shot, Rect>> = {};
   let reveal = false;
+  let brisk = false;
+  let hurry = false;
   const pointer = { x: 0, y: 0 };
   const parallax = { x: 0, y: 0, dolly: 1 };
   const warm = { streak: 0, frames: 0, done: false };
@@ -240,14 +252,19 @@ export var bindCameraRig = (options: RigOptions) => {
       duration:
         options.reducedMotion || arrived
           ? 0
-          : Math.max(
-              transitionDuration(from, goal.pose),
-              _actorSeconds(goal.actors)
+          : pacedSeconds(
+              Math.max(
+                transitionDuration(from, goal.pose),
+                _actorSeconds(goal.actors)
+              ),
+              brisk && _grounded(goal.actors)
             ),
       swing,
       still: false,
     };
     reveal = true;
+    hurry = false;
+    _cover(false);
     void (
       posesEqual(from, goal.pose) &&
       ((transition.still = true),
@@ -255,6 +272,21 @@ export var bindCameraRig = (options: RigOptions) => {
     );
     options.onMoving();
   };
+
+  const _cover = (early: boolean) =>
+    void document.documentElement.toggleAttribute('data-early', early);
+
+  const _grounded = (goal: Record<Actor, number>) =>
+    rig.landed && rig.thrown < 0 && rig.actors.plane === 0 && goal.plane === 0;
+
+  const _onHurry = (event: Event) =>
+    void (
+      transition &&
+      reveal &&
+      rig.card.flip === 0 &&
+      hurries(event) &&
+      (hurry = true)
+    );
 
   const _cue = (from: Transition, progress: number, eased: number): Cue =>
     from.still ? STILL_CUE(eased) : shotCue(progress, from.swing);
@@ -324,6 +356,17 @@ export var bindCameraRig = (options: RigOptions) => {
     invalidate();
   };
 
+  const _onScroll = () => {
+    sheet = null;
+    void (!transition && (fit = null));
+    invalidate();
+  };
+
+  beforeNavigate(
+    ({ to, willUnload }) =>
+      void (brisk = !willUnload && to !== null && wasSeen(to.url.pathname))
+  );
+
   $effect(() => {
     void options.getEpoch();
     const next = options.getShot();
@@ -331,7 +374,7 @@ export var bindCameraRig = (options: RigOptions) => {
     void (
       shot !== null &&
       (next === shot && transition
-        ? (reveal = true)
+        ? ((reveal = true), (hurry = false))
         : requestAnimationFrame(() => _start(next)))
     );
   });
@@ -339,9 +382,15 @@ export var bindCameraRig = (options: RigOptions) => {
   $effect(() => {
     window.addEventListener('pointermove', _onPointer, { passive: true });
     window.addEventListener('resize', _onResize);
+    window.addEventListener('scroll', _onScroll, { passive: true });
+    window.addEventListener('click', _onHurry, true);
+    window.addEventListener('keydown', _onHurry, true);
     return () => {
       window.removeEventListener('pointermove', _onPointer);
       window.removeEventListener('resize', _onResize);
+      window.removeEventListener('scroll', _onScroll);
+      window.removeEventListener('click', _onHurry, true);
+      window.removeEventListener('keydown', _onHurry, true);
     };
   });
 
@@ -364,7 +413,8 @@ export var bindCameraRig = (options: RigOptions) => {
     );
     const active = shot ?? options.getShot();
     const damping = 1 - Math.exp(-delta * 3.2);
-    const follow = active === 'intro' && !options.reducedMotion;
+    const follow =
+      shot !== null && active === 'intro' && !options.reducedMotion;
     parallax.x = lerp(parallax.x, follow ? pointer.x : 0, damping);
     parallax.y = lerp(parallax.y, follow ? -pointer.y : 0, damping);
     parallax.dolly = lerp(
@@ -443,10 +493,15 @@ export var bindCameraRig = (options: RigOptions) => {
 
     void (
       reveal &&
-      progress >= _REVEAL_AT &&
+      (progress >= _REVEAL_AT || hurry) &&
       options.getReady() &&
-      ((reveal = false), options.onSettled())
+      ((reveal = false),
+      (hurry = false),
+      _cover(progress < _REVEAL_AT),
+      markSeen(location.pathname),
+      options.onSettled())
     );
+    void (!reveal && progress >= _REVEAL_AT && _cover(false));
     void (from && ((from.t = progress), progress >= 1 && (transition = null)));
 
     _apply(rig.pose);

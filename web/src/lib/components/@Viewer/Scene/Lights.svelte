@@ -9,7 +9,7 @@
   import { onFrame, WINDOWS } from './layout';
   import type { MixedMood } from './mood';
   import { pcssFilter } from './soft-shadows';
-  import { WINDOW_LIGHT } from './volumetric';
+  import { WINDOW_HALF, WINDOW_LIGHT } from './volumetric';
 
   interface ILights {
     mood: MixedMood;
@@ -127,17 +127,17 @@
   <T.DirectionalLight
     name={i === 0 ? WINDOW_LIGHT : undefined}
     position={[window.position[0], window.position[1] * (1 - _DUSK_DIP * mood.dusk), window.position[2]]}
-    color={mood.colors.sun}
-    intensity={mood.sun * window.share}
+    color={i === 0 ? mood.colors.sun : mood.colors.side}
+    intensity={mood.sun * window.share * (i === 0 ? mood.key : mood.side)}
     castShadow={shadows && (i === 0 || extraShadows)}
     shadow.mapSize={[i === 0 ? map : window.map, i === 0 ? map : window.map]}
     shadow.filterNode={window.filter}
     shadow.bias={-0.0004}
     shadow.normalBias={0.03}
-    shadow.camera.left={-60}
-    shadow.camera.right={60}
-    shadow.camera.top={60}
-    shadow.camera.bottom={-60}
+    shadow.camera.left={-WINDOW_HALF}
+    shadow.camera.right={WINDOW_HALF}
+    shadow.camera.top={WINDOW_HALF}
+    shadow.camera.bottom={-WINDOW_HALF}
     shadow.camera.near={10}
     shadow.camera.far={260}
     oncreate={bindTarget}

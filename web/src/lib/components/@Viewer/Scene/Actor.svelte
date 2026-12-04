@@ -2,7 +2,8 @@
   import { T, useTask } from '@threlte/core';
   import type { Snippet } from 'svelte';
   import { Group, Quaternion, Vector3 } from 'three';
-  import { type Carried, carryAt, carryPath, carryTurn } from './carry';
+  import { type Carried, carryAt, carryPath, carryTurn, smooth } from './carry';
+  import { DESK, DESK_SLIDES, deskPivot, rockPlane } from './desk-menu';
   import {
     carrySeconds,
     createPlaneFlight,
@@ -12,7 +13,16 @@
   } from './flight';
   import { createPlaneFold } from './models/plane-fold';
   import source from './models/svg/paper-plane.svg?raw';
-  import { carryTravel, FACES, pileLift, pileShift, RESTS, THROW, yawQuaternion } from './staging';
+  import {
+    carryTravel,
+    FACES,
+    pileLift,
+    pileShift,
+    RESTS,
+    SLIDE_SHARE,
+    THROW,
+    yawQuaternion,
+  } from './staging';
   import { type Actor, rig } from './state.svelte';
 
   interface IActor {
@@ -39,10 +49,10 @@
     land: new Vector3(),
   };
 
-  const flight =
-    name === 'plane'
-      ? createPlaneFlight(createPlaneFold(source), () => rig.stages.plane.face)
-      : null;
+  const fold = name === 'plane' ? createPlaneFold(source) : null;
+  const flight = fold ? createPlaneFlight(fold, () => rig.stages.plane.face) : null;
+  const pivot = fold ? deskPivot(fold.pose(0, [29.7, 21])) : null;
+  const slide = new Vector3(...DESK_SLIDES[name]);
   const _BLEND = 0.6;
   const plane = {
     mode: 'rest' as 'rest' | 'forth' | 'back' | 'throw',
@@ -85,7 +95,11 @@
             (plane.clock = 0),
             (plane.route = _incoming() ? 'around' : 'back'))),
         void (plane.mode === 'back' && (plane.clock += delta)),
-        void (plane.mode === 'back' && plane.clock >= PLANE_SECONDS.back && (plane.mode = 'rest')),
+        void (
+          plane.mode === 'back' &&
+          plane.clock >= PLANE_SECONDS[plane.route] &&
+          (plane.mode = 'rest')
+        ),
         plane.mode === 'back'
           ? flight![plane.route](plane.clock)
           : flight!.forth(plane.mode === 'forth' ? carrySeconds(p) : 0));
@@ -104,14 +118,28 @@
         ))(plane.blend * plane.blend * (3 - 2 * plane.blend)))
     ))(_planePose(rig.actors.plane, rig.thrown, delta));
 
-  let last = { p: Number.NaN, lift: Number.NaN, shift: Number.NaN };
+  const _landed = (p: number) =>
+    p === 0 && rig.thrown < 0 && plane.blend === 0 && !['back', 'throw'].includes(plane.mode);
+
+  let last = {
+    p: Number.NaN,
+    lift: Number.NaN,
+    shift: Number.NaN,
+    nudge: Number.NaN,
+  };
 
   useTask(`actor-${name}`, (delta) => {
     const p = rig.actors[name];
     const lift = pileLift(name, rig.actors);
     const shift = pileShift(name, rig.actors);
+    const nudge = rig.nudge[name];
     void (flight
-      ? _flyPlane(delta)
+      ? (_flyPlane(delta),
+        (rig.landed = _landed(p)),
+        nudge > 0 &&
+          pivot &&
+          planeFold.unfold === 0 &&
+          rockPlane(pivot, nudge * DESK.rock, group.position, group.quaternion))
       : (rest.position.set(ground.x + shift[0], ground.y + lift, ground.z + shift[2]),
         staged.position.fromArray(rig.stages[name].position),
         staged.quaternion.fromArray(rig.stages[name].quaternion),
@@ -120,11 +148,14 @@
           carryAt(name, rest.position, path, staged.position, travel, point),
           group.position.copy(point),
           group.quaternion.copy(rest.quaternion).slerp(staged.quaternion, carryTurn(name, travel)),
-          group.position.sub(point.copy(face).applyQuaternion(group.quaternion))
+          group.position
+            .sub(point.copy(face).applyQuaternion(group.quaternion))
+            .addScaledVector(slide, nudge * (1 - smooth(0, SLIDE_SHARE, travel)))
         ))(carryTravel(name, p))));
     void (
       (p !== last.p ||
         lift !== last.lift ||
+        nudge !== last.nudge ||
         shift[0] + shift[2] !== last.shift ||
         (flight !== null && (rig.thrown >= 0 || plane.mode === 'back' || plane.blend > 0))) &&
       (rig.shadowsDirty = true)
@@ -133,6 +164,7 @@
     last.p = p;
     last.lift = lift;
     last.shift = shift[0] + shift[2];
+    last.nudge = nudge;
   });
 </script>
 

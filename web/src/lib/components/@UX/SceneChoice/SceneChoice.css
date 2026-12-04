@@ -1,6 +1,6 @@
 .scene-choice {
   --choice-paper: var(--paper);
-  --choice-ink: #2a292d;
+  --choice-ink: var(--ink-2);
   --choice-shadow:
     0 0.0625rem 0.125rem rgb(0 0 0 / 0.08), 0 0.5rem 1.5rem rgb(0 0 0 / 0.06);
   --choice-lift:
@@ -19,7 +19,7 @@
     justify-items: center;
     min-height: 0;
     margin: 0 -2rem -2rem;
-    padding: 2rem 2rem 2rem;
+    padding: var(--space-6);
     overflow: hidden;
   }
 
@@ -36,7 +36,7 @@
   h2 {
     margin: 0;
     font-family: var(--font-narrow);
-    font-size: 0.8125rem;
+    font-size: var(--caps-s);
     font-weight: 700;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -45,8 +45,8 @@
 
   .lead {
     max-width: 26rem;
-    margin: 0.5rem 0 1.75rem;
-    font-size: 0.875rem;
+    margin: var(--space-2) 0 1.75rem;
+    font-size: var(--fs-3);
     line-height: 1.5;
     text-align: center;
     text-wrap: balance;
@@ -66,7 +66,7 @@
     justify-items: start;
     width: 12.5rem;
     margin: 0;
-    padding: 1rem 1.25rem 1.125rem;
+    padding: var(--space-4) 1.25rem 1.125rem;
     font: inherit;
     text-align: left;
     color: var(--choice-ink);
@@ -76,7 +76,7 @@
       var(--choice-paper)
     );
     border: 0;
-    border-radius: 0.0625rem;
+    border-radius: var(--radius-1);
     box-shadow: var(--choice-shadow);
     cursor: pointer;
     animation: scene-choice-in var(--motion-slow) var(--ease) backwards;
@@ -89,9 +89,9 @@
       position: absolute;
       inset: 0 1.25rem auto;
       height: 0.0625rem;
-      border-radius: 0.125rem;
+      border-radius: var(--radius-1);
       background: var(--primary);
-      box-shadow: 0 0 0.75rem var(--primary);
+      box-shadow: var(--marker-glow);
       scale: 0 1;
       transform-origin: left center;
       transition: scale var(--motion-slow) var(--ease);
@@ -101,20 +101,36 @@
       animation-delay: 0.08s;
     }
 
-    &:is(:hover, :focus-visible) {
+    &:focus-visible {
       translate: 0 -0.25rem;
       box-shadow: var(--choice-lift);
     }
 
-    &:is([data-recommended], :hover, :focus-visible)::before {
+    &:is([data-recommended], :focus-visible)::before {
       scale: 1 1;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        translate: 0 -0.25rem;
+        box-shadow: var(--choice-lift);
+      }
+
+      &:hover::before {
+        scale: 1 1;
+      }
+    }
+
+    &:active {
+      translate: 0 -0.125rem;
+      box-shadow: var(--choice-shadow);
     }
   }
 
   .badge {
     grid-row: 1;
     font-family: var(--font-narrow);
-    font-size: 0.6875rem;
+    font-size: var(--fs-1);
     font-weight: 700;
     line-height: 1rem;
     letter-spacing: 0.16em;
@@ -127,7 +143,7 @@
     display: block;
     width: 100%;
     aspect-ratio: 120 / 76;
-    margin: 0.625rem 0 1rem;
+    margin: 0.625rem 0 var(--space-4);
 
     svg {
       display: block;
@@ -149,16 +165,16 @@
   .name {
     grid-row: 3;
     font-family: var(--font-narrow);
-    font-size: 0.875rem;
+    font-size: var(--caps-m);
     font-weight: 700;
-    letter-spacing: 0.16em;
+    letter-spacing: var(--caps-m-tracking);
     text-transform: uppercase;
   }
 
   .text {
     grid-row: 4;
     margin-top: 0.375rem;
-    font-size: 0.8125rem;
+    font-size: var(--fs-2);
     line-height: 1.45;
     text-wrap: pretty;
     color: color-mix(in srgb, var(--choice-ink), transparent 28%);
@@ -167,10 +183,10 @@
   .go {
     position: relative;
     grid-row: 5;
-    margin-top: 1rem;
-    padding: 0.25rem 0;
+    margin-top: var(--space-4);
+    padding: var(--space-1) 0;
     font-family: var(--font-narrow);
-    font-size: 0.6875rem;
+    font-size: var(--fs-1);
     font-weight: 700;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -180,21 +196,27 @@
       position: absolute;
       inset: auto 0 0;
       height: 0.0625rem;
-      border-radius: 0.125rem;
+      border-radius: var(--radius-1);
       background: var(--primary);
-      box-shadow: 0 0 0.75rem var(--primary);
+      box-shadow: var(--marker-glow);
       scale: 0.35 1;
       transform-origin: left center;
       transition: scale var(--motion-med) var(--ease);
     }
   }
 
-  .option:is(:hover, :focus-visible) .go::after {
+  .option:focus-visible .go::after {
     scale: 1 1;
   }
 
+  @media (hover: hover) {
+    .option:hover .go::after {
+      scale: 1 1;
+    }
+  }
+
   .note {
-    margin: 1.5rem 0 0;
+    margin: var(--space-5) 0 0;
     font-size: 0.75rem;
     color: var(--muted);
   }
@@ -215,7 +237,7 @@
 }
 
 :root[data-theme='dark'] .scene-choice {
-  --choice-paper: #f1eadf;
+  --choice-paper: var(--paper-evening);
   --choice-shadow:
     0 0.0625rem 0.125rem rgb(0 0 0 / 0.3), 0 0.75rem 2rem rgb(0 0 0 / 0.35);
   --choice-lift:
@@ -229,11 +251,11 @@
     }
 
     .art {
-      margin: 0.25rem 0 0.625rem;
+      margin: var(--space-1) 0 0.625rem;
     }
 
     .note {
-      margin-top: 1rem;
+      margin-top: var(--space-4);
     }
   }
 }

@@ -1,3 +1,4 @@
+import { SENT_HOLD } from '#lib/common/constants.ts';
 import type { Shot, XYZ } from '#lib/common/types.ts';
 import { clamp } from '#lib/common/utils.ts';
 import {
@@ -107,7 +108,7 @@ export var yawQuaternion = (yaw: number): Stage['quaternion'] => [
 export var TABLE_STAGE: XYZ = onFrame(-3, 8);
 
 export var THROW = ((seconds) => ({
-  delay: 1.2,
+  delay: SENT_HOLD,
   seconds,
   fold: 1.1 / seconds,
   away: 2.2 / seconds,

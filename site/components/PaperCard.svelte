@@ -23,7 +23,12 @@
 
 <div class="paper-card" data-mount="paper-card">
   <div class="turn">
-    <button type="button" class="face" aria-label={t('a11y_flipCard')}>
+    <button
+      type="button"
+      class="face"
+      aria-label="{t('profile_tagline')} — {t('a11y_flipCardHint')}"
+      aria-pressed="false"
+    >
       <span class="logo" aria-hidden="true"><Svg name="logo" /></span>
       <span class="tagline" aria-hidden="true">{t('profile_tagline')}</span>
       <span class="hint" aria-hidden="true"><Svg name="turn" /></span>

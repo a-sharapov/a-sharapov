@@ -2,12 +2,12 @@
 
 :root {
   --scale: max(1rem, 0.9vw);
-
-  --danger: #eb3d26;
-  --success: #4caf50;
+  --scale-min: 0.875rem;
+  --scale-by-height: 1.7778vh;
 
   --primary: #d71e00;
   --primaryDark: #380700;
+  --danger: var(--primary);
 
   --light: #fefefe;
 
@@ -16,10 +16,9 @@
   --grayDark: #777;
 
   --dark: #1e1c20;
-  --darkLight: #393b42;
 
-  --ambient: #d4d4d4;
-  --background: #d4d4d4;
+  --ambient: #bdbdbd;
+  --background: #bdbdbd;
   --surface: var(--light);
 
   --text: var(--dark);
@@ -32,28 +31,48 @@
   --linkHover: color-mix(in srgb, var(--link), var(--grayLight) 30%);
 
   --paper: #fbfaf6;
+  --paper-evening: #f1eadf;
+  --card-paper: #fbfbf9;
+  --card-paper-evening: #f3eee5;
+  --card-muted: #636267;
   --ink: var(--dark);
+  --ink-2: #2a292d;
 
   --font: 'PT Sans', 'PT Sans Fallback', 'PT Sans Fallback Roboto', sans-serif;
   --font-narrow:
     'PT Sans Narrow', 'PT Sans Narrow Fallback', 'PT Sans Narrow Fallback Roboto',
     var(--font);
 
+  --fs-1: 0.6875rem;
+  --fs-2: 0.8125rem;
+  --fs-3: 0.875rem;
+  --fs-4: 1rem;
+  --fs-5: 1.25rem;
+  --fs-6: 1.625rem;
+  --fs-7: 2.125rem;
+
+  --caps-s: var(--fs-2);
+  --caps-s-tracking: 0.14em;
+  --caps-m: var(--fs-3);
+  --caps-m-tracking: 0.16em;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
   --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 2.5rem;
+  --space-8: 3rem;
 
   --header-h: 3.5rem;
   --footer-h: 4.8125rem;
   --control-h: 2.75rem;
 
-  --radius-s: 0.375rem;
+  --radius-0: 0;
+  --radius-1: 0.125rem;
   --radius-m: 0.625rem;
-  --radius-l: 1rem;
-  --radius-pill: 62.5rem;
 
-  --glass: color-mix(in srgb, var(--light), transparent 40%);
-  --glass-line: color-mix(in srgb, var(--dark), transparent 90%);
   --shadow-float:
     0 0.0625rem 0.125rem color-mix(in srgb, var(--dark), transparent 92%),
     0 0.75rem 2rem -0.75rem color-mix(in srgb, var(--dark), transparent 72%);
@@ -61,15 +80,17 @@
   --field: color-mix(in srgb, var(--light), transparent 30%);
   --field-line: color-mix(in srgb, var(--dark), transparent 84%);
   --ring: color-mix(in srgb, var(--primary), transparent 84%);
+  --focus-ring: color-mix(in srgb, var(--primary), var(--primaryDark) 55%);
+  --focus-halo: transparent;
 
   --glow: color-mix(in srgb, var(--primary), transparent 45%);
+  --marker-glow: 0 0 0.75rem var(--primary);
 
   --shadow-sheet:
     0 0.0625rem 0 color-mix(in srgb, var(--dark), transparent 94%),
     0 1.5rem 3rem -1rem color-mix(in srgb, var(--dark), transparent 80%);
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --motion-fast: 0.2s;
   --motion-med: 0.3s;
   --motion-slow: 0.6s;
@@ -95,11 +116,33 @@
   --linkVisited: var(--grayDark);
   --linkHover: var(--grayLight);
 
-  --glass: color-mix(in srgb, #11151c, transparent 30%);
-  --glass-line: color-mix(in srgb, white, transparent 91%);
+  --danger: color-mix(in srgb, var(--primary), var(--primaryDark) 30%);
+
   --shadow-float:
     0 0.0625rem 0.125rem color-mix(in srgb, black, transparent 70%),
     0 0.75rem 2rem -0.75rem color-mix(in srgb, black, transparent 40%);
 
+  --focus-ring: #ffc0b0;
+  --focus-halo: var(--background);
+
   color-scheme: dark;
+}
+
+* {
+  --text-2: color-mix(in srgb, var(--text), transparent 25%);
+  --text-3: color-mix(in srgb, var(--text), transparent 32%);
+  --text-4: color-mix(in srgb, var(--text), transparent 36%);
+}
+
+:root[data-theme='dark'] :is(.sheet:not([data-shot='tablet']), .paper-card) {
+  --focus-ring: color-mix(in srgb, var(--primary), var(--primaryDark) 80%);
+}
+
+@media (min-width: 48.0625rem) and (min-height: 30.0625rem) {
+  :root {
+    --scale: max(
+      var(--scale-min),
+      min(max(1rem, 0.9vw), var(--scale-by-height))
+    );
+  }
 }

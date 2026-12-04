@@ -8,12 +8,14 @@ type Frame = NonNullable<Parameters<WebGPURenderer['setAnimationLoop']>[0]>;
 
 type Window = { on: boolean; patched: boolean };
 
-export var pipelines = { pending: 0 };
+export var pipelines = { pending: 0, aside: new Set<object>() };
+
+type Aside = (renderObject: unknown) => boolean;
 
 export var compiledAside =
-  (create: Create, aside: () => boolean, onReady: () => void): Create =>
+  (create: Create, aside: Aside, onReady: () => void): Create =>
   (renderObject, promises) =>
-    promises !== null || !aside()
+    promises !== null || !aside(renderObject)
       ? create(renderObject, promises)
       : ((queue: Promise<void>[]) =>
           void (create(renderObject, queue),
@@ -37,7 +39,7 @@ var _inFrame =
 
 export var compileAside = (
   renderer: WebGPURenderer,
-  aside: () => boolean,
+  aside: Aside,
   onReady: () => void
 ) => {
   const frame: Window = { on: false, patched: false };
@@ -45,7 +47,7 @@ export var compileAside = (
   const _patch = (backend: Backend) =>
     void (backend.createRenderPipeline = compiledAside(
       backend.createRenderPipeline.bind(backend),
-      () => frame.on && aside(),
+      (renderObject) => frame.on && aside(renderObject),
       onReady
     ));
   return Object.assign(renderer, {

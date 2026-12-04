@@ -1,13 +1,29 @@
 <script lang="ts">
   import { T, useTask } from '@threlte/core';
   import { onDestroy } from 'svelte';
-  import { Color, type Group, Matrix4, Quaternion, Vector2, Vector3 } from 'three';
+  import { MediaQuery } from 'svelte/reactivity';
+  import { Color, Group, Matrix4, Mesh, Quaternion, Vector2, Vector3 } from 'three';
   import { color, mix, texture as textureNode, uniform, uv, vec2, vec4 } from 'three/tsl';
-  import { MeshPhysicalNodeMaterial, MeshStandardNodeMaterial } from 'three/webgpu';
+  import { MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, type Node } from 'three/webgpu';
+  import { leaf } from '#lib/common/leaf.svelte.ts';
   import { flatOnly } from '../layers';
   import type { Placement } from '../layout';
+  import {
+    createInk,
+    createLeafing,
+    LEAF,
+    type LeafPose,
+    leafPivot,
+    leafPose,
+    leafSlot,
+    leafTop,
+    packLevel,
+    stepInk,
+    stepLeafing,
+  } from '../leafing';
   import { createSag, createSagUniforms, sagNode, sliceGeometry, stepSag } from '../paper-bend';
-  import { rig } from '../state.svelte';
+  import { lightPaper, paperSurface } from '../paper-surface';
+  import { rig, viewer } from '../state.svelte';
   import { createCvTexture } from '../textures';
   import { PAPER, PLATINUM, useGrain } from './materials.svelte';
   import { extrudeFrom, MM, parseSvg, sweepFrom } from './svg';
@@ -22,14 +38,14 @@
   let root = $state.raw<Group>();
   $effect(() => void (root && flatOnly(root)));
 
+  const reducedMotion = new MediaQuery('(prefers-reduced-motion: reduce)').current;
+
   const paths = parseSvg(source);
-  const _SHEET = 0.1;
-  const _STEP = 0.12;
-  const _WIRE: [number, number] = [0.5, 0.3];
+  const _SHEET = LEAF.thickness / MM;
+  const _WIRE: [number, number] = [0.5, LEAF.base / MM / 2];
   const _CLIP: [number, number] = [94, -152];
   const _CLIP_TINT = '#8d8b87';
-  const _SHEETS = 4;
-  const _HALF: [number, number] = [(210 * MM) / 2, (297 * MM) / 2];
+  const _TOP = LEAF.slots - 1;
   const _SLICE = 1;
 
   const sheet = sliceGeometry(
@@ -37,9 +53,8 @@
     2,
     _SLICE
   );
-  const _sheetY = (i: number) => (_WIRE[1] * 2 + i * _STEP) * MM;
 
-  const _top = _WIRE[1] * 2 + (_SHEETS - 1) * _STEP + _SHEET + _WIRE[1];
+  const _top = (leafSlot(_TOP) + LEAF.thickness) / MM + _WIRE[1];
   const _bottom = _WIRE[1];
   const clip = sweepFrom(paths.clip!, {
     radius: _WIRE,
@@ -56,30 +71,37 @@
     .translate(_CLIP[0] * MM, 0, _CLIP[1] * MM);
 
   const bend = createSagUniforms();
-  const bent = sagNode(bend, _HALF[1]);
+  const bent = sagNode(bend, LEAF.half[1]);
 
   const page = Object.assign(createCvTexture(), { flipY: false });
   const grain = useGrain(0.04, 17);
   const blank = uniform(0);
-  const topMaterial = Object.assign(new MeshStandardNodeMaterial(), {
-    roughness: PAPER.roughness,
-    bumpMap: grain,
-    bumpScale: PAPER.bumpScale,
-    positionNode: bent,
-  });
-  topMaterial.colorNode = mix(
-    textureNode(
-      page,
-      uv()
-        .mul(vec2(1 / 210, 1 / 297))
-        .add(0.5)
+  const paperTone = vec4(color(new Color(PAPER.color)), 1);
+  const _surface = (base: Node<'vec4'>) =>
+    paperSurface(base, uv().mul(MM), vec2(...LEAF.half), grain);
+  const _paper = () =>
+    Object.assign(new MeshStandardNodeMaterial(), {
+      roughness: PAPER.roughness,
+      bumpMap: grain,
+      bumpScale: PAPER.bumpScale,
+      positionNode: bent,
+    });
+  const topMaterial = Object.assign(_paper(), {
+    colorNode: _surface(
+      mix(
+        textureNode(
+          page,
+          uv()
+            .mul(vec2(1 / 210, 1 / 297))
+            .add(0.5)
+        ),
+        paperTone,
+        blank
+      )
     ),
-    vec4(color(new Color(PAPER.color)), 1),
-    blank
-  );
-  const paperMaterial = Object.assign(new MeshStandardNodeMaterial(PAPER), {
-    bumpMap: grain,
-    positionNode: bent,
+  });
+  const paperMaterial = Object.assign(_paper(), {
+    colorNode: _surface(paperTone),
   });
   const wireMaterial = Object.assign(
     new MeshPhysicalNodeMaterial({ ...PLATINUM, color: _CLIP_TINT }),
@@ -87,6 +109,36 @@
       positionNode: bent,
     }
   );
+
+  const _lit = <M extends Mesh>(mesh: M): M =>
+    Object.assign(mesh, { castShadow: true, receiveShadow: true });
+  const pack = Array.from({ length: _TOP }, () => _lit(new Mesh(sheet, paperMaterial)));
+  const top = _lit(new Mesh(sheet, topMaterial));
+  const wire = _lit(new Mesh(clip, wireMaterial));
+  const pivot = new Group().add(top, wire);
+  top.position.set(0, 0, -LEAF.half[1]);
+  wire.position.set(0, -leafSlot(_TOP), -LEAF.half[1]);
+
+  const leafing = createLeafing();
+  const ink = createInk();
+
+  const _lay = (pose: LeafPose, first: boolean) =>
+    (({ position, tilt }) => (
+      pack.forEach((mesh, slot) => void (mesh.position.y = packLevel(pose, slot))),
+      pivot.position.set(...position),
+      (pivot.rotation.x = tilt),
+      (wire.visible = first),
+      (blank.value = first ? ink.value : 1)
+    ))(leafPivot(pose));
+
+  const _STAGED = 0.999;
+  const _turn = (delta: number, staged: boolean) =>
+    stepLeafing(leafing, delta, staged ? leaf.index : 0, reducedMotion, staged ? 1 : LEAF.hurry);
+  const _leaf = (delta: number) =>
+    ((moved) =>
+      ((pose) => (
+        _lay(pose, pose.over && leafTop(leafing) === 0), moved && (rig.shadowsDirty = true)
+      ))(leafPose(leafing.u)))(_turn(delta, rig.actors.resume > _STAGED));
 
   const sag = createSag();
   const world = new Vector3();
@@ -119,14 +171,18 @@
     (bend.droop.value = sag.droop.value),
     (bend.curl.value = sag.curl.value),
     bend.lead.value.copy(sag.lead),
-    (bend.reach.value = Math.abs(sag.lead.x) * _HALF[0] + Math.abs(sag.lead.y) * _HALF[1]),
+    (bend.reach.value = Math.abs(sag.lead.x) * LEAF.half[0] + Math.abs(sag.lead.y) * LEAF.half[1]),
     sag.active && (rig.shadowsDirty = true)
   );
 
   useTask('resume-page', (delta) => {
-    blank.value = rig.actors.resume;
+    lightPaper(rig.lamp.power);
+    stepInk(ink, delta, viewer.phase === 'settled' && rig.actors.resume > 0.5);
+    _leaf(delta);
     void (root && _drive(delta, root));
   });
+
+  _lay(leafPose(0), true);
 
   onDestroy(() => {
     sheet.dispose();
@@ -139,14 +195,8 @@
 </script>
 
 <T.Group name="resume" bind:ref={root} position={placement.position} rotation.y={placement.yaw}>
-  {#each Array.from({ length: _SHEETS }) as _, i (i)}
-    <T.Mesh
-      geometry={sheet}
-      material={i === _SHEETS - 1 ? topMaterial : paperMaterial}
-      position.y={_sheetY(i)}
-      castShadow
-      receiveShadow
-    />
+  {#each pack as mesh, slot (slot)}
+    <T is={mesh} />
   {/each}
-  <T.Mesh geometry={clip} material={wireMaterial} castShadow receiveShadow />
+  <T is={pivot} />
 </T.Group>

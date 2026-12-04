@@ -16,9 +16,12 @@
   --line: color-mix(in srgb, var(--text), transparent 50%);
   --line-hover: color-mix(in srgb, var(--text), transparent 22%);
   --focus: var(--primary);
+  --hint: var(--text-4);
+  --t-danger: var(--danger);
   --row: 1.75rem;
-  --descent: 0.3125rem;
+  --descent: 0.1875rem;
   --peek: 2rem;
+  --bleed: 0.375rem;
 
   display: flex;
   flex: 1;
@@ -34,10 +37,12 @@
   }
 
   :where(input[type='text'], textarea) {
+    width: calc(100% + 2 * var(--bleed));
     height: auto;
     min-height: 0;
-    padding: 0.375rem 0 0.4375rem;
-    font-size: 1.0625rem;
+    margin-inline: calc(var(--bleed) * -1);
+    padding: 0.375rem var(--bleed) 0.4375rem;
+    font-size: var(--fs-4);
     line-height: 1.5;
     color: var(--text);
     caret-color: var(--focus);
@@ -47,9 +52,20 @@
     box-shadow: none;
   }
 
+  :where(input[type='text']) {
+    margin-bottom: 0.1875rem;
+    padding-bottom: var(--space-1);
+  }
+
   :where(input[type='text'], textarea):focus-visible {
     background-color: transparent;
+    outline: 0.09375rem solid var(--focus-ring, var(--focus));
+    outline-offset: 0.125rem;
     box-shadow: none;
+  }
+
+  :where(input[type='text'], textarea)::placeholder {
+    color: var(--hint);
   }
 
   input:autofill {
@@ -61,14 +77,14 @@
   textarea {
     height: calc(var(--row) * 4);
     max-height: calc(var(--row) * 4);
-    padding: 0;
+    padding: 0 var(--bleed);
     line-height: var(--row);
     background:
       repeating-linear-gradient(
         transparent 0 calc(var(--row) - 0.0625rem),
         var(--under) calc(var(--row) - 0.0625rem) var(--row)
       )
-      0 calc(var(--descent) * -1) / 100% var(--row) local;
+      0 calc(var(--descent) * -1) / 100% var(--row) local content-box;
     resize: none;
     scrollbar-width: thin;
     scrollbar-color: var(--line) transparent;
@@ -122,7 +138,7 @@
   &:not([novalidate]) .field:has(:user-invalid)::before {
     background: repeating-linear-gradient(
       90deg,
-      var(--focus) 0 0.375rem,
+      var(--danger) 0 0.375rem,
       transparent 0 0.625rem
     );
   }
@@ -151,7 +167,7 @@
     legend {
       position: relative;
       width: 100%;
-      margin-bottom: 0.75rem;
+      margin-bottom: var(--space-3);
       padding: 0;
     }
   }
@@ -159,22 +175,27 @@
   .options {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.625rem 1.5rem;
+    gap: 0.625rem var(--space-5);
   }
 
   .option {
     flex-direction: row;
     align-items: center;
     gap: 0.625rem;
-    font-size: 1rem;
+    font-size: var(--fs-4);
     line-height: 1.3;
-    color: color-mix(in srgb, var(--text), transparent 25%);
+    color: var(--text-2);
     cursor: pointer;
     transition: color var(--motion-fast) var(--ease);
 
-    &:hover,
     &:has(:checked) {
       color: var(--text);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--text);
+      }
     }
   }
 
@@ -186,7 +207,7 @@
     padding: 0;
     background: transparent;
     border: 0.0625rem solid var(--under-strong);
-    border-radius: 0.125rem;
+    border-radius: var(--radius-1);
     box-shadow: none;
     cursor: pointer;
     transition:
@@ -194,8 +215,10 @@
       border-color var(--motion-fast) var(--ease),
       box-shadow var(--motion-fast) var(--ease);
 
-    &:hover {
-      border-color: var(--text);
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--text);
+      }
     }
 
     &:checked {
@@ -205,16 +228,16 @@
     }
 
     &:focus-visible {
-      outline: 0.0625rem solid var(--focus);
-      outline-offset: 0.1875rem;
+      outline: 0.09375rem solid var(--focus-ring, var(--focus));
+      outline-offset: 0.125rem;
     }
   }
 
-  input[type='checkbox']:checked {
+  .terms input:checked {
     background: var(--primary) url(/media/i/tick.svg) center / 85% no-repeat;
   }
 
-  input[type='radio']:checked {
+  .topics input:checked {
     padding: 0.1875rem;
     background: var(--primary) content-box;
     box-shadow: 0 0 0.5rem -0.125rem var(--glow);
@@ -222,11 +245,11 @@
 
   .label {
     font-family: var(--font-narrow);
-    font-size: 0.8125rem;
+    font-size: var(--caps-s);
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: var(--caps-s-tracking);
     text-transform: uppercase;
-    color: color-mix(in srgb, var(--text), transparent 32%);
+    color: var(--text-3);
     transition: color var(--motion-fast) var(--ease);
   }
 
@@ -243,11 +266,11 @@
   .field-error {
     margin: 0;
     font-family: var(--font-narrow);
-    font-size: 0.8125rem;
+    font-size: var(--caps-s);
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: var(--caps-s-tracking);
     text-transform: uppercase;
-    color: var(--focus);
+    color: var(--danger);
   }
 
   :is(.field, .topics) > .field-error {
@@ -261,7 +284,7 @@
   }
 
   .topics > .field-error {
-    top: calc(-1lh - 0.75rem);
+    top: calc(-1lh - var(--space-3));
   }
 
   .terms .field-error {
@@ -272,7 +295,7 @@
 
   :is(.topics:has(.field-error), .terms:has(.field-error))
     :is(input[type='radio'], input[type='checkbox']) {
-    border-color: var(--focus);
+    border-color: var(--danger);
   }
 
   .terms {
@@ -280,10 +303,10 @@
     flex-wrap: wrap;
     flex-direction: row;
     align-items: flex-start;
-    gap: 0.75rem;
-    font-size: 0.875rem;
+    gap: var(--space-3);
+    font-size: var(--fs-3);
     line-height: 1.45;
-    color: color-mix(in srgb, var(--text), transparent 25%);
+    color: var(--text-2);
     cursor: pointer;
   }
 
@@ -297,9 +320,11 @@
     color: inherit;
     text-decoration-color: color-mix(in srgb, currentColor, transparent 60%);
 
-    &:hover {
-      color: var(--primary);
-      text-decoration-color: currentColor;
+    @media (hover: hover) {
+      &:hover {
+        color: var(--primary);
+        text-decoration-color: currentColor;
+      }
     }
   }
 
@@ -311,23 +336,25 @@
     align-self: flex-start;
     height: 3rem;
     margin-top: auto;
-    padding: 0 1.5rem 0 1.75rem;
+    padding: 0 var(--space-5) 0 1.75rem;
     font-family: var(--font-narrow);
-    font-size: 1rem;
-    letter-spacing: 0.14em;
+    font-size: var(--fs-4);
+    letter-spacing: var(--caps-s-tracking);
     text-transform: uppercase;
     background: var(--primary);
-    border-radius: var(--radius-s);
+    border-radius: var(--radius-1);
     box-shadow:
       0 0.0625rem 0.125rem
       color-mix(in srgb, var(--primaryDark), transparent 60%),
       0 0.75rem 1.25rem -0.875rem var(--glow);
 
-    &:hover {
-      box-shadow:
-        0 0.0625rem 0.125rem
-        color-mix(in srgb, var(--primaryDark), transparent 60%),
-        0 0.875rem 1.75rem -0.75rem var(--glow);
+    @media (hover: hover) {
+      &:hover {
+        box-shadow:
+          0 0.0625rem 0.125rem
+          color-mix(in srgb, var(--primaryDark), transparent 60%),
+          0 0.875rem 1.75rem -0.75rem var(--glow);
+      }
     }
   }
 
@@ -335,15 +362,29 @@
     display: block;
     width: 1.15em;
     height: 1.15em;
-    transition: translate var(--motion-med) var(--ease-spring);
+    transition: translate var(--motion-med) var(--ease);
   }
 
-  .send:hover:not(:disabled) .plane svg {
-    translate: 0.15em -0.15em;
+  @media (hover: hover) {
+    .send:hover:not(:disabled) .plane svg {
+      translate: 0.15em -0.15em;
+    }
+  }
+
+  .send {
+    position: relative;
   }
 
   .send:focus-visible {
-    outline: auto;
+    outline: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -0.21875rem;
+      border: 0.09375rem solid var(--focus-ring, var(--focus));
+      pointer-events: none;
+    }
   }
 
   .send[aria-busy='true'] {
@@ -352,9 +393,9 @@
   }
 
   .cms-form-message {
-    margin: 0 0 1rem;
+    margin: 0 0 var(--space-4);
     padding: 0;
-    font-size: 0.875rem;
+    font-size: var(--fs-3);
     color: var(--danger);
     background: none;
   }
@@ -370,6 +411,8 @@
 }
 
 .cms-form-sent {
+  --focus: var(--primary);
+
   .status {
     display: flex;
     flex-direction: column;
@@ -378,24 +421,52 @@
     text-align: center;
   }
 
+  .mark {
+    color: var(--focus);
+  }
+
   .mark svg {
     display: block;
-    width: 5.5rem;
-    height: 5.5rem;
-    margin-bottom: 1.5rem;
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: var(--space-5);
+    stroke-width: 1.5;
+  }
+
+  .mark :is(.ring, .tick) {
+    vector-effect: non-scaling-stroke;
   }
 
   .title {
-    margin: 0 0 0.5rem;
+    margin: 0 0 var(--space-2);
     font-size: 1.75rem;
+    color: var(--text);
 
     &:focus {
       outline: none;
     }
   }
 
-  :is(.mark, .title) {
-    color: var(--success);
+  p {
+    margin: 0;
+  }
+
+  .urgent {
+    margin-top: var(--space-3);
+    color: var(--text-2);
+  }
+
+  .urgent a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--focus);
+    text-underline-offset: 0.3em;
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--focus);
+      }
+    }
   }
 }
 
@@ -410,11 +481,25 @@
 
 :root[data-theme='dark'] :is([data-cms-form='inquiry'], .cms-form-sent) {
   --focus: color-mix(in srgb, var(--primary), var(--primaryDark) 30%);
+  --line: color-mix(in srgb, var(--text), transparent 44%);
+  --hint: color-mix(in srgb, var(--text), transparent 30%);
 }
 
 @media (max-width: 48rem), (max-height: 30rem) {
   [data-cms-form='inquiry'] .send {
     align-self: stretch;
+    height: auto;
+    min-height: 3rem;
+    padding-block: var(--space-2);
+    white-space: normal;
+  }
+
+  [data-cms-form='inquiry'] .options {
+    row-gap: var(--space-1);
+  }
+
+  [data-cms-form='inquiry'] .option {
+    min-height: 2rem;
   }
 }
 
@@ -433,16 +518,6 @@
     .tick {
       stroke-dasharray: 1;
       animation: mark-tick 0.75s both;
-    }
-
-    .cross {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: mark-cross 0.775s both;
-    }
-
-    .cross.late {
-      animation-duration: 0.975s;
     }
   }
 }
@@ -467,24 +542,5 @@
 
   100% {
     stroke-dashoffset: 0;
-  }
-}
-
-@keyframes mark-cross {
-  0%,
-  54% {
-    scale: 0;
-  }
-
-  70% {
-    scale: 0.7;
-  }
-
-  84% {
-    scale: 1.1;
-  }
-
-  100% {
-    scale: 1;
   }
 }

@@ -1,8 +1,19 @@
 <script lang="ts">
-  import { T, useTask } from '@threlte/core';
-  import type { SpotLight } from 'three';
+  import { T, useTask, useThrelte } from '@threlte/core';
+  import { Quaternion, Vector3 } from 'three';
+  import type { WebGPURenderer } from 'three/webgpu';
   import type { MixedMood } from './mood';
-  import { ACTORS, type Actor, rig } from './state.svelte';
+  import {
+    createReadingMask,
+    READING,
+    ReadingLightNode,
+    ReadingSpotLight,
+    readingActor,
+    readingCone,
+    readingPower,
+    readingShare,
+  } from './reading-light';
+  import { rig } from './state.svelte';
 
   interface IReadingLight {
     mood: MixedMood;
@@ -10,39 +21,42 @@
 
   let { mood }: IReadingLight = $props();
 
-  let light = $state.raw<SpotLight>();
-
-  const _POWER = 3400;
-  const _COLOR = '#ffdcbc';
-  const _SHARE: Partial<Record<Actor, number>> = { tablet: 0 };
+  const { renderer } = useThrelte();
+  const mask = createReadingMask();
+  const light = Object.assign(new ReadingSpotLight(READING.color, 0, 0, undefined, 0, 2), {
+    mask: mask.node(),
+  });
+  (renderer as unknown as WebGPURenderer).library.addLight(ReadingLightNode, ReadingSpotLight);
+  const turn = new Quaternion();
+  const normal = new Vector3();
+  const offset = new Vector3();
 
   useTask('reading-light', () =>
-    ((presented) =>
+    ((stage) =>
       void (
-        light &&
         rig.pose &&
-        (Object.assign(light, {
-          intensity: _POWER * (_SHARE[presented] ?? 1) * mood.reading * rig.actors[presented] ** 2,
-        }),
+        (turn.set(...stage.quaternion),
+        mask.u.origin.value.set(...stage.position),
+        mask.u.right.value.set(1, 0, 0).applyQuaternion(turn),
+        mask.u.down.value.set(0, 0, 1).applyQuaternion(turn),
+        mask.u.half.value.set(stage.face[0] / 2, stage.face[1] / 2),
+        mask.u.source.value.set(...rig.pose.position),
+        (mask.u.height.value = Math.max(
+          1,
+          normal
+            .set(0, 1, 0)
+            .applyQuaternion(turn)
+            .dot(offset.set(...rig.pose.position).sub(mask.u.origin.value))
+        )),
         light.position.set(...rig.pose.position),
-        light.target.position.set(...rig.stages[presented].position),
+        light.target.position.set(...stage.position),
         light.target.updateMatrixWorld(),
-        (light.angle =
-          Math.atan(
-            Math.hypot(...rig.stages[presented].face) /
-              2 /
-              Math.max(1, light.position.distanceTo(light.target.position))
-          ) * 1.15))
-      ))(ACTORS.reduce((best, actor) => (rig.actors[actor] > rig.actors[best] ? actor : best)))
+        Object.assign(light, {
+          intensity: readingPower(mask.u.height.value, readingShare(rig.actors)) * mood.reading,
+          angle: readingCone(stage.face, light.position.distanceTo(light.target.position)),
+        }))
+      ))(rig.stages[readingActor(rig.actors)])
   );
 </script>
 
-<T.SpotLight
-  bind:ref={light}
-  color={_COLOR}
-  intensity={0}
-  penumbra={0.5}
-  decay={2}
-  distance={0}
-  oncreate={(spot) => void spot.parent?.add(spot.target)}
-/>
+<T is={light} oncreate={(spot) => void spot.parent?.add(spot.target)} />

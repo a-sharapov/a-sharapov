@@ -29,6 +29,7 @@
   } from 'three/tsl';
   import { MeshStandardNodeMaterial } from 'three/webgpu';
   import Logo from '#lib/logo.svg?raw';
+  import { CARD_DEPTH, CARD_LEAN, CARD_SIZE, CARD_SLOT } from '../card-face';
   import { tapCard } from '../glitch';
   import { CARD, PAPER } from '../layout';
   import { rig } from '../state.svelte';
@@ -48,7 +49,7 @@
     updateCardTexture,
   } from '../textures';
   import { PLATINUM } from './materials.svelte';
-  import { anchor, extrudeFrom, MM, normalizeUv, parseSvg, sweepFrom } from './svg';
+  import { anchor, extrudeFrom, indexed, MM, normalizeUv, parseSvg, sweepFrom } from './svg';
   import source from './svg/desk.svg?raw';
 
   interface IBusinessCard {
@@ -61,11 +62,10 @@
   let { face, back, interactive, onhover }: IBusinessCard = $props();
 
   const paths = parseSvg(source);
-  const _WIDTH = 9;
-  const _HEIGHT = 5;
-  const _DEPTH = 0.45;
-  const _LEAN = -Math.atan(0.392);
-  const _SLOT = new Vector3(0, 0.11, 0.72);
+  const { 0: _WIDTH, 1: _HEIGHT } = CARD_SIZE;
+  const _DEPTH = CARD_DEPTH;
+  const _LEAN = CARD_LEAN;
+  const _SLOT = new Vector3(...CARD_SLOT);
   const _BAR: [number, number] = [0.5, 0.7];
   const _WIRE_HALF = 2.6;
 
@@ -80,13 +80,15 @@
       .rotateY(Math.PI / 2)
       .translate(x, 0, 1);
   const _bar = (height: number, depth: number) =>
-    new RoundedBoxGeometry(
-      _WIRE_HALF * 2 + _BAR[1] * 2 * MM,
-      _BAR[0] * 2 * MM,
-      _BAR[1] * 2 * MM,
-      2,
-      0.02
-    ).translate(0, height, depth);
+    indexed(
+      new RoundedBoxGeometry(
+        _WIRE_HALF * 2 + _BAR[1] * 2 * MM,
+        _BAR[0] * 2 * MM,
+        _BAR[1] * 2 * MM,
+        2,
+        0.02
+      ).translate(0, height, depth)
+    );
   const holder = [
     _side(-_WIRE_HALF),
     _side(_WIRE_HALF),
@@ -237,7 +239,6 @@
       : (location.href = href));
 
   const over = { card: false, spot: false };
-  let handled: Event | undefined;
 
   const _hoverIn = () => void (interactive && !flipped && !hovered && setHover(true));
   const enter = (part: keyof typeof over) => () => void ((over[part] = true), _hoverIn());
@@ -254,14 +255,14 @@
       : _hoverIn());
   const select = (event: IntersectionEvent<MouseEvent>) =>
     void (
-      event.nativeEvent !== handled &&
-      ((handled = event.nativeEvent),
+      event.nativeEvent !== rig.click &&
+      ((rig.click = event.nativeEvent),
       interactive &&
         (flipped
           ? ((link) => (link ? _open(link.href) : close()))(_linkOf(event))
           : ((press.target = 0), (flipped = true))))
     );
-  const missed = (event: MouseEvent) => void (flipped && ((handled = event), close()));
+  const missed = (event: MouseEvent) => void (flipped && ((rig.click = event), close()));
 
   let group = $state.raw<Group>();
   let sheet = $state.raw<Mesh>();

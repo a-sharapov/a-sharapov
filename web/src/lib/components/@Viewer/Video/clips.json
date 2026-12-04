@@ -16,28 +16,28 @@
   },
   "faces": {
     "resume": [
-      556,
-      72,
-      487,
-      689
+      553,
+      68,
+      494,
+      698
     ],
     "sketchbook": [
-      314,
-      72,
-      971,
-      689
+      316,
+      68,
+      967,
+      686
     ],
     "portrait": [
-      288,
-      72,
-      1024,
-      689
+      316,
+      68,
+      967,
+      698
     ],
     "tablet": [
-      288,
-      72,
-      1024,
-      649
+      316,
+      68,
+      967,
+      613
     ]
   },
   "card": {
@@ -74,6 +74,181 @@
       ]
     ]
   },
+  "desk": [
+    {
+      "name": "resume",
+      "shot": "resume",
+      "points": [
+        [
+          433.08,
+          333.72
+        ],
+        [
+          722.7,
+          322.85
+        ],
+        [
+          868.18,
+          377.54
+        ],
+        [
+          868.15,
+          380.28
+        ],
+        [
+          459.02,
+          403.45
+        ]
+      ],
+      "label": [
+        539.54,
+        419.83
+      ]
+    },
+    {
+      "name": "sketchbook",
+      "shot": "sketchbook",
+      "points": [
+        [
+          522.53,
+          312.53
+        ],
+        [
+          717.25,
+          308.03
+        ],
+        [
+          776.04,
+          340.28
+        ],
+        [
+          776.17,
+          373.2
+        ],
+        [
+          528.21,
+          382.32
+        ],
+        [
+          523.77,
+          339.37
+        ]
+      ],
+      "label": [
+        874.63,
+        346.38
+      ]
+    },
+    {
+      "name": "tablet",
+      "shot": "tablet",
+      "points": [
+        [
+          496.03,
+          303.75
+        ],
+        [
+          702.92,
+          297.36
+        ],
+        [
+          811.4,
+          330.72
+        ],
+        [
+          811.39,
+          340.45
+        ],
+        [
+          541.94,
+          352.63
+        ],
+        [
+          496.43,
+          311.61
+        ]
+      ]
+    },
+    {
+      "name": "penHolder",
+      "points": [
+        [
+          293.94,
+          257.03
+        ],
+        [
+          320.09,
+          253.23
+        ],
+        [
+          450.82,
+          251.86
+        ],
+        [
+          470.29,
+          257.37
+        ],
+        [
+          480.37,
+          483.58
+        ],
+        [
+          476.38,
+          486.33
+        ],
+        [
+          403.23,
+          511.01
+        ],
+        [
+          391.75,
+          510.79
+        ],
+        [
+          309.5,
+          500.4
+        ],
+        [
+          308.04,
+          497.63
+        ],
+        [
+          297.44,
+          370.59
+        ]
+      ]
+    },
+    {
+      "name": "plane",
+      "shot": "portrait",
+      "points": [
+        [
+          297.57,
+          559.5
+        ],
+        [
+          302.03,
+          536.38
+        ],
+        [
+          347.08,
+          492.18
+        ],
+        [
+          381.26,
+          475.93
+        ],
+        [
+          495.43,
+          560.22
+        ]
+      ],
+      "label": [
+        405.81,
+        586.6
+      ]
+    }
+  ],
   "loops": {
     "light": {
       "intro": 6,
@@ -103,7 +278,7 @@
         "reveal": 2.176
       },
       "intro-portrait": {
-        "seconds": 3.808,
+        "seconds": 3.904,
         "reveal": 2.176
       },
       "resume-intro": {
@@ -115,7 +290,7 @@
         "reveal": 2.176
       },
       "resume-portrait": {
-        "seconds": 3.808,
+        "seconds": 3.936,
         "reveal": 2.176
       },
       "sketchbook-intro": {
@@ -127,11 +302,11 @@
         "reveal": 2.176
       },
       "sketchbook-portrait": {
-        "seconds": 3.808,
+        "seconds": 3.552,
         "reveal": 2.176
       },
       "portrait-intro": {
-        "seconds": 4.512,
+        "seconds": 2.912,
         "reveal": 1.344
       },
       "portrait-resume": {
@@ -151,11 +326,11 @@
         "reveal": 1.824
       },
       "tablet-sketchbook": {
-        "seconds": 2.688,
+        "seconds": 2.624,
         "reveal": 2.176
       },
       "tablet-portrait": {
-        "seconds": 3.808,
+        "seconds": 3.744,
         "reveal": 2.176
       },
       "card-out": {
@@ -165,10 +340,10 @@
         "seconds": 1.056
       },
       "toss": {
-        "seconds": 8.192,
-        "reveal": 4.736,
-        "thrown": 1.216,
-        "away": 3.424
+        "seconds": 10.176,
+        "reveal": 6.72,
+        "thrown": 3.2,
+        "away": 5.664
       }
     },
     "dark": {
@@ -181,7 +356,7 @@
         "reveal": 2.176
       },
       "intro-portrait": {
-        "seconds": 3.808,
+        "seconds": 3.904,
         "reveal": 2.176
       },
       "resume-intro": {
@@ -193,7 +368,7 @@
         "reveal": 2.176
       },
       "resume-portrait": {
-        "seconds": 3.808,
+        "seconds": 3.936,
         "reveal": 2.176
       },
       "sketchbook-intro": {
@@ -205,11 +380,11 @@
         "reveal": 2.176
       },
       "sketchbook-portrait": {
-        "seconds": 3.808,
+        "seconds": 3.552,
         "reveal": 2.176
       },
       "portrait-intro": {
-        "seconds": 4.512,
+        "seconds": 2.912,
         "reveal": 1.344
       },
       "portrait-resume": {
@@ -229,11 +404,11 @@
         "reveal": 1.824
       },
       "tablet-sketchbook": {
-        "seconds": 2.688,
+        "seconds": 2.624,
         "reveal": 2.176
       },
       "tablet-portrait": {
-        "seconds": 3.808,
+        "seconds": 3.744,
         "reveal": 2.176
       },
       "card-out": {
@@ -243,113 +418,113 @@
         "seconds": 1.056
       },
       "toss": {
-        "seconds": 8.192,
-        "reveal": 4.736,
-        "thrown": 1.216,
-        "away": 3.424
+        "seconds": 10.176,
+        "reveal": 6.72,
+        "thrown": 3.2,
+        "away": 5.664
       }
     }
   },
   "versions": {
-    "hd/dark/card": "9a46996dc8",
-    "hd/dark/card-in": "0b0db10c97",
-    "hd/dark/card-out": "e2a9f2a9c0",
-    "hd/dark/intro": "d4dcb8c071",
-    "hd/dark/intro-portrait": "886e6c3fa3",
-    "hd/dark/intro-resume": "ddee165cef",
-    "hd/dark/intro-sketchbook": "ebbc2da224",
-    "hd/dark/portrait": "93965ff44e",
-    "hd/dark/portrait-intro": "8ca633e11a",
-    "hd/dark/portrait-resume": "3889ee2c43",
-    "hd/dark/portrait-sketchbook": "83dfc2f11b",
-    "hd/dark/resume": "202a419f24",
-    "hd/dark/resume-intro": "7778507532",
-    "hd/dark/resume-portrait": "782f157fbb",
-    "hd/dark/resume-sketchbook": "9ef8ba812f",
-    "hd/dark/sketchbook": "1f3c158e4f",
-    "hd/dark/sketchbook-intro": "83efb62f36",
-    "hd/dark/sketchbook-portrait": "52a9bc4679",
-    "hd/dark/sketchbook-resume": "2e59ac3a5c",
-    "hd/dark/tablet": "19d3a0cc2e",
-    "hd/dark/tablet-intro": "5dd865fbfb",
-    "hd/dark/tablet-portrait": "f0d3892119",
-    "hd/dark/tablet-resume": "151813f1ff",
-    "hd/dark/tablet-sketchbook": "52e1590d59",
-    "hd/dark/toss": "7a457eb676",
-    "hd/light/card": "a54f6c13c1",
-    "hd/light/card-in": "8606f37126",
-    "hd/light/card-out": "228d74ed4e",
-    "hd/light/intro": "2b84cb6fe5",
-    "hd/light/intro-portrait": "8d8da57925",
-    "hd/light/intro-resume": "08dd40780c",
-    "hd/light/intro-sketchbook": "87091f12c8",
-    "hd/light/portrait": "a84e0bc94e",
-    "hd/light/portrait-intro": "ca04b6f201",
-    "hd/light/portrait-resume": "147f4f48e1",
-    "hd/light/portrait-sketchbook": "64c949aae0",
-    "hd/light/resume": "edc1c984d6",
-    "hd/light/resume-intro": "a29d7f2940",
-    "hd/light/resume-portrait": "61756c47ad",
-    "hd/light/resume-sketchbook": "f3b302f43a",
-    "hd/light/sketchbook": "08cc755b8d",
-    "hd/light/sketchbook-intro": "cdd5301845",
-    "hd/light/sketchbook-portrait": "54416cace1",
-    "hd/light/sketchbook-resume": "c2f7dcb40f",
-    "hd/light/tablet": "6f0ad37f0c",
-    "hd/light/tablet-intro": "4ea9252175",
-    "hd/light/tablet-portrait": "7419e2f60d",
-    "hd/light/tablet-resume": "e89bcdb5ef",
-    "hd/light/tablet-sketchbook": "aa3be6d66f",
-    "hd/light/toss": "da684fd2cc",
-    "uhd/dark/card": "22014dcd4f",
-    "uhd/dark/card-in": "6bacd30eeb",
-    "uhd/dark/card-out": "ebf25a67fd",
-    "uhd/dark/intro": "d655170084",
-    "uhd/dark/intro-portrait": "d5cb1a7ea5",
-    "uhd/dark/intro-resume": "bce8ee8f15",
-    "uhd/dark/intro-sketchbook": "21ff6b7214",
-    "uhd/dark/portrait": "46e597d589",
-    "uhd/dark/portrait-intro": "75b48a8952",
-    "uhd/dark/portrait-resume": "5da5e33110",
-    "uhd/dark/portrait-sketchbook": "3e16067203",
-    "uhd/dark/resume": "746f0991f2",
-    "uhd/dark/resume-intro": "f3bacf5c23",
-    "uhd/dark/resume-portrait": "7cec2c1018",
-    "uhd/dark/resume-sketchbook": "b8c66fbae9",
-    "uhd/dark/sketchbook": "acdc22551c",
-    "uhd/dark/sketchbook-intro": "a26cde44fd",
-    "uhd/dark/sketchbook-portrait": "a1890f9374",
-    "uhd/dark/sketchbook-resume": "f5273403d0",
-    "uhd/dark/tablet": "b66df1c365",
-    "uhd/dark/tablet-intro": "73184e9a5c",
-    "uhd/dark/tablet-portrait": "d0e74f61a0",
-    "uhd/dark/tablet-resume": "ccda3643de",
-    "uhd/dark/tablet-sketchbook": "87e3d4c166",
-    "uhd/dark/toss": "5833a5fa50",
-    "uhd/light/card": "b7b273f897",
-    "uhd/light/card-in": "9b53bca4cb",
-    "uhd/light/card-out": "78b1de6b00",
-    "uhd/light/intro": "5d6efdfd36",
-    "uhd/light/intro-portrait": "8252004f51",
-    "uhd/light/intro-resume": "69e843db80",
-    "uhd/light/intro-sketchbook": "3722554a9d",
-    "uhd/light/portrait": "ea570795ab",
-    "uhd/light/portrait-intro": "b17f83dd62",
-    "uhd/light/portrait-resume": "32d892a371",
-    "uhd/light/portrait-sketchbook": "9928267062",
-    "uhd/light/resume": "a50e6567ee",
-    "uhd/light/resume-intro": "50b4a85032",
-    "uhd/light/resume-portrait": "6921eb031d",
-    "uhd/light/resume-sketchbook": "cf1b885754",
-    "uhd/light/sketchbook": "2cb336f798",
-    "uhd/light/sketchbook-intro": "92ba71d577",
-    "uhd/light/sketchbook-portrait": "15b76f1b84",
-    "uhd/light/sketchbook-resume": "0a125f24f7",
-    "uhd/light/tablet": "f4124183da",
-    "uhd/light/tablet-intro": "7ba31037db",
-    "uhd/light/tablet-portrait": "447953e515",
-    "uhd/light/tablet-resume": "da99809fca",
-    "uhd/light/tablet-sketchbook": "88db429aac",
-    "uhd/light/toss": "933eb56bbc"
+    "hd/dark/card": "ed95f34fd4",
+    "hd/dark/card-in": "a68d9d5016",
+    "hd/dark/card-out": "3fba7d4e63",
+    "hd/dark/intro": "44eb90aa83",
+    "hd/dark/intro-portrait": "1f83361d4b",
+    "hd/dark/intro-resume": "a200676af4",
+    "hd/dark/intro-sketchbook": "707af22fc5",
+    "hd/dark/portrait": "b241a72cde",
+    "hd/dark/portrait-intro": "8d96688313",
+    "hd/dark/portrait-resume": "3b309d5857",
+    "hd/dark/portrait-sketchbook": "bf6ddd6767",
+    "hd/dark/resume": "f81f1880a2",
+    "hd/dark/resume-intro": "dbf711b0fc",
+    "hd/dark/resume-portrait": "dfde131bc8",
+    "hd/dark/resume-sketchbook": "72937423c4",
+    "hd/dark/sketchbook": "0332d977c8",
+    "hd/dark/sketchbook-intro": "53c40021f7",
+    "hd/dark/sketchbook-portrait": "79e53e0557",
+    "hd/dark/sketchbook-resume": "2fdf6d98d0",
+    "hd/dark/tablet": "2dc86f2383",
+    "hd/dark/tablet-intro": "bcc616a80a",
+    "hd/dark/tablet-portrait": "b9a1007b93",
+    "hd/dark/tablet-resume": "a82b1366ca",
+    "hd/dark/tablet-sketchbook": "880c60ed04",
+    "hd/dark/toss": "4261eb72ff",
+    "hd/light/card": "2f0052e358",
+    "hd/light/card-in": "d89e54e7e8",
+    "hd/light/card-out": "b132d355e7",
+    "hd/light/intro": "bae934faaa",
+    "hd/light/intro-portrait": "f1736dbfac",
+    "hd/light/intro-resume": "c9433ced96",
+    "hd/light/intro-sketchbook": "47bd1f522d",
+    "hd/light/portrait": "c3f6af67ee",
+    "hd/light/portrait-intro": "4c9a072782",
+    "hd/light/portrait-resume": "be1e9db9ff",
+    "hd/light/portrait-sketchbook": "19944f2b90",
+    "hd/light/resume": "8d9f699870",
+    "hd/light/resume-intro": "3014edcba7",
+    "hd/light/resume-portrait": "bc9495fbbf",
+    "hd/light/resume-sketchbook": "08df4edbea",
+    "hd/light/sketchbook": "7c44786b7e",
+    "hd/light/sketchbook-intro": "edbf69528e",
+    "hd/light/sketchbook-portrait": "739cd27851",
+    "hd/light/sketchbook-resume": "61123f7c55",
+    "hd/light/tablet": "719fec78c5",
+    "hd/light/tablet-intro": "0a66f48116",
+    "hd/light/tablet-portrait": "d023146116",
+    "hd/light/tablet-resume": "d05dc63bea",
+    "hd/light/tablet-sketchbook": "7573d0626f",
+    "hd/light/toss": "6298f2bd18",
+    "uhd/dark/card": "90a786cef0",
+    "uhd/dark/card-in": "0a4f83f922",
+    "uhd/dark/card-out": "5586d4d06b",
+    "uhd/dark/intro": "fba7091c7a",
+    "uhd/dark/intro-portrait": "c1ada4ac54",
+    "uhd/dark/intro-resume": "b048fdc06c",
+    "uhd/dark/intro-sketchbook": "f35600cbef",
+    "uhd/dark/portrait": "bc02661561",
+    "uhd/dark/portrait-intro": "f6a3bd2bc0",
+    "uhd/dark/portrait-resume": "00c8a5706d",
+    "uhd/dark/portrait-sketchbook": "e37567cd69",
+    "uhd/dark/resume": "57f31e9d75",
+    "uhd/dark/resume-intro": "5f098b02ce",
+    "uhd/dark/resume-portrait": "8c96ba7271",
+    "uhd/dark/resume-sketchbook": "55d7e2a8cb",
+    "uhd/dark/sketchbook": "640287a430",
+    "uhd/dark/sketchbook-intro": "b323acaf5f",
+    "uhd/dark/sketchbook-portrait": "30e1d75fa8",
+    "uhd/dark/sketchbook-resume": "12be565418",
+    "uhd/dark/tablet": "62eb69aa52",
+    "uhd/dark/tablet-intro": "b695e3b93c",
+    "uhd/dark/tablet-portrait": "fc522e2d03",
+    "uhd/dark/tablet-resume": "3a7104bfc6",
+    "uhd/dark/tablet-sketchbook": "331c5bb1d8",
+    "uhd/dark/toss": "ee59e98fba",
+    "uhd/light/card": "ebce7f94c8",
+    "uhd/light/card-in": "6c6bbed389",
+    "uhd/light/card-out": "7252da5a97",
+    "uhd/light/intro": "71744d04ef",
+    "uhd/light/intro-portrait": "12e406e305",
+    "uhd/light/intro-resume": "5e349e0f93",
+    "uhd/light/intro-sketchbook": "011588fd41",
+    "uhd/light/portrait": "e9f1ed0dd0",
+    "uhd/light/portrait-intro": "c3029331cc",
+    "uhd/light/portrait-resume": "05ac35d0d0",
+    "uhd/light/portrait-sketchbook": "b80b5ce17b",
+    "uhd/light/resume": "b83ad4026e",
+    "uhd/light/resume-intro": "b85ebba650",
+    "uhd/light/resume-portrait": "6121debc7d",
+    "uhd/light/resume-sketchbook": "e848aafdbf",
+    "uhd/light/sketchbook": "2c1595074b",
+    "uhd/light/sketchbook-intro": "7f53fce844",
+    "uhd/light/sketchbook-portrait": "8a77b66e48",
+    "uhd/light/sketchbook-resume": "08123965e2",
+    "uhd/light/tablet": "2fbdaf8efc",
+    "uhd/light/tablet-intro": "e7dbf5caac",
+    "uhd/light/tablet-portrait": "0f060934bf",
+    "uhd/light/tablet-resume": "bdfaee2b77",
+    "uhd/light/tablet-sketchbook": "385d34f4de",
+    "uhd/light/toss": "bfaa592369"
   }
 }

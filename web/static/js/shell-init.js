@@ -49,6 +49,11 @@
   const apply = () => {
     root.dataset.theme = resolve().theme;
   };
+  const tint = () => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const color = getComputedStyle(root).getPropertyValue('--ambient').trim();
+    meta && color && meta.setAttribute('content', color);
+  };
   const stalled = () => {
     const viewer = document.querySelector('.viewer');
     return Boolean(
@@ -69,4 +74,15 @@
   apply();
   read('AS_scene') === 'video' && (root.dataset.scene = 'video');
   window.__asWatch();
+  document.addEventListener('DOMContentLoaded', () => {
+    tint();
+    window.addEventListener('load', tint);
+    new MutationObserver(tint).observe(root, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    window
+      .matchMedia('(max-width: 48rem), (max-height: 30rem)')
+      .addEventListener('change', tint);
+  });
 })();

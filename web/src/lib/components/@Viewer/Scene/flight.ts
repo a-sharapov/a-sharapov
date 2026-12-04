@@ -241,7 +241,8 @@ var _carryTime = (p: number) =>
 
 export var PLANE_SECONDS = {
   forth: CARRY_SPAN * ACTOR_SECONDS.plane![0],
-  back: 4.4,
+  back: 2.78,
+  around: 4.4,
 };
 
 export var carrySeconds = (p: number) =>
@@ -476,7 +477,30 @@ var _CIRCUIT = {
     [-21.6, 4.03, 0.5],
     [-18.6, 4.05, 0],
   ] as XYZ[],
+  home: [
+    [3.06, 6.28, 5.97],
+    [4.16, 2.65, 8.74],
+    [2.16, -0.57, 10.1],
+    [-0.55, -2.39, 9.57],
+    [-3.26, -4.2, 8.8],
+    [-5.96, -6.02, 7.9],
+    [-8.67, -7.83, 6.98],
+    [-11.38, -9.65, 6.16],
+    [-15.5, -10.9, 5.4],
+    [-18.55, -10.9, 4.9],
+    [-21.6, -10.9, 4.4],
+    [-24.83, -10.16, 3.91],
+    [-27.42, -8.09, 3.41],
+    [-28.86, -5.11, 2.92],
+    [-28.86, -1.79, 2.43],
+    [-27.42, 1.19, 1.94],
+    [-24.83, 3.26, 1.44],
+    [-21.6, 4.0, 0.95],
+    [-20.1, 4.03, 0.38],
+    [-18.6, 4.05, 0.0],
+  ] as XYZ[],
   pace: { speed: 34, drag: 4, launch: 3.2, flare: 7, touch: 20 } as Pace,
+  homeTouch: 28,
   aroundDrag: 1,
 };
 
@@ -495,7 +519,7 @@ var _ARRIVAL = {
   pace: { speed: 32, drag: 9, launch: 0, flare: 9, touch: 19 } as Pace,
 };
 
-var _BACK_FOLD = 0.6;
+export var PLANE_FOLD = { back: 0.4, around: 0.6 };
 var _STEP = 3;
 var _DEPARTURE = 36;
 
@@ -620,35 +644,39 @@ export var createPlaneFlight = (
     ]
   );
   const right: XYZ = [1, 0, 0];
-  const _homeward = (points: XYZ[], drag: number) =>
+  const _homeward = (
+    points: XYZ[],
+    tuned: Partial<Pace>,
+    route: 'back' | 'around'
+  ) =>
     ((knots) =>
-      ((pace) => ({
-        pace,
-        track: _circuit(
-          _timed(knots, _BACK_FOLD, pace),
+      ((pace) =>
+        _circuit(
+          _timed(knots, PLANE_FOLD[route], pace),
           [0, 0, 0],
           pace,
-          PLANE_SECONDS.back
-        ),
-      }))(
+          PLANE_SECONDS[route]
+        ))(
         _paced(
           knots,
-          _BACK_FOLD,
-          { ..._CIRCUIT.pace, drag },
-          PLANE_SECONDS.back
+          PLANE_FOLD[route],
+          { ..._CIRCUIT.pace, ...tuned },
+          PLANE_SECONDS[route]
         )
       ))(_resample(points, _STEP, right, slide.direction));
-  const { pace: backPace, track: back } = _homeward(
-    [...launchPoints, ..._CIRCUIT.along, ..._CIRCUIT.turn],
-    _CIRCUIT.pace.drag
+  const back = _homeward(
+    [...launchPoints.slice(0, 5), ..._CIRCUIT.home],
+    { touch: _CIRCUIT.homeTouch },
+    'back'
   );
-  const { track: around } = _homeward(
+  const around = _homeward(
     [
       ...launchPoints.slice(0, -2),
       ..._CIRCUIT.behind,
       ..._CIRCUIT.turn.slice(3),
     ],
-    _CIRCUIT.aroundDrag
+    { drag: _CIRCUIT.aroundDrag },
+    'around'
   );
 
   const throwStart = THROW.fold * THROW.seconds;
@@ -662,7 +690,7 @@ export var createPlaneFlight = (
         _direction(_CIRCUIT.along[0]!, _CIRCUIT.along[1]!)
       ),
       throwStart,
-      { ...backPace, speed: _DEPARTURE }
+      { ..._CIRCUIT.pace, speed: _DEPARTURE }
     ),
     [0, 0, 0],
     [0, 0, 0]
@@ -836,15 +864,15 @@ export var createPlaneFlight = (
       smooth(apex + _FORTH.unfold[0], apex + _FORTH.unfold[1], t)
     );
 
-  const _return = (track: typeof back) => (t: number) =>
-    t < _BACK_FOLD
-      ? _folding(1 - smooth(0, _BACK_FOLD, t))
-      : _landing(track, Math.min(t, track.stop), _BACK_FOLD, lying.launch);
+  const _return = (track: typeof back, fold: number) => (t: number) =>
+    t < fold
+      ? _folding(1 - smooth(0, fold, t))
+      : _landing(track, Math.min(t, track.stop), fold, lying.launch);
 
   return {
     forth: (t: number) => _forth(clamp(t, 0, apex + _FORTH.land)),
-    back: _return(back),
-    around: _return(around),
+    back: _return(back, PLANE_FOLD.back),
+    around: _return(around, PLANE_FOLD.around),
     throwing: (t: number) =>
       t < throwStart
         ? _folding(1 - smooth(0, throwStart, t))

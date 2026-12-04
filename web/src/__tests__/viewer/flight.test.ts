@@ -5,6 +5,7 @@ import {
   carrySeconds,
   createPlaneFlight,
   G,
+  PLANE_FOLD,
   PLANE_SECONDS,
   type PlanePose,
 } from '#lib/components/@Viewer/Scene/flight.ts';
@@ -119,7 +120,11 @@ var _handover =
       [actor]: k,
     }))(carryEase(t / ACTOR_SECONDS[actor]![0]));
 
-var aroundSamples = _sample(flight.around, 0, PLANE_SECONDS.back);
+var aroundSamples = _sample(flight.around, 0, PLANE_SECONDS.around);
+var _BACK_FREE: [number, number] = [
+  PLANE_FOLD.back + 0.55,
+  flight.marks.back - 0.25,
+];
 
 type Run = {
   samples: Sample[];
@@ -149,12 +154,12 @@ var flights: Record<string, Run> = {
   back: {
     samples: _sample(flight.back, 0, PLANE_SECONDS.back),
     share: (t: number) => _leaving(t, 0, 1.6),
-    free: [0.6 + 0.55, flight.marks.back - 0.25] as [number, number],
+    free: _BACK_FREE,
   },
   backSlow: {
     samples: _sample(flight.back, 0, PLANE_SECONDS.back),
     share: (t: number) => _leaving(t, 0, 2.4),
-    free: [0.6 + 0.55, flight.marks.back - 0.25] as [number, number],
+    free: _BACK_FREE,
   },
   throwing: {
     samples: _sample(flight.throwing, 0, THROW.seconds),
@@ -168,7 +173,10 @@ var flights: Record<string, Run> = {
         samples: aroundSamples,
         share: (t: number) => _leaving(t, 0, ACTOR_SECONDS[actor]![0]),
         room: _handover(actor),
-        free: [0.6 + 0.55, flight.marks.around - 0.25] as [number, number],
+        free: [PLANE_FOLD.around + 0.55, flight.marks.around - 0.25] as [
+          number,
+          number,
+        ],
       },
     ])
   ),
@@ -295,7 +303,7 @@ describe('полёт самолётика', () => {
   test('обратно и бросок: самолётик садится на своё место лёжа на крыле', () =>
     [
       _snapshot(flight.back(PLANE_SECONDS.back)),
-      _snapshot(flight.around(PLANE_SECONDS.back)),
+      _snapshot(flight.around(PLANE_SECONDS.around)),
       _snapshot(flight.throwing(THROW.seconds)),
     ].forEach((end) => {
       expect(end.unfold).toBe(0);
@@ -308,6 +316,33 @@ describe('полёт самолётика', () => {
         )
       ).toBeLessThan(1e-3);
     }));
+
+  test('обратно на общий план: касание — до 2,4 с, остановка — до 3 с, без перемотки', () => {
+    expect(flight.marks.back).toBeLessThan(2.4);
+    expect(PLANE_SECONDS.back).toBeLessThanOrEqual(3);
+    expect(PLANE_SECONDS.back).toBeLessThan(PLANE_SECONDS.around);
+    expect(
+      Math.max(
+        ...flights.back.samples.map((_, i) =>
+          _velocity(flights.back.samples, i).length()
+        )
+      )
+    ).toBeLessThan(46);
+  });
+
+  test('обратно на общий план: один левый вираж, крен не перекладывается', () =>
+    flights.back.samples
+      .filter(
+        (sample) => sample.t > _BACK_FREE[0] && sample.t < _BACK_FREE[1] - 0.1
+      )
+      .forEach(
+        (sample) =>
+          void expect(
+            new Vector3(1, 0, 0).applyQuaternion(
+              sample.quaternion.clone().multiply(unroll)
+            ).y
+          ).toBeLessThan(-0.3)
+      ));
 
   test('бросок: лист складывается на месте подачи носом вправо, без разворота на месте', () => {
     const start = flight.throwing(0);

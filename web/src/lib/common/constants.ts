@@ -21,3 +21,5 @@ export var STORAGE = {
 } as const;
 
 export var INQUIRY_SENT = 'inquiry:sent';
+
+export var SENT_HOLD = 3.2;

@@ -1,13 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import type { ContactRecord } from '#lib/common/types.ts';
+import type { ContactRecord, NavItem } from '#lib/common/types.ts';
 import {
   cardLinks,
   clipUrl,
+  deskSpots,
   FACED,
   fitVideo,
   insetOf,
   legOf,
   type Manifest,
+  placeOf,
   type Rect,
   routeOf,
   spotOf,
@@ -261,7 +263,131 @@ describe('video version: business card', () => {
   });
 });
 
+describe('video version: desk as a menu', () => {
+  const _NAV: NavItem[] = [
+    { slug: 'index', title: 'Визитка', href: '/', shot: 'intro' },
+    { slug: 'cv', title: 'CV', href: '/ru/cv', shot: 'resume' },
+    {
+      slug: 'contacts',
+      title: 'Контакты',
+      href: '/ru/contacts',
+      shot: 'portrait',
+    },
+  ];
+
+  const _DESK: Manifest = {
+    ..._MANIFEST,
+    desk: [
+      {
+        name: 'resume',
+        shot: 'resume',
+        points: [
+          [100, 200],
+          [300, 200],
+          [300, 250],
+          [100, 300],
+        ],
+        label: [120, 320],
+      },
+      {
+        name: 'sketchbook',
+        shot: 'sketchbook',
+        points: [
+          [150, 180],
+          [250, 180],
+          [250, 240],
+        ],
+        label: [260, 170],
+      },
+      {
+        name: 'tablet',
+        shot: 'tablet',
+        points: [
+          [160, 170],
+          [240, 170],
+          [240, 220],
+        ],
+      },
+      { name: 'penHolder', points: [[0, 0]] },
+    ],
+  };
+
+  test('a spot with a page in the menu is a link, the rest only cover what lies below', () => {
+    const spots = deskSpots(_NAV, _DESK);
+
+    expect(spots.map(({ name }) => name)).toEqual([
+      'resume',
+      'sketchbook',
+      'tablet',
+    ]);
+    expect(spots[0]?.link).toEqual({
+      href: '/ru/cv',
+      title: 'CV',
+      at: [120, 320],
+    });
+    expect(spots[1]?.link).toBeNull();
+    expect(spots[2]?.link).toBeNull();
+  });
+
+  test('the outline is cut out of its bounding box in percent', () => {
+    const { 0: resume } = deskSpots(_NAV, _DESK);
+
+    expect(resume?.style).toContain(
+      `left: ${(100 / 1360) * 100}%; top: ${(200 / 720) * 100}%`
+    );
+    expect(resume?.style).toContain(
+      'clip-path: polygon(0% 0%, 100% 0%, 100% 50%, 0% 100%)'
+    );
+  });
+
+  test('the label follows the frame on the screen', () => {
+    expect(
+      placeOf(
+        { frame: [-40, -10, 1520, 805], scale: 0.95, sheets: {} },
+        [400, 600]
+      )
+    ).toEqual([340, 560]);
+  });
+
+  test('a manifest without spots gives no buttons', () =>
+    expect(deskSpots(_NAV, _MANIFEST)).toEqual([]));
+});
+
 describe('video version: recorded manifest', () => {
+  test('section objects of the desk are measured inside the frame, covers go after what they cover', () => {
+    const names = (VIDEO.desk ?? []).map(({ name }) => name);
+
+    (
+      [
+        ['resume', 'resume'],
+        ['sketchbook', 'sketchbook'],
+        ['plane', 'portrait'],
+      ] as const
+    ).forEach(
+      ({ 0: name, 1: shot }) =>
+        void ((spot) => {
+          expect(spot?.shot).toBe(shot);
+          expect(spot?.label?.length).toBe(2);
+          expect(spot?.points.length).toBeGreaterThanOrEqual(3);
+        })(VIDEO.desk?.find((spot) => spot.name === name))
+    );
+    expect(names.indexOf('tablet')).toBeGreaterThan(
+      names.indexOf('sketchbook')
+    );
+    expect(names.indexOf('sketchbook')).toBeGreaterThan(
+      names.indexOf('resume')
+    );
+    expect(names.indexOf('penHolder')).toBeGreaterThan(names.indexOf('resume'));
+    (VIDEO.desk ?? [])
+      .flatMap(({ points, label }) => [...points, ...(label ? [label] : [])])
+      .forEach(({ 0: x, 1: y }) => {
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(x).toBeLessThanOrEqual(VIDEO.frame.width);
+        expect(y).toBeGreaterThanOrEqual(0);
+        expect(y).toBeLessThanOrEqual(VIDEO.frame.height);
+      });
+  });
+
   test('every page with a face has its loop and transitions in both themes', () =>
     (['light', 'dark'] as const).forEach((theme) => {
       ['intro', 'resume', 'sketchbook', 'portrait', 'tablet', 'card'].forEach(

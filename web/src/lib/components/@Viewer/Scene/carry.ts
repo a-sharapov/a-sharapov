@@ -75,7 +75,7 @@ export var lampGap = (point: Vector3) =>
     Number.POSITIVE_INFINITY
   );
 
-var _LEVELS = PILE.reduce<Partial<Record<Actor, [number, number]>>>(
+export var PILE_LEVELS = PILE.reduce<Partial<Record<Actor, [number, number]>>>(
   (levels, { 0: actor, 1: thickness }) =>
     ((bottom) => ({ ...levels, [actor]: [bottom, bottom + thickness] }))(
       Math.max(0, ...Object.values(levels).map((level) => level![1]))
@@ -221,7 +221,11 @@ export var carryClearance = (actor: Actor, from: Pin, to: Pin, path: Path) =>
                   (nearest, other) =>
                     Math.min(
                       nearest,
-                      _boxGap(_sample, PILE_FOOTPRINTS[other]!, _LEVELS[other]!)
+                      _boxGap(
+                        _sample,
+                        PILE_FOOTPRINTS[other]!,
+                        PILE_LEVELS[other]!
+                      )
                     ),
                   _OBSTACLES.reduce(
                     (nearest, sphere) =>

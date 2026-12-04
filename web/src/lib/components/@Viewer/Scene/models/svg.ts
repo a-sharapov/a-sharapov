@@ -72,18 +72,30 @@ export var extrudeFrom = (
   path: ShapePath,
   { depth, bevel = 0, bevelSegments = 3, curveSegments = 16 }: ExtrudeOptions
 ): BufferGeometry =>
-  new ExtrudeGeometry(path.toShapes(), {
-    depth: Math.max(0.001, depth - bevel * 2),
-    bevelEnabled: bevel > 0,
-    bevelThickness: bevel,
-    bevelSize: bevel,
-    bevelOffset: -bevel,
-    bevelSegments,
-    curveSegments,
-  })
-    .rotateX(Math.PI)
-    .scale(MM, MM, MM)
-    .translate(0, 0, (depth - bevel) * MM);
+  indexed(
+    new ExtrudeGeometry(path.toShapes(), {
+      depth: Math.max(0.001, depth - bevel * 2),
+      bevelEnabled: bevel > 0,
+      bevelThickness: bevel,
+      bevelSize: bevel,
+      bevelOffset: -bevel,
+      bevelSegments,
+      curveSegments,
+    })
+      .rotateX(Math.PI)
+      .scale(MM, MM, MM)
+      .translate(0, 0, (depth - bevel) * MM)
+  );
+
+export var indexed = (geometry: BufferGeometry): BufferGeometry =>
+  geometry.index
+    ? geometry
+    : geometry.setIndex(
+        Array.from(
+          { length: geometry.getAttribute('position').count },
+          (_, i) => i
+        )
+      );
 
 export type Anchor = 'min' | 'center' | 'max' | 'none';
 

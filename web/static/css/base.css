@@ -45,7 +45,7 @@ img {
 
 hr {
   width: 100%;
-  margin: 0.5rem 0;
+  margin: var(--space-2) 0;
   border: 0;
   border-top: 0.0625rem dotted var(--text);
 }
@@ -64,9 +64,14 @@ a {
     color: var(--linkVisited);
   }
 
-  &:hover,
   &:active {
     color: var(--linkHover);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--linkHover);
+    }
   }
 }
 
@@ -76,7 +81,7 @@ h3,
 h4,
 h5,
 h6 {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-4);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.005em;
@@ -132,6 +137,7 @@ p {
 :where(ol, ul) > li {
   margin: 0 0 0.3em;
   list-style-position: inside;
+  text-wrap: pretty;
 }
 
 :where(ul) > li {
@@ -165,7 +171,7 @@ form {
   color: var(--ink);
   background: var(--field);
   border: 0.0625rem solid var(--field-line);
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-1);
   outline: 0;
   box-shadow: inset 0 0.0625rem 0.125rem color-mix(in srgb, var(--dark), transparent 94%);
   transition:
@@ -203,7 +209,7 @@ form {
   width: 1.25em;
   height: 1.25em;
   padding: 0;
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-1);
   cursor: pointer;
 
   &:checked {
@@ -242,8 +248,7 @@ form {
     var(--primary)
   );
   border: 0;
-  border-radius: var(--radius-m);
-  outline-offset: 0.25rem;
+  border-radius: var(--radius-1);
   box-shadow:
     inset 0 0.0625rem 0 color-mix(in srgb, white, transparent 70%),
     0 0.0625rem 0.125rem color-mix(in srgb, var(--primaryDark), transparent 60%),
@@ -260,13 +265,15 @@ form {
     text-decoration: none;
   }
 
-  &:hover {
-    translate: 0 -0.0625rem;
-    filter: brightness(1.06);
-    box-shadow:
-      inset 0 0.0625rem 0 color-mix(in srgb, white, transparent 70%),
-      0 0.0625rem 0.125rem color-mix(in srgb, var(--primaryDark), transparent 60%),
-      0 1rem 2rem -0.75rem var(--glow);
+  @media (hover: hover) {
+    &:hover {
+      translate: 0 -0.0625rem;
+      filter: brightness(1.06);
+      box-shadow:
+        inset 0 0.0625rem 0 color-mix(in srgb, white, transparent 70%),
+        0 0.0625rem 0.125rem color-mix(in srgb, var(--primaryDark), transparent 60%),
+        0 1rem 2rem -0.75rem var(--glow);
+    }
   }
 
   &:active {
@@ -282,21 +289,6 @@ form {
   }
 }
 
-.action {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-
 .glyph-toggle {
   appearance: none;
   position: relative;
@@ -307,20 +299,21 @@ form {
   height: 1.5rem;
   padding: 0.125rem;
   font-size: inherit;
-  color: var(--text);
+  color: var(--text-3);
   background: none;
   border: 0;
-  border-radius: 0.25rem;
-  opacity: 0.5;
+  border-radius: var(--radius-0);
   cursor: pointer;
-  transition: opacity var(--motion-med) var(--ease);
-
-  &:hover {
-    opacity: 0.85;
-  }
+  transition: color var(--chrome-fade, var(--motion-med)) var(--ease);
 
   &[aria-pressed='true'] {
-    opacity: 0.95;
+    color: var(--text);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--text);
+    }
   }
 
   svg {
@@ -333,6 +326,11 @@ form {
     stroke-width: 1.5;
     stroke-linecap: round;
     stroke-linejoin: round;
+    transition: scale var(--motion-fast) var(--ease);
+  }
+
+  &:active svg {
+    scale: 0.9;
   }
 
   &::after {
@@ -343,9 +341,9 @@ form {
     width: 0.75rem;
     height: 0.0625rem;
     margin-left: -0.375rem;
-    border-radius: 0.125rem;
+    border-radius: var(--radius-1);
     background: var(--primary);
-    box-shadow: 0 0 0.55rem var(--primary);
+    box-shadow: var(--marker-glow);
     scale: 0 1;
     transition: scale var(--motion-med) var(--ease);
   }
@@ -355,16 +353,51 @@ form {
   }
 }
 
+.glyph-label {
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  left: 50%;
+  padding-left: var(--caps-s-tracking);
+  font-family: var(--font-narrow);
+  font-size: var(--caps-s);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: var(--caps-s-tracking);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text);
+  opacity: 0;
+  translate: -50% -0.25rem;
+  pointer-events: none;
+  transition:
+    opacity 0.15s var(--ease),
+    translate 0.15s var(--ease);
+}
+
+.glyph-toggle:focus-visible .glyph-label {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+@media (hover: hover) {
+  .glyph-toggle:hover .glyph-label {
+    opacity: 1;
+    translate: -50% 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .glyph-toggle,
-  .glyph-toggle::after {
+  .glyph-toggle::after,
+  .glyph-toggle svg,
+  .glyph-label {
     transition: none;
   }
 }
 
 :focus-visible {
-  outline: 0.125rem solid var(--primary);
-  outline-offset: 0.1875rem;
+  outline: 0.09375rem solid var(--focus-ring);
+  outline-offset: 0.125rem;
 }
 
 ::-webkit-scrollbar {

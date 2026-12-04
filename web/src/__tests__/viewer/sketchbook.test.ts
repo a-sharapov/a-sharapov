@@ -234,6 +234,7 @@ var _world = (angle: number, x: number, y: number): [number, number] => [
   x * Math.cos(angle) - (y - HINGE) * Math.sin(angle),
   HINGE + x * Math.sin(angle) + (y - HINGE) * Math.cos(angle),
 ];
+var _COVER_EDGE = 107;
 var _frame = (angle: number, x: number, y: number): [number, number] => [
   x * Math.cos(angle) + (y - HINGE) * Math.sin(angle),
   HINGE - x * Math.sin(angle) + (y - HINGE) * Math.cos(angle),
@@ -308,6 +309,22 @@ describe('скетчбук: закрытие', () => {
     });
     all[2]!.forEach(({ 0: x }) => void expect(x).toBeLessThan(0));
   });
+
+  test('закладка выступает за нижний край обложки не больше чем на сантиметр', async () =>
+    ((path) =>
+      ((numbers) => (
+        expect(numbers.at(-1)! - _COVER_EDGE).toBeGreaterThan(4.5),
+        expect(numbers.at(-1)! - _COVER_EDGE).toBeLessThanOrEqual(10)
+      ))(path.match(/-?\d+(\.\d+)?/g)!.map(Number)))(
+      (
+        await Bun.file(
+          new URL(
+            '../../lib/components/@Viewer/Scene/models/svg/sketchbook.svg',
+            import.meta.url
+          )
+        ).text()
+      ).match(/id="ribbon" d="([^"]+)"/)![1]!
+    ));
 
   test('середина корешка: на столе, снаружи блоков; у закрытой — стенка от низа до верха', () => {
     _opens.forEach((open) => {

@@ -21,6 +21,7 @@ export var viewer = $state({
   mood: 'day' as Mood,
   hover: false,
   glitch: false,
+  desk: { on: false, actor: 'resume' as Actor, x: 0, y: 0 },
 });
 
 var _stages = Object.fromEntries(
@@ -46,4 +47,10 @@ export var rig = {
   card: { flip: 0, focus: [0, 0, 0] as XYZ },
   lamp: { power: 0, clicks: 0, press: 0 },
   glitch: -1,
+  nudge: { resume: 0, sketchbook: 0, tablet: 0, plane: 0 } as Record<
+    Actor,
+    number
+  >,
+  landed: true,
+  click: undefined as Event | undefined,
 };

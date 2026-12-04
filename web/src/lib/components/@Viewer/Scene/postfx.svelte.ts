@@ -75,6 +75,7 @@ import { ABERRATION, lensColor, shutterFor } from './lens/motion';
 import type { MixedMood } from './mood';
 import { movers } from './movers';
 import type { Quality } from './quality';
+import { READING, readingShare } from './reading-light';
 import { adaptFrame, type FrameSample } from './resolution';
 import { rig, viewer } from './state.svelte';
 import { createVolumetrics } from './volumetric';
@@ -222,6 +223,9 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
       pipeline.render(),
       gpu.setRenderTarget(null),
       blit.render()))(gpu.getDrawingBufferSize(_buffer));
+  let rehearsal = true;
+  const _rehearse = () =>
+    void ((rehearsal = false), _capture(), feedback.target.setSize(1, 1));
 
   const _build = (current: Camera) => {
     const scenePass = pass(scene, current);
@@ -485,7 +489,9 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
     feedback.gain.value = FEEDBACK_GAIN / mood.exposure;
     controls.radial.value = _RADIAL.strength * (1 - rig.morph);
     controls.bloom.value = mood.bloom * 0.2;
-    controls.vignette.value = mood.vignette;
+    controls.vignette.value =
+      mood.vignette *
+      (1 - READING.vignette * mood.reading * readingShare(rig.actors));
     controls.shutter.value =
       _REDUCED_MOTION || !motionOn ? 0 : shutterFor(delta);
     controls.pixelRatio.value = gpu.getPixelRatio();
@@ -604,7 +610,9 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
           (prime = null),
           feedback.live && rig.actors.tablet > 0
             ? _capture()
-            : pipeline.render(),
+            : rehearsal && !feedback.live && viewer.phase === 'boot'
+              ? _rehearse()
+              : pipeline.render(),
           _adapt(delta, (performance.now() - start) / 1000))
         ))(performance.now()),
     { stage: renderStage, autoInvalidate: false }

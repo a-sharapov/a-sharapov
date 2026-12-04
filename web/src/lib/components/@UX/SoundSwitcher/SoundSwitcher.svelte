@@ -25,11 +25,11 @@
   class="glyph-toggle sound"
   aria-pressed={shell.sound}
   aria-label={t('a11y.sound')}
-  title={t('a11y.sound')}
   data-look={preview.look(shell.sound)}
   onpointerenter={preview.enter}
   onpointerleave={preview.leave}
   onclick={toggle}
 >
   {@html Speaker}
+  <span class="glyph-label" aria-hidden="true">{t('chrome.sound')}</span>
 </button>

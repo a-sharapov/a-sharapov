@@ -1,0 +1,30 @@
+.sent-note {
+  position: fixed;
+  inset: auto 0 calc(var(--footer-h) - 0.75rem);
+  z-index: var(--z-chrome);
+  margin: 0;
+  font-family: var(--font-narrow);
+  font-size: var(--caps-s);
+  font-weight: 700;
+  line-height: 1.25rem;
+  letter-spacing: var(--caps-s-tracking);
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-slow) var(--ease);
+}
+
+@media (min-width: 48.0625rem) and (min-height: 30.0625rem) {
+  :is(:root:has(.no-js), :root[data-scene='failed']) .sent-note[data-shown],
+  body:has(.viewer[data-phase='settled']) .sent-note[data-shown] {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 48rem), (max-height: 30rem) {
+  .sent-note {
+    display: none;
+  }
+}

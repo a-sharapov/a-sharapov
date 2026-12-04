@@ -59,7 +59,8 @@
       class="face"
       inert={flipped}
       bind:this={face}
-      aria-label={t('a11y.flipCard')}
+      aria-label="{t('profile.tagline')} — {t('a11y.flipCardHint')}"
+      aria-pressed={flipped}
       onclick={() => flip(true)}
     >
       <span class="logo" aria-hidden="true">{@html Logo}</span>

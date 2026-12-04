@@ -4,7 +4,7 @@
 <script lang="ts">
   import { contacts, splitLabel } from '$components/Site';
   import Svg from '$components/Svg';
-  import { t } from '$core';
+  import { site, t } from '$core';
 
   let { title = '' } = $props();
 
@@ -30,6 +30,10 @@
       }))(splitLabel(label))
     );
 
+  const notes = ['contacts_reply', 'contacts_solo']
+    .map((key) => site().i18n?.[key] ?? '')
+    .filter(Boolean);
+
   const groups = Object.values(
     contacts().reduce(
       (acc, contact) => ({
@@ -44,6 +48,13 @@
 <header class="profile">
   <h1><span class="sr-only">{title} —</span> {t('profile_name')}</h1>
   <p class="role">{t('profile_role')}</p>
+  {#if notes.length}
+    <ul class="notes">
+      {#each notes as note (note)}
+        <li>{note}</li>
+      {/each}
+    </ul>
+  {/if}
   <div class="reach">
     {#each groups as group, index (index)}
       <ul>

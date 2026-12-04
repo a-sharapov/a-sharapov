@@ -258,6 +258,13 @@ var _scroll = (visit: Visit, url: URL): void =>
           ?.scrollIntoView()
       : scrollTo(0, 0);
 
+var _refocus = (): void =>
+  ((active) =>
+    void (
+      (!active || active === document.body || !active.isConnected) &&
+      document.getElementById('content')?.focus({ preventScroll: true })
+    ))(document.activeElement);
+
 var _record = (visit: Visit, url: URL): void =>
   visit.type === 'popstate'
     ? undefined
@@ -272,6 +279,7 @@ var _settle = (visit: Visit, from: URL, loaded: Loaded): void =>
       ? (_record(visit, loaded.url),
         Object.assign(route, { url: loaded.url, data: _readPage(document) }),
         _scroll(visit, loaded.url),
+        _refocus(),
         _announce(next.title),
         _hooks.after.forEach(
           (callback) =>

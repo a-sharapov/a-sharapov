@@ -17,11 +17,11 @@
   class="glyph-toggle scene-switch"
   aria-pressed={shell.scene === '3d'}
   aria-label={t('a11y.scene')}
-  title={t('a11y.scene')}
   data-look={preview.look(shell.scene === '3d')}
   onpointerenter={preview.enter}
   onpointerleave={preview.leave}
   onclick={toggle}
 >
   {@html Cube}
+  <span class="glyph-label" aria-hidden="true">{t('chrome.scene')}</span>
 </button>

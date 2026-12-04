@@ -1,7 +1,7 @@
 {
   "title": "Заявка",
   "submitLabel": "Отправить заявку",
-  "successText": "Получил. Отвечу в течение дня на указанный контакт.",
+  "successText": "Заявка отправлена. Отвечу в течение дня на указанный контакт. Срочно — напишите в Telegram: t.me/asharapov",
   "successPage": null,
   "subject": "Заявка с сайта: {topic}",
   "channels": null,

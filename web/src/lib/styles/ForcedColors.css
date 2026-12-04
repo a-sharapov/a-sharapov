@@ -1,0 +1,135 @@
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+
+  header.chrome,
+  footer.colophon,
+  body:has(.viewer[data-phase]) .sheet {
+    background-color: Canvas;
+  }
+
+  header.chrome .skip {
+    border: 0.0625rem solid CanvasText;
+  }
+
+  .nav .glow {
+    height: 0;
+    background: none;
+    border-block-start: 0.125rem solid CanvasText;
+    box-shadow: none;
+  }
+
+  .nav[data-compact][data-open] ul {
+    border: 0.0625rem solid CanvasText;
+  }
+
+  .nav[data-compact][data-open] ul a[data-picked]::before {
+    width: 0;
+    background: none;
+    border-inline-start: 0.125rem solid CanvasText;
+    box-shadow: none;
+  }
+
+  .glyph-toggle::after {
+    height: 0;
+    background: none;
+    border-block-start: 0.125rem solid CanvasText;
+    box-shadow: none;
+  }
+
+  .button,
+  .scene-choice .option {
+    border: 0.0625rem solid ButtonText;
+  }
+
+  .scene-choice .option::before,
+  .scene-choice .go::after,
+  .profile .role::before,
+  .sheet[data-shot='resume'][data-layout='article'] .points li::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+    box-shadow: none;
+  }
+
+  .sheet[data-shot='sketchbook'][data-layout='article'] {
+    [data-icon]::before,
+    ol.flow li:not(:last-child)::after,
+    ul.perks li::before,
+    .core::before,
+    .core::after,
+    ol.steps li::after,
+    ol.steps li:nth-child(3) > strong::after {
+      forced-color-adjust: none;
+      background: CanvasText;
+      box-shadow: none;
+    }
+
+    ul.extras .art {
+      color: CanvasText;
+    }
+  }
+
+  .sheet[data-shot='sketchbook'][data-layout='article']
+    ol.steps
+    li:first-child::before {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+    box-shadow: none;
+  }
+
+  .paper-card :is(.face, .back) {
+    border: 0.0625rem solid CanvasText;
+  }
+
+  :is(.profile, .paper-card) :is(.icon, li:is(:hover, :focus-within) .icon) {
+    filter: grayscale(1) brightness(0.1);
+
+    @media (prefers-color-scheme: dark) {
+      filter: grayscale(1) brightness(0) invert(1);
+    }
+  }
+
+  [data-cms-form='inquiry'] {
+    .field::before,
+    .field::after {
+      display: none;
+    }
+
+    :where(input[type='text'], textarea) {
+      border: 0.0625rem solid CanvasText;
+    }
+
+    :where(input[type='text'], textarea)[aria-invalid='true'],
+    &:not([novalidate]) :where(input[type='text'], textarea):user-invalid {
+      border-style: dashed;
+    }
+
+    :where(input[type='text'], textarea):focus-visible {
+      border-color: Highlight;
+      outline: 0.125rem solid Highlight;
+    }
+
+    input:is([type='checkbox'], [type='radio']) {
+      forced-color-adjust: none;
+      background-color: Canvas;
+      border-color: CanvasText;
+      box-shadow: none;
+    }
+
+    input:is([type='checkbox'], [type='radio']):checked {
+      background-color: Highlight;
+      border-color: Highlight;
+    }
+
+    input:is([type='checkbox'], [type='radio']):focus-visible {
+      outline-color: Highlight;
+    }
+
+    .send:focus-visible::after {
+      border-color: Highlight;
+    }
+  }
+}

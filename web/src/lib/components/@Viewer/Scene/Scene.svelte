@@ -4,13 +4,15 @@
   import { onDestroy, untrack } from 'svelte';
   import { cubicInOut } from 'svelte/easing';
   import { Tween } from 'svelte/motion';
-  import type { Light, LightShadow, Object3D } from 'three';
+  import type { Light, LightShadow, Mesh, Object3D, Points, Sprite } from 'three';
   import { shell } from '#lib/common/shell.svelte.ts';
   import type { Shot } from '#lib/common/types.ts';
   import SoundCues from '../Sound/SoundCues.svelte';
   import Actor from './Actor.svelte';
   import Bokeh from './Bokeh/Bokeh.svelte';
   import { bindCameraRig } from './camera-rig.svelte';
+  import DeskMenu from './DeskMenu.svelte';
+  import type { DeskLinks } from './desk-menu';
   import { idleWhenSettled } from './idle.svelte';
   import Lights from './Lights.svelte';
   import { FLAT_LAYER } from './layers';
@@ -39,7 +41,7 @@
   import { warmRoomsAside } from './rooms';
   import { SHOT_FOV } from './shots';
   import { ROOM_WARMUP, warmRoom } from './staging';
-  import { rig } from './state.svelte';
+  import { rig, viewer } from './state.svelte';
   import Tool from './Tool.svelte';
   import type { CardBack, CardFace } from './textures';
   import { clickAt, type ThemeState, themeCue } from './theme-cue';
@@ -53,6 +55,8 @@
     quality: Quality;
     reducedMotion: boolean;
     launched: boolean;
+    links: DeskLinks;
+    onpick: (href: string) => void;
     onloaded: () => void;
     onmoving: () => void;
     onsettled: () => void;
@@ -67,6 +71,8 @@
     quality,
     reducedMotion,
     launched,
+    links,
+    onpick,
     onloaded,
     onmoving,
     onsettled,
@@ -179,6 +185,35 @@
       (rig.shadowsDirty = false)))(warmup > 0 || rig.shadowsDirty)
   );
 
+  const _OFFSCREEN_BATCH = 1;
+  const offscreen = { cursor: 0, list: null as Object3D[] | null };
+  const _drawable = (object: Object3D) =>
+    object.frustumCulled &&
+    Boolean(
+      (object as Partial<Mesh>).isMesh ||
+        (object as Partial<Points>).isPoints ||
+        (object as Partial<Sprite>).isSprite
+    );
+  const _offscreen = () =>
+    offscreen.list ??
+    (offscreen.list = ((found: Object3D[]) => (
+      scene.traverse((object) => void (_drawable(object) && found.push(object))), found
+    ))([]));
+  const _cull = (object: object) => void ((object as Object3D).frustumCulled = true);
+  const _uncull = (object: Object3D) =>
+    void ((object.frustumCulled = false), pipelines.aside.add(object));
+  useTask(
+    'offscreen-warm',
+    () =>
+      void (pipelines.aside.forEach(_cull),
+      pipelines.aside.clear(),
+      viewer.phase === 'settled' &&
+        rig.still &&
+        _offscreen()
+          .slice(offscreen.cursor, (offscreen.cursor += _OFFSCREEN_BATCH))
+          .forEach(_uncull))
+  );
+
   useTask('movers', (delta) => trackMovers(scene, delta));
   onDestroy(resetMovers);
 
@@ -222,6 +257,7 @@
     <PenHolder placement={PEN_HOLDER} />
   {/if}
 </Room>
+<DeskMenu {links} active={shot === 'intro'} held={hover} {reducedMotion} {onpick} />
 <Tool name="pen"><Pen /></Tool>
 <Tool name="pencil"><Pencil /></Tool>
 <Tool name="stylus"><Stylus /></Tool>

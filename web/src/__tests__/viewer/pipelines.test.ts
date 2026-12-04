@@ -61,6 +61,25 @@ describe('pipelines compiled aside', () => {
     expect(pipelines.pending).toBe(0);
   });
 
+  test('after loading, only the objects warmed off screen go aside', () => {
+    const backend = _backend();
+    const warmed = { object: {} };
+    const create = compiledAside(
+      backend.create,
+      (renderObject) =>
+        (renderObject as typeof warmed).object === warmed.object,
+      () => undefined
+    );
+    create({ object: {} }, null);
+    create(warmed, null);
+    expect(backend.calls.map((promises) => Array.isArray(promises))).toEqual([
+      false,
+      true,
+    ]);
+    expect(pipelines.pending).toBe(1);
+    backend.done.forEach((resolve) => void resolve());
+  });
+
   test('a backend without parallel compilation finishes at once and leaves nothing pending', () => {
     const calls: Promises[] = [];
     compiledAside(

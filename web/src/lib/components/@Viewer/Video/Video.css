@@ -59,7 +59,7 @@
     }
   }
 
-  :is(.spot, .dismiss, .link) {
+  :is(.spot, .dismiss, .link, .desk) {
     position: absolute;
     z-index: 2;
     display: block;
@@ -71,6 +71,10 @@
 
   .dismiss {
     inset: 0;
+    cursor: default;
+  }
+
+  .desk:not(button) {
     cursor: default;
   }
 

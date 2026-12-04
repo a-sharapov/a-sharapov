@@ -14,7 +14,7 @@ export var SHEET_LIFT = 0.05;
 export var PAPER_THICKNESS = 0.006;
 var _TUCK = 0.12;
 var _EDGE_END = 0.85;
-var _UV_LENGTH = 5.75;
+export var UV_LENGTH = 5.75;
 
 export type Face = [width: number, height: number];
 export type FoldKind = 'line' | 'center' | 'm' | 'hem' | 'q' | 'f';
@@ -189,12 +189,21 @@ var _panel = (source: string, id: string) =>
       _numbers(_attribute(tag, 'data-height'))
     ))(source.match(new RegExp(`<[^>]*\\sid="${id}"[^>]*>`))?.[0] ?? '');
 
+export type Crease = [from: [number, number], to: [number, number]];
+
+var _CREASES: [Name, Name][] = [
+  ['K1', 'K2'],
+  ['W0', 'W2'],
+  ['W1', 'E'],
+];
+
 export type PlaneFold = {
   count: number;
   triangles: [number, number, number][];
   kinds: FoldKind[];
   pose: (unfold: number, face: Face) => XYZ[];
   sheet: (face: Face) => [number, number][];
+  creases: (face: Face) => Crease[];
   roll: number;
 };
 
@@ -495,6 +504,11 @@ export var createPlaneFold = (source: string): PlaneFold => {
     kinds: [0, 1].flatMap(() => _TRIANGLES.map(({ 3: kind }) => kind)),
     pose,
     sheet: _sheetAt,
+    creases: (face) =>
+      ((sheet) =>
+        _CREASES.map(({ 0: from, 1: to }): Crease => [sheet[from], sheet[to]]))(
+        _sheet(face)
+      ),
     roll,
   };
 };
@@ -552,7 +566,7 @@ var _writePaper = (
   ))(
     fold.pose(unfold, face),
     fold.sheet(face),
-    _UV_LENGTH / Math.max(face[0], face[1]),
+    UV_LENGTH / Math.max(face[0], face[1]),
     geometry.getAttribute('position') as BufferAttribute,
     geometry.getAttribute('normal') as BufferAttribute,
     geometry.getAttribute('uv') as BufferAttribute

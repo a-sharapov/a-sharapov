@@ -1,9 +1,14 @@
+.sheet[data-layout='contacts'] {
+  display: flex;
+  flex-direction: column;
+}
+
 .contacts {
   display: grid;
+  flex: 1 0 auto;
   grid-template-columns: minmax(12rem, 19rem) minmax(0, 40em);
   justify-content: center;
   gap: clamp(2rem, 5vw, 5em);
-  min-height: 100%;
 }
 
 .profile {
@@ -17,13 +22,13 @@
   }
 
   .role {
-    margin-bottom: 2.25rem;
+    margin-bottom: var(--space-3);
     font-family: var(--font-narrow);
-    font-size: 0.8125rem;
+    font-size: var(--caps-s);
     font-weight: 700;
-    letter-spacing: 0.14em;
+    letter-spacing: var(--caps-s-tracking);
     text-transform: uppercase;
-    color: color-mix(in srgb, var(--text), transparent 32%);
+    color: var(--text-3);
 
     &::before {
       content: '';
@@ -32,7 +37,7 @@
       height: 0.0625rem;
       margin-bottom: 0.875rem;
       background: var(--primary);
-      box-shadow: 0 0 0.75rem var(--glow);
+      box-shadow: var(--marker-glow);
     }
   }
 
@@ -46,7 +51,7 @@
   ul {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--space-2);
     margin: 0;
     padding: 0;
   }
@@ -57,8 +62,22 @@
     gap: 0.875rem;
     margin: 0;
     padding: 0;
-    font-size: 1.0625rem;
+    font-size: var(--fs-4);
     list-style: none;
+  }
+
+  .notes {
+    gap: 0.375rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .notes li {
+    display: block;
+    font-family: var(--font-narrow);
+    font-size: var(--caps-s);
+    letter-spacing: var(--caps-s-tracking);
+    text-transform: uppercase;
+    color: var(--text-3);
   }
 
   .icon {
@@ -75,9 +94,16 @@
     height: 100%;
   }
 
-  li:hover .icon {
+  li:focus-within .icon {
     filter: grayscale(0) brightness(1)
       drop-shadow(0 0 0.3125rem var(--textShadowColor));
+  }
+
+  @media (hover: hover) {
+    li:hover .icon {
+      filter: grayscale(0) brightness(1)
+        drop-shadow(0 0 0.3125rem var(--textShadowColor));
+    }
   }
 
   :is(a, a:visited) {
@@ -89,8 +115,14 @@
     transition: text-decoration-color var(--motion-fast) var(--ease);
   }
 
-  a:hover {
+  a:is(:focus-visible, :active) {
     text-decoration-color: var(--primary);
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      text-decoration-color: var(--primary);
+    }
   }
 }
 
@@ -100,22 +132,24 @@
   min-width: 0;
 
   .lead {
-    margin-bottom: 2.5rem;
-    font-size: 1.0625rem;
+    margin-bottom: var(--space-7);
+    font-size: var(--fs-4);
     line-height: 1.55;
-    color: color-mix(in srgb, var(--text), transparent 25%);
+    color: var(--text-2);
   }
 }
 
 @media (max-width: 48rem), (max-height: 30rem) {
   .contacts {
     grid-template-columns: minmax(0, 1fr);
-    gap: 2.5rem;
+    gap: var(--space-7);
   }
 
   .profile {
     h1 {
-      font-size: 2.125rem;
+      font-size: var(--fs-7);
+      overflow-wrap: break-word;
+      hyphens: auto;
     }
 
     .role {
@@ -123,7 +157,7 @@
     }
 
     .reach {
-      gap: 0.75rem;
+      gap: var(--space-3);
       margin-top: 0;
     }
 
@@ -131,13 +165,14 @@
       gap: 0;
     }
 
-    a {
+    :is(a, a:visited) {
       padding-block: 0.4375rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
   }
 
   .write .lead {
-    margin-bottom: 2rem;
-    font-size: 1rem;
+    margin-bottom: var(--space-6);
   }
 }

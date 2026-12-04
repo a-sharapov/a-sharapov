@@ -5,7 +5,7 @@
   import { NoToneMapping, PCFShadowMap } from 'three';
   import { WebGPURenderer } from 'three/webgpu';
   import { INQUIRY_SENT, SHOTS } from '#lib/common/constants.ts';
-  import type { ContactRecord, Shot } from '#lib/common/types.ts';
+  import type { ContactRecord, NavItem, Shot } from '#lib/common/types.ts';
   import { delay, localize } from '#lib/common/utils.ts';
   import type { Dictionary } from '#lib/i18n/context.ts';
   import {
@@ -15,9 +15,12 @@
     goto,
     onNavigate,
   } from '$app/navigation';
+  import DeskLabel from './DeskLabel.svelte';
+  import { matchLoader } from './loader-match';
+  import { deskLinks } from './Scene/desk-menu';
   import { feedback } from './Scene/feedback';
   import { throttleIdle } from './Scene/idle-fps';
-  import { compileAside } from './Scene/pipelines';
+  import { compileAside, pipelines } from './Scene/pipelines';
   import { detectTier, QUALITY } from './Scene/quality';
   import { dprLimit } from './Scene/resolution';
   import Scene from './Scene/Scene.svelte';
@@ -30,9 +33,10 @@
     shot: Shot;
     notFound: boolean;
     contacts: ContactRecord[];
+    nav: NavItem[];
   }
 
-  let { t: dictionary, shot: pageShot, notFound, contacts }: IViewer = $props();
+  let { t: dictionary, shot: pageShot, notFound, contacts, nav }: IViewer = $props();
 
   let shot = $state(untrack(() => pageShot));
 
@@ -43,6 +47,8 @@
     role: t('profile.role'),
     contacts,
   });
+
+  const links = $derived(deskLinks(nav));
 
   const quality = QUALITY[detectTier()];
   const reducedMotion = new MediaQuery('(prefers-reduced-motion: reduce)').current;
@@ -74,8 +80,10 @@
   const createRenderer = (canvas: HTMLCanvasElement) =>
     compileAside(
       throttleIdle(new WebGPURenderer({ canvas, antialias: false, depth: false }), () => rig.still),
-      () => _LOADING.includes(viewer.phase),
-      () => void (rig.shadowsDirty = true)
+      (renderObject) =>
+        _LOADING.includes(viewer.phase) ||
+        pipelines.aside.has((renderObject as { object: object }).object),
+      () => void (viewer.phase === 'settled' || (rig.shadowsDirty = true))
     );
 
   setPhase('boot');
@@ -83,20 +91,28 @@
   const _recover = () => void delete document.documentElement.dataset.scene;
 
   const onLoaded = () =>
-    void (setPhase('loaded'), _recover(), delay(_TAGLINE_MS).then(() => (launched = true)));
+    void (setPhase('loaded'),
+    _recover(),
+    shot === 'intro' && !reducedMotion && matchLoader(),
+    delay(_TAGLINE_MS).then(() => (launched = true)));
 
   const _screen = (current: Shot, missing: boolean) =>
     void (current === 'tablet' && (feedback.recursive = missing), (feedback.live = missing));
 
-  const onSent = () =>
+  const _throwable = (from: number) =>
+    !reducedMotion && viewer.phase === 'settled' && epoch === from;
+
+  const _throw = () =>
+    void ((rig.thrown = 0),
+    (document.documentElement.dataset.thrown = ''),
+    delay(THROW.seconds * THROW.away * 1000).then(() => goto('/')));
+
+  const _sent = (from: number) =>
     void (
-      !reducedMotion &&
-      viewer.phase === 'settled' &&
-      delay(THROW.delay * 1000)
-        .then(() => ((rig.thrown = 0), (document.documentElement.dataset.thrown = '')))
-        .then(() => delay(THROW.seconds * THROW.away * 1000))
-        .then(() => goto('/'))
+      _throwable(from) && delay(THROW.delay * 1000).then(() => void (_throwable(from) && _throw()))
     );
+
+  const onSent = () => _sent(epoch);
 
   beforeNavigate(
     (navigation) =>
@@ -168,9 +184,17 @@
       {quality}
       {reducedMotion}
       {launched}
+      {links}
+      onpick={(href) => void goto(href)}
       onloaded={onLoaded}
       onmoving={() => setPhase('moving')}
       onsettled={() => setPhase('settled')}
     />
   </Canvas>
+  <DeskLabel
+    title={links[viewer.desk.actor]?.title ?? ''}
+    on={viewer.desk.on}
+    x={viewer.desk.x}
+    y={viewer.desk.y}
+  />
 </div>

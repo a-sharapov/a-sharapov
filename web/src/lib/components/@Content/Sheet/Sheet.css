@@ -1,6 +1,13 @@
 .sheet {
   --sheet-w: 64rem;
   --sheet-pad: clamp(1.25rem, 3.5vw, 3.25rem);
+  --sheet-band: calc(
+    100dvh -
+    var(--header-h) -
+    var(--space-4) -
+    var(--footer-h) -
+    var(--space-3)
+  );
 
   --text: var(--ink);
   --heading: var(--primary);
@@ -10,18 +17,15 @@
   --linkVisited: color-mix(in srgb, var(--primary), var(--dark) 50%);
   --linkHover: color-mix(in srgb, var(--primary), var(--grayLight) 30%);
 
-  position: fixed;
-  inset-block: calc(var(--header-h) + var(--space-4))
-    calc(var(--footer-h) + var(--space-3));
-  inset-inline: 0;
-  width: min(100% - 2 * var(--space-4), var(--sheet-w));
+  position: relative;
+  width: min(100%, var(--sheet-w));
+  min-height: var(--sheet-band);
+  margin-block-end: calc(var(--space-3) - var(--space-4));
   margin-inline: auto;
   padding: var(--sheet-pad);
-  overflow: auto;
-  overscroll-behavior: contain;
   color: var(--text);
   background: var(--paper);
-  border-radius: 0.125rem;
+  border-radius: var(--radius-1);
   box-shadow: var(--shadow-sheet);
   color-scheme: light;
   transition:
@@ -37,32 +41,25 @@
   &[data-shot='resume'],
   &[data-shot='sketchbook'],
   &[data-shot='tablet'] {
-    --sheet-h: calc(
-      100dvh -
-      var(--header-h) -
-      var(--space-4) -
-      var(--footer-h) -
-      var(--space-3)
-    );
+    --sheet-h: var(--sheet-band);
 
-    inset-block-end: auto;
-    width: min(
-      100% -
-      2 *
-      var(--space-4),
-      var(--sheet-h) *
-      var(--sheet-ratio),
-      var(--sheet-w)
-    );
+    width: min(100%, var(--sheet-h) * var(--sheet-ratio), var(--sheet-w));
+    min-height: 0;
     aspect-ratio: var(--sheet-ratio);
+    overflow: auto;
   }
 
   &[data-shot='resume'] {
     --sheet-ratio: 0.70707;
+    --sheet-h: max(var(--sheet-band), 46.1875rem);
   }
 
   &[data-shot='sketchbook'] {
     --sheet-ratio: 1.40952;
+    --sheet-pad: clamp(1.25rem, 3.5vw, 2.875rem);
+
+    width: var(--sheet-w);
+    overflow: visible;
 
     column-count: 2;
     column-gap: calc(2 * var(--sheet-pad));
@@ -124,6 +121,11 @@
     background-color: transparent;
     box-shadow: none;
   }
+
+  html[data-early] body:has(.viewer[data-phase='settled']) .sheet {
+    background-color: var(--paper);
+    box-shadow: var(--shadow-sheet);
+  }
 }
 
 @media (min-width: 48.0625rem) and (min-height: 30.0625rem) {
@@ -150,17 +152,106 @@
         [data-shot='portrait'],
         [data-shot='tablet']
       ) {
+      position: fixed;
       inset: var(--face);
       width: auto;
       height: auto;
+      min-height: 0;
       margin: 0;
       aspect-ratio: auto;
+      overflow: auto;
+      overscroll-behavior: contain;
     }
   }
 
   body:has(.viewer[data-mode='video']) .sheet[data-shot='landscape'] {
     background-color: var(--paper);
     box-shadow: var(--shadow-sheet);
+  }
+}
+
+@media (min-width: 48.0625rem) and (min-height: 30.0625rem) {
+  html {
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--text), transparent 70%)
+      transparent;
+  }
+
+  main {
+    min-width: fit-content;
+  }
+
+  .sheet[data-shot='sketchbook'] > .page:first-child {
+    scroll-margin-inline-start: var(--space-4);
+    scroll-snap-align: start;
+  }
+
+  .sheet[data-shot='sketchbook'] > .page:last-child {
+    scroll-margin-inline-end: var(--space-4);
+    scroll-snap-align: end;
+  }
+
+  main::before,
+  main::after {
+    --scrim: var(--ambient);
+
+    content: '';
+    position: fixed;
+    inset-inline: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--motion-fast) var(--ease);
+  }
+
+  main::before {
+    inset-block-start: 0;
+    height: calc(var(--header-h) + var(--space-4));
+    background: linear-gradient(var(--scrim) 62%, transparent);
+  }
+
+  main::after {
+    inset-block-end: 0;
+    height: calc(var(--footer-h) + var(--space-3));
+    background: linear-gradient(transparent, var(--scrim) 42%);
+  }
+
+  :root[data-theme='dark'] main::before,
+  :root[data-theme='dark'] main::after {
+    --scrim: #080a0f;
+  }
+
+  html[data-pan~='above'] main::before,
+  html[data-pan~='below'] main::after {
+    opacity: 1;
+  }
+
+  :root[data-scene='video'] main::before,
+  :root[data-scene='video'] main::after {
+    display: none;
+  }
+}
+
+@media screen and (min-width: 48.0625rem) and (min-height: 30.0625rem) {
+  :is(.sheet, .sheet > .page)[data-more] {
+    --fade-above: 0rem;
+    --fade-below: 0rem;
+
+    mask-image: linear-gradient(
+      transparent,
+      #000 var(--fade-above),
+      #000 calc(100% - var(--fade-below)),
+      transparent
+    );
+  }
+
+  :is(.sheet, .sheet > .page)[data-more~='above'] {
+    --fade-above: 2.5rem;
+  }
+
+  :is(.sheet, .sheet > .page)[data-more~='below'] {
+    --fade-below: 2.5rem;
   }
 }
 
@@ -176,11 +267,11 @@ html[data-thrown] .sheet {
       [data-shot='sketchbook'],
       [data-shot='tablet']
     ) {
-    position: relative;
-    inset: auto;
     width: auto;
     max-width: 40rem;
+    min-height: 0;
     aspect-ratio: auto;
+    margin-block-end: 0;
     margin-inline: auto;
     padding: 1.75rem 1.25rem 2rem;
     overflow: visible;
@@ -198,7 +289,7 @@ html[data-thrown] .sheet {
   }
 
   :root[data-theme='dark'] .sheet:not([data-layout='notfound']) {
-    background-color: #f1eadf;
+    background-color: var(--paper-evening);
   }
 
   .sheet[data-shot='sketchbook']:has(> .page) {

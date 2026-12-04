@@ -3,6 +3,7 @@ import { type BufferGeometry, ShapePath, Vector3 } from 'three';
 import {
   anchor,
   extrudeFrom,
+  indexed,
   latheFrom,
   sweepFrom,
 } from '#lib/components/@Viewer/Scene/models/svg.ts';
@@ -234,4 +235,20 @@ describe('ручка (pen.svg)', () => {
     expect(clip.radius).toBeLessThanOrEqual(0.75);
     expect(clip.top).toBeLessThan(body.top);
   });
+});
+
+describe('indexed', () => {
+  test('выдавливание получает индекс по порядку вершин — треугольники те же, ключ сборки общий с токарными деталями', () =>
+    ((geometry) =>
+      void expect(Array.from(geometry.index?.array ?? [])).toEqual(
+        Array.from(
+          { length: geometry.getAttribute('position').count },
+          (_, i) => i
+        )
+      ))(extrudeFrom(_line(_STRAIGHT), { depth: 2 })));
+
+  test('индексированную геометрию не трогает', () =>
+    ((geometry) => void expect(indexed(geometry).index).toBe(geometry.index))(
+      latheFrom(_line(_STRAIGHT))
+    ));
 });

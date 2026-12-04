@@ -1,4 +1,6 @@
 .scene-loader {
+  --card-px: calc(12rem / 1188);
+
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-content) + 1);
@@ -6,7 +8,7 @@
   place-content: center;
   justify-items: center;
   gap: 0.15rem;
-  color: var(--grayDark);
+  color: var(--text);
   background: var(--background);
   pointer-events: none;
   transition:
@@ -17,6 +19,8 @@
   .caption {
     display: grid;
     place-items: center;
+    margin: calc(33.7 * var(--card-px) - 0.15rem) 0 0
+      calc(22.3 * var(--card-px));
 
     > * {
       grid-area: 1 / 1;
@@ -35,7 +39,7 @@
       inset: 0;
       border-radius: 0.125rem;
       background: var(--primary);
-      box-shadow: 0 0 0.75rem var(--primary);
+      box-shadow: var(--marker-glow);
       transform-origin: left center;
       animation: scene-runner 1.3s linear infinite;
     }
@@ -44,10 +48,12 @@
   .tagline {
     margin: 0;
     font-family: var(--font-narrow);
-    font-size: 0.65rem;
+    font-size: calc(60 * var(--card-px));
     font-weight: 700;
-    letter-spacing: 0.18em;
+    line-height: 1;
+    letter-spacing: calc(8 * var(--card-px));
     text-transform: uppercase;
+    white-space: nowrap;
     opacity: 0;
     translate: 0 0.25rem;
     transition:
@@ -90,7 +96,7 @@
       height: 0.0625rem;
       border-radius: 0.125rem;
       background: var(--primary);
-      box-shadow: 0 0 0.75rem var(--primary);
+      box-shadow: var(--marker-glow);
       scale: 0.35 1;
       transition: scale var(--motion-med) var(--ease);
     }
@@ -157,6 +163,16 @@ body:has(
   .scene-loader {
   opacity: 0;
   visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.viewer:not([data-phase='boot']))
+    .scene-loader[data-match]
+    :is(.logo-loader, .caption) {
+    transform: var(--match);
+    transform-origin: 0 0;
+    transition: transform 0.36s var(--ease);
+  }
 }
 
 @keyframes scene-runner {

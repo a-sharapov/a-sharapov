@@ -22,6 +22,7 @@
   const getT = useTranslation();
   const t = $derived(getT());
   let open = $state(false);
+  let compact = $state(false);
   let root = $state<HTMLElement>();
   let list = $state<HTMLUListElement>();
   let picked = $state<string>();
@@ -59,7 +60,31 @@
         )
     );
 
+  const _overflows = (node: HTMLElement, row: HTMLElement): boolean =>
+    ((was: string | null) =>
+      ((wide: boolean) => (was === null || node.setAttribute('data-compact', was), wide))(
+        (node.removeAttribute('data-compact'), row.offsetWidth > node.clientWidth + 1)
+      ))(node.getAttribute('data-compact'));
+
+  const _fit = () => void (root && list && (compact = _overflows(root, list)));
+
   $effect(() => void (slug && ((picked = undefined), (open = false))));
+
+  $effect(() => void (compact || (open = false)));
+
+  const lineup = $derived(`${active}|${nav.map(({ title }) => title).join('|')}`);
+
+  $effect(() => void (lineup && untrack(_fit)));
+
+  $effect(() =>
+    root?.parentElement
+      ? ((node, observer) => (
+          observer.observe(node),
+          document.fonts.addEventListener('loadingdone', _fit),
+          () => (observer.disconnect(), document.fonts.removeEventListener('loadingdone', _fit))
+        ))(root.parentElement, new ResizeObserver(_fit))
+      : undefined
+  );
 
   $effect(() => void (list && _place(_measure(list, active), 'slide')));
 
@@ -86,7 +111,14 @@
 
 <svelte:window onkeydown={onKey} onpointerdown={onPointer} />
 
-<nav class="nav" bind:this={root} data-open={open || undefined} aria-label={t('a11y.navigation')}>
+<nav
+  class="nav"
+  bind:this={root}
+  data-fit=""
+  data-compact={compact || undefined}
+  data-open={open || undefined}
+  aria-label={t('a11y.navigation')}
+>
   <button
     type="button"
     class="menu"

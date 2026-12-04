@@ -8,7 +8,9 @@ import {
   PlaneGeometry,
   Scene,
   type Texture,
+  Vector2,
   Vector3,
+  Vector4,
 } from 'three';
 import {
   cameraPosition,
@@ -24,6 +26,7 @@ import {
   positionLocal,
   positionWorld,
   pow,
+  reference,
   reflectVector,
   smoothstep,
   uniform,
@@ -77,6 +80,14 @@ export var STUDIO = {
 type Zones = {
   foot: Node<'float'>;
   thin: Node<'float'>;
+};
+
+export type PorcelainZones = {
+  foot: Vector4;
+  rim: Vector2;
+  thin: Vector4;
+  weights: Vector4;
+  base: number;
 };
 
 type Shared = ReturnType<typeof createPorcelainLight>;
@@ -153,54 +164,92 @@ var _glaze = (
 
 export var createPorcelain = (
   shared: Shared,
-  zones: Zones,
   studios: { day: Texture; night: Texture }
 ) =>
-  Object.assign(
-    new MeshPhysicalNodeMaterial({
-      name: 'porcelain',
-      roughness: GLAZE.roughness,
-      clearcoat: GLAZE.clearcoat,
-      clearcoatRoughness: GLAZE.gloss,
-      ior: GLAZE.ior,
-      specularIntensity: GLAZE.specularIntensity,
-    }),
-    {
-      colorNode: mix(
-        color(GLAZE.color),
-        color(GLAZE.biscuit.color),
-        zones.foot
-      ),
-      roughnessNode: mix(
-        float(GLAZE.roughness),
-        float(GLAZE.biscuit.roughness),
-        zones.foot
-      ),
-      clearcoatNode: zones.foot.oneMinus().mul(GLAZE.clearcoat),
-      emissiveNode: _glaze(shared, studios, zones.foot).add(
-        _translucency(shared, zones.thin)
-      ),
-    }
-  );
+  ((zones: Zones) =>
+    Object.assign(
+      new MeshPhysicalNodeMaterial({
+        name: 'porcelain',
+        roughness: GLAZE.roughness,
+        clearcoat: GLAZE.clearcoat,
+        clearcoatRoughness: GLAZE.gloss,
+        ior: GLAZE.ior,
+        specularIntensity: GLAZE.specularIntensity,
+      }),
+      {
+        colorNode: mix(
+          color(GLAZE.color),
+          color(GLAZE.biscuit.color),
+          zones.foot
+        ),
+        roughnessNode: mix(
+          float(GLAZE.roughness),
+          float(GLAZE.biscuit.roughness),
+          zones.foot
+        ),
+        clearcoatNode: zones.foot.oneMinus().mul(GLAZE.clearcoat),
+        emissiveNode: _glaze(shared, studios, zones.foot).add(
+          _translucency(shared, zones.thin)
+        ),
+      }
+    ))(_zones());
 
 var _radius = () => length(vec2(positionLocal.x, positionLocal.z));
 
-export var CUP_ZONES = (): Zones => ({
-  foot: smoothstep(0.34, 0.42, positionLocal.y).oneMinus(),
-  thin: smoothstep(0.9, 2.4, positionLocal.y)
-    .mul(0.55)
-    .add(smoothstep(5.3, 6.3, positionLocal.y).mul(0.45)),
-});
+var _zone = <T extends 'vec2' | 'vec4' | 'float'>(key: string, type: T) =>
+  reference(`userData.porcelain.${key}`, type, null);
 
-export var SAUCER_ZONES = (): Zones => ({
-  foot: smoothstep(0.02, 0.08, positionLocal.y)
-    .oneMinus()
-    .mul(smoothstep(2.4, 2.7, _radius()))
-    .mul(smoothstep(3.0, 3.2, _radius()).oneMinus()),
-  thin: smoothstep(4.3, 5.4, _radius()).mul(0.8).add(0.15),
-});
+var _zones = (): Zones =>
+  ((foot, rim, thin, weights, height, radius) => ({
+    foot: smoothstep(foot.x, foot.y, height)
+      .oneMinus()
+      .mul(smoothstep(foot.z, foot.w, radius))
+      .mul(smoothstep(rim.x, rim.y, radius).oneMinus()),
+    thin: smoothstep(
+      thin.x,
+      thin.y,
+      height.mul(weights.x).add(radius.mul(weights.y))
+    )
+      .mul(weights.z)
+      .add(smoothstep(thin.z, thin.w, height).mul(weights.w))
+      .add(_zone('base', 'float')),
+  }))(
+    _zone('foot', 'vec4'),
+    _zone('rim', 'vec2'),
+    _zone('thin', 'vec4'),
+    _zone('weights', 'vec4'),
+    positionLocal.y,
+    _radius()
+  );
 
-export var HANDLE_ZONES = (): Zones => ({ foot: float(0), thin: float(0.7) });
+var _FAR = 1e4;
+
+export var PORCELAIN_ZONES: Record<
+  'cup' | 'saucer' | 'handle',
+  PorcelainZones
+> = {
+  cup: {
+    foot: new Vector4(0.34, 0.42, -2, -1),
+    rim: new Vector2(_FAR, _FAR + 1),
+    thin: new Vector4(0.9, 2.4, 5.3, 6.3),
+    weights: new Vector4(1, 0, 0.55, 0.45),
+    base: 0,
+  },
+  saucer: {
+    foot: new Vector4(0.02, 0.08, 2.4, 2.7),
+    rim: new Vector2(3.0, 3.2),
+    thin: new Vector4(4.3, 5.4, 0, 1),
+    weights: new Vector4(0, 1, 0.8, 0),
+    base: 0.15,
+  },
+  handle: {
+    foot: new Vector4(-_FAR - 1, -_FAR, -2, -1),
+    rim: new Vector2(_FAR, _FAR + 1),
+    thin: new Vector4(0, 1, 0, 1),
+    weights: new Vector4(1, 0, 0, 0),
+    base: 0.7,
+  },
+};
 
 var _placed = (mesh: Mesh, at: Vector3) => (mesh.position.copy(at), mesh);
 

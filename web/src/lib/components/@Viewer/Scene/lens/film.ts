@@ -6,7 +6,6 @@ import {
   mix,
   rand,
   screenUV,
-  select,
   smoothstep,
   sqrt,
   step,
@@ -74,8 +73,7 @@ export var softLight = (base: V3, blend: V3): V3 =>
   );
 
 var _softLightMean = (base: V3): V3 =>
-  select(
-    base.lessThanEqual(0.5) as unknown as Node<'bool'>,
+  mix(
     base.mul(base).mul(base.oneMinus().add(1)),
     base
       .mul(2.25)
@@ -86,7 +84,8 @@ var _softLightMean = (base: V3): V3 =>
           .sub(0.5)
           .mul(base.sub(0.5))
           .div(sqrt(max(base, 1e-4)))
-      )
+      ),
+    step(0.5, base)
   ) as unknown as V3;
 
 var _weight = (perceived: F): F =>

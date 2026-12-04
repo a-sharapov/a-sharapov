@@ -1,22 +1,31 @@
 <script lang="ts">
-  import { T, useTask } from '@threlte/core';
+  import { T, useTask, useThrelte } from '@threlte/core';
   import { onDestroy } from 'svelte';
   import { type BufferGeometry, Color, Group, type Material, Matrix4, Mesh } from 'three';
   import {
+    abs,
     bumpMap,
     color,
     float,
     mix,
     positionLocal,
+    smoothstep as soften,
     texture as textureNode,
     uniform,
+    uv,
     vec2,
     vec4,
   } from 'three/tsl';
-  import { MeshPhysicalNodeMaterial, MeshStandardNodeMaterial } from 'three/webgpu';
+  import {
+    MeshBasicNodeMaterial,
+    MeshPhysicalNodeMaterial,
+    MeshStandardNodeMaterial,
+    type WebGPURenderer,
+  } from 'three/webgpu';
   import { idleWhenSettled } from '../idle.svelte';
   import { flatOnly } from '../layers';
   import type { Placement } from '../layout';
+  import { keepSceneNormals } from '../mrt';
   import {
     createFlex,
     createFlexUniforms,
@@ -26,19 +35,21 @@
     setFrame,
     stepFlex,
   } from '../paper-bend';
-  import { pageSurface } from '../sketches/page-surface';
+  import { paperSurface } from '../paper-surface';
+  import { DOT_GRID, pageSurface } from '../sketches/page-surface';
   import { createSketchPageTexture, sketchPagePainter } from '../sketches/page-textures';
   import { SKETCH_PAPER } from '../sketches/pages';
   import { SKETCH_TIMELINE } from '../staging';
-  import { rig } from '../state.svelte';
+  import { rig, viewer } from '../state.svelte';
   import { createLinenTexture, createPageEdgeTexture } from '../textures';
   import { geometryOf } from './geometry-jobs';
   import { PAPER, useGrain } from './materials.svelte';
-  import { BLOCK, PAGE_HEIGHT, SPINE_WIDTH } from './sketchbook-geometry';
+  import { BLOCK, PAGE_HEIGHT, RIBBON_SHADE, SPINE_WIDTH } from './sketchbook-geometry';
   import {
     ELASTIC_ANCHOR,
     foldSketchbook,
     HINGE,
+    RIBBON,
     type SketchbookPose,
     smoothstep,
   } from './sketchbook-rig';
@@ -53,7 +64,7 @@
   let root = $state.raw<Group>();
   $effect(() => void (root && flatOnly(root)));
 
-  const { covers, spine, spineHalves, spineMiddle, blocks, pages, ribbon, elastic } =
+  const { covers, spine, spineHalves, spineMiddle, blocks, pages, ribbon, ribbonShade, elastic } =
     geometryOf('sketchbook');
   const _SIDES = ['left', 'right'] as const;
   const spread = _SIDES.map(() => Object.assign(createSketchPageTexture(), { flipY: false }));
@@ -95,26 +106,52 @@
     }),
   });
   const blank = uniform(0);
+  const _PAGE = vec2(DOT_GRID.page[0] * MM, DOT_GRID.page[1] * MM);
   const leaves = spread.map((map, i) =>
     Object.assign(new MeshStandardNodeMaterial(), {
       roughness: PAPER.roughness,
       bumpMap: grain,
       bumpScale: PAPER.bumpScale,
-      colorNode: pageSurface(
-        mix(textureNode(map), vec4(color(new Color(SKETCH_PAPER)), 1), blank),
-        SKETCH_PAPER,
+      colorNode: paperSurface(
+        pageSurface(
+          mix(textureNode(map), vec4(color(new Color(SKETCH_PAPER)), 1), blank),
+          SKETCH_PAPER,
+          _SIDES[i]!
+        ),
+        uv().sub(0.5).mul(_PAGE),
+        _PAGE.mul(0.5),
+        grain,
         _SIDES[i]!
       ),
       ...(i === 1 ? { positionNode: flexNode(flexing, { kind: 'page' }) } : {}),
     })
   );
   const satin = new MeshPhysicalNodeMaterial({
-    color: '#c51c00',
-    roughness: 0.78,
-    sheen: 0.45,
-    sheenRoughness: 0.55,
-    sheenColor: '#ff7a5c',
+    color: '#d71e00',
+    roughness: 0.9,
+    specularIntensity: 0.25,
   });
+  const _SHADE = {
+    depth: 0.46,
+    inner: RIBBON[0] / (RIBBON[0] + RIBBON_SHADE.reach) - 0.07,
+  };
+  const shade = uniform(0);
+  const shadow = Object.assign(
+    new MeshBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      fog: false,
+    }),
+    {
+      colorNode: vec4(
+        0,
+        0,
+        0,
+        soften(_SHADE.inner, 1, abs(uv().x)).oneMinus().mul(uv().y).mul(shade).mul(_SHADE.depth)
+      ),
+    }
+  );
+  keepSceneNormals(shadow, useThrelte().renderer as unknown as WebGPURenderer);
   const rubber = Object.assign(
     new MeshPhysicalNodeMaterial({
       color: '#3b3c40',
@@ -137,6 +174,10 @@
   const blockMeshes = blocks.map((geometry, i) => _mesh(geometry, i === 1 ? edgeFlexed : edge));
   const pageMeshes = pages.map((geometry, i) => _mesh(geometry, leaves[i]!, false));
   const ribbonMesh = _mesh(ribbon, satin);
+  const shadeMesh = Object.assign(new Mesh(ribbonShade, shadow), {
+    visible: false,
+    frustumCulled: false,
+  });
   const elasticMesh = _mesh(elastic, rubber);
   const left = [
     _mesh(covers[0]!, cloth),
@@ -146,6 +187,7 @@
     blockMeshes[0]!,
     pageMeshes[0]!,
     ribbonMesh,
+    shadeMesh,
   ];
   const right = [_mesh(covers[1]!, clothFlexed), halves[1]!, blockMeshes[1]!, pageMeshes[1]!];
   const hinge = Object.assign(new Group(), { name: 'sketchbook-hinge' });
@@ -164,6 +206,7 @@
     hinge.rotation.z = angle;
     [...blockMeshes, ...pageMeshes].forEach((mesh) => void (mesh.morphTargetInfluences![0] = flat));
     ribbonMesh.morphTargetInfluences!.splice(0, 2, ...weights);
+    shade.value = (1 - weights[0] - weights[1]) ** 4 * (1 - flat);
     spineWhole.visible = angle <= 1e-3;
     [...halves, middle].forEach((mesh) => void (mesh.visible = angle > 1e-3));
     middle.position.set(middlePose.x * MM, middlePose.y * MM, 0);
@@ -196,6 +239,7 @@
     blank.value = smoothstep(SKETCH_TIMELINE.blank[0], SKETCH_TIMELINE.blank[1], progress);
     void (open > 0 && painters.forEach(({ finish }) => void finish()));
     void (open !== shown && (_apply(pose), (shown = open), (rig.shadowsDirty = true)));
+    shadeMesh.visible = shade.value > 1e-3 || viewer.phase === 'boot';
     _flex(delta, pose.angle);
   });
 
@@ -208,6 +252,7 @@
       ...blocks,
       ...pages,
       ribbon,
+      ribbonShade,
       elastic,
       ...spread,
       edges,
@@ -218,6 +263,7 @@
       edgeFlexed,
       ...leaves,
       satin,
+      shadow,
       rubber,
     ].forEach((_) => void _.dispose())
   );

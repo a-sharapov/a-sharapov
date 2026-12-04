@@ -1,9 +1,9 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
-  import { INQUIRY_SENT, SHOTS } from '#lib/common/constants.ts';
+  import { INQUIRY_SENT, SENT_HOLD, SHOTS } from '#lib/common/constants.ts';
   import { shell } from '#lib/common/shell.svelte.ts';
-  import type { ContactRecord, Shot, Theme } from '#lib/common/types.ts';
+  import type { ContactRecord, NavItem, Shot, Theme } from '#lib/common/types.ts';
   import { delay, localize } from '#lib/common/utils.ts';
   import type { Dictionary } from '#lib/i18n/context.ts';
   import {
@@ -13,12 +13,14 @@
     goto,
     onNavigate,
   } from '$app/navigation';
+  import DeskLabel from '../DeskLabel.svelte';
   import type { Phase } from '../Scene/state.svelte';
   import {
     type Clip,
     cardLinks,
     clipUrl,
     type Display,
+    deskSpots,
     FACED,
     fitVideo,
     GRAIN_TILE,
@@ -26,7 +28,9 @@
     insetOf,
     type Leg,
     legOf,
+    type Point,
     percentOf,
+    placeOf,
     type Rect,
     routeOf,
     type Spot,
@@ -42,13 +46,14 @@
     shot: Shot;
     notFound: boolean;
     contacts: ContactRecord[];
+    nav: NavItem[];
   }
 
   type Step = { leg: Leg } | { jump: Spot };
   type Showing = { leg: Leg | null; spot: Spot; clip: Clip | null };
   type Load = { loop: boolean; fade: number; at?: () => number; rate?: number };
 
-  let { t: dictionary, shot: pageShot, contacts }: IVideoViewer = $props();
+  let { t: dictionary, shot: pageShot, contacts, nav }: IVideoViewer = $props();
 
   const _LEAVE_MS = 260;
   const _TAGLINE_MS = 400;
@@ -64,6 +69,7 @@
   const reducedMotion = new MediaQuery('(prefers-reduced-motion: reduce)').current;
   const t = $derived(localize(dictionary));
   const links = $derived(cardLinks(contacts));
+  const desk = $derived(deskSpots(nav));
 
   let phase = $state<Phase>('boot');
   let here = $state<Spot | null>(null);
@@ -80,6 +86,15 @@
   let display = $state<Display>();
 
   const fit = $derived(fitVideo(viewport, guard, VIDEO, display));
+
+  let label = $state({ on: false, title: '', at: [0, 0] as Point });
+
+  const idle = $derived(here === 'intro' && phase === 'settled');
+  const place = $derived(placeOf(fit, label.at));
+
+  const enter = (title: string, at: Point) => () => void (label = { on: true, title, at });
+  const leave = () => void (label.on = false);
+  const pick = (href: string) => () => void (leave(), goto(href));
 
   const engine = {
     showing: null as Showing | null,
@@ -350,18 +365,26 @@
   const close = () => void (here === 'card' && _go('intro'));
   const open = () => void (here === 'intro' && phase === 'settled' && _go('card'));
 
-  const onSent = () =>
+  const _tossable = () =>
+    !reducedMotion &&
+    phase === 'settled' &&
+    _origin() === 'portrait' &&
+    engine.queue.length === 0 &&
+    'toss' in _available();
+
+  const _tossHold = () => Math.max(0, SENT_HOLD - (_available().toss?.thrown ?? SENT_HOLD)) * 1000;
+
+  const _tossNow = () =>
     void (
-      !reducedMotion &&
-      phase === 'settled' &&
-      _origin() === 'portrait' &&
-      engine.queue.length === 0 &&
-      'toss' in _available() &&
+      _tossable() &&
+      document.querySelector('.cms-form-sent') !== null &&
       ((engine.target = 'intro'),
       (engine.queue = [{ leg: legOf('toss') }]),
       (engine.tossed = { thrown: false, away: false }),
       engine.showing?.leg || _advance())
     );
+
+  const onSent = () => void (_tossable() && delay(_tossHold()).then(_tossNow));
 
   const onKey = (event: KeyboardEvent) => void (event.key === 'Escape' && close());
 
@@ -483,15 +506,33 @@
         onended={_ended}
       ></video>
     {/each}
-    {#if here === 'intro' && phase === 'settled' && VIDEO.card.spot}
-      <button
-        type="button"
-        class="spot"
-        tabindex="-1"
-        aria-label={t('a11y.flipCard')}
-        style={percentOf(VIDEO.card.spot)}
-        onclick={open}
-      ></button>
+    {#if idle}
+      {#each desk as { name, style, link } (name)}
+        {#if link}
+          <button
+            type="button"
+            class="desk"
+            tabindex="-1"
+            aria-label={link.title}
+            {style}
+            onpointerenter={enter(link.title, link.at)}
+            onpointerleave={leave}
+            onclick={pick(link.href)}
+          ></button>
+        {:else}
+          <span class="desk" {style}></span>
+        {/if}
+      {/each}
+      {#if VIDEO.card.spot}
+        <button
+          type="button"
+          class="spot"
+          tabindex="-1"
+          aria-label={t('a11y.flipCard')}
+          style={percentOf(VIDEO.card.spot)}
+          onclick={open}
+        ></button>
+      {/if}
     {/if}
     {#if here === 'card'}
       <button
@@ -519,4 +560,5 @@
     style:background-image={grain.url ? `url(${grain.url})` : undefined}
     style:background-size="{grain.size}px"
   ></div>
+  <DeskLabel title={label.title} on={label.on && idle} x={place[0]} y={place[1]} />
 </div>

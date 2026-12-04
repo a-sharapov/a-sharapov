@@ -33,11 +33,14 @@ type Session = {
   card?: boolean;
   toss?: boolean;
 };
+type Point = [x: number, y: number];
+type DeskSpot = { name: string; shot?: string; points: Point[]; label?: Point };
 type Manifest = {
   frame: { width: number; height: number };
   video: Record<Variant, { width: number; height: number }> & { fps: number };
   faces: Partial<Record<Spot, Rect>>;
   card: { spot?: Rect; links?: (Rect | null)[] };
+  desk: DeskSpot[];
   loops: Record<Theme, Record<string, number>>;
   clips: Record<Theme, Record<string, Clip>>;
   versions: Record<string, string>;
@@ -143,6 +146,7 @@ const _blank = (): Manifest => ({
   },
   faces: {},
   card: {},
+  desk: [],
   loops: { light: {}, dark: {} },
   clips: { light: {}, dark: {} },
   versions: {},
@@ -610,6 +614,32 @@ const _scanLinks = (take: Take, rect: Rect) =>
     { rect, width: FRAME.width, height: FRAME.height }
   ) as Promise<(Rect | null)[]>;
 
+const _cents = (point: Point): Point => [
+  Math.round(point[0] * 100) / 100,
+  Math.round(point[1] * 100) / 100,
+];
+
+const _desk = (take: Take) =>
+  take.page
+    .evaluate(
+      () =>
+        (
+          window as unknown as { __asDebug?: { desk?: () => DeskSpot[] } }
+        ).__asDebug?.desk?.() ?? []
+    )
+    .then(
+      (spots) =>
+        void (
+          spots.length > 0 &&
+          (take.manifest.desk = spots.map(({ name, shot, points, label }) => ({
+            name,
+            ...(shot ? { shot } : {}),
+            points: points.map(_cents),
+            ...(label ? { label: _cents(label) } : {}),
+          })))
+        )
+    );
+
 const _card = (take: Take) =>
   _projected(take, 'cardSpot')
     .then((spot) => {
@@ -705,7 +735,7 @@ const _steps = (take: Take, session: Session) =>
           )(session.to),
         ]
       : []),
-    ...(session.card ? [() => _card(take)] : []),
+    ...(session.card ? [() => _desk(take), () => _card(take)] : []),
     ...(session.toss ? [() => _toss(take)] : []),
   ].reduce<Promise<unknown>>(
     (chain, step) => chain.then(step),

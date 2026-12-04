@@ -29,3 +29,50 @@
 :is(:root:has(.no-js), :root[data-scene='failed']) .viewer canvas {
   display: none;
 }
+
+.desk-label {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 4;
+  padding: 0 0 0.4375rem 0.16em;
+  font-family: var(--font-narrow);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text);
+  opacity: 0;
+  pointer-events: none;
+  translate: var(--x, 0) var(--y, 0);
+  transform: translate(-50%, -50%);
+  transition: opacity var(--motion-fast) var(--ease);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 0.0625rem;
+    border-radius: 0.125rem;
+    background: var(--primary);
+    box-shadow: var(--marker-glow);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform var(--motion-med) var(--ease);
+  }
+
+  &[data-on] {
+    opacity: 1;
+
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-label::after {
+    transition: none;
+  }
+}

@@ -1,5 +1,6 @@
 import {
   BufferGeometry,
+  CatmullRomCurve3,
   Float32BufferAttribute,
   ShapePath,
   Triangle,
@@ -29,6 +30,14 @@ var _COVER = [150, 107] as const;
 export var SPINE_WIDTH = 18;
 var _BEND_STEP = 0.6;
 export var BLOCK: [number, number] = [2.5 * MM, FLAT * MM];
+export var RIBBON_SHADE = {
+  reach: 3.4,
+  float: 0.15,
+  shift: -0.6,
+  rows: 200,
+  across: 24,
+  tip: 3,
+};
 
 export var buildSketchbookGeometry = (paths: SvgPaths) => {
   const _sliced = (geometry: BufferGeometry) =>
@@ -204,6 +213,76 @@ export var buildSketchbookGeometry = (paths: SvgPaths) => {
       _attributes(_ribbon(closed)),
     ]))(ribbonForms(profile));
 
+  const _shadeGrid = Array.from({ length: RIBBON_SHADE.rows }, (_, i) =>
+    Array.from({ length: RIBBON_SHADE.across }, (__, j) =>
+      ((a, c) => [a, c, a + 1, a + 1, c, c + 1])(
+        i * (RIBBON_SHADE.across + 1) + j,
+        (i + 1) * (RIBBON_SHADE.across + 1) + j
+      )
+    ).flat()
+  ).flat();
+  const _shadeAt = (x: number, z: number, left: number) => [
+    x * MM,
+    (z < _TAIL + 1
+      ? profile.height(x) + RIBBON_SHADE.float
+      : RIBBON_SHADE.float) * MM,
+    z * MM,
+    z < _TAIL + 1
+      ? smoothstep(-_TAIL, -_TAIL + 3, z) *
+        (1 - smoothstep(_TAIL - 2.5, _TAIL - 0.4, z))
+      : smoothstep(_COVER[1] + 0.1, _COVER[1] + 1, z) *
+        smoothstep(0, RIBBON_SHADE.tip, left),
+  ];
+  const _shadeRows = (curve: CatmullRomCurve3, half: number, span: number) =>
+    Array.from({ length: RIBBON_SHADE.rows + 1 }, (_, i) =>
+      ((t) =>
+        ((center, tangent) =>
+          Array.from({ length: RIBBON_SHADE.across + 1 }, (__, j) =>
+            ((side) => [
+              side,
+              ..._shadeAt(
+                center.x + tangent.z * side * half + RIBBON_SHADE.shift,
+                center.z - tangent.x * side * half,
+                (1 - t) * span
+              ),
+            ])((j / RIBBON_SHADE.across) * 2 - 1)
+          ))(curve.getPointAt(t), curve.getTangentAt(t)))(i / RIBBON_SHADE.rows)
+    ).flat();
+  const ribbonShade = ((vertices, geometry) => (
+    geometry.setAttribute(
+      'position',
+      new Float32BufferAttribute(
+        vertices.flatMap((vertex) => vertex.slice(1, 4)),
+        3
+      )
+    ),
+    geometry.setAttribute(
+      'uv',
+      new Float32BufferAttribute(
+        vertices.flatMap((vertex) => [vertex[0]!, vertex[4]!]),
+        2
+      )
+    ),
+    geometry.setIndex(_shadeGrid),
+    geometry.computeVertexNormals(),
+    geometry
+  ))(
+    ((curve) =>
+      _shadeRows(curve, RIBBON[0] + RIBBON_SHADE.reach, curve.getLength()))(
+      new CatmullRomCurve3(
+        paths
+          .ribbon!.subPaths.flatMap((subPath) => subPath.getPoints(24))
+          .filter(
+            (point, k, all) => k === 0 || point.distanceTo(all[k - 1]!) > 1e-4
+          )
+          .map((point) => new Vector3(point.x, 0, point.y)),
+        false,
+        'centripetal'
+      )
+    ),
+    new BufferGeometry()
+  );
+
   const _outside = (x: number, z: number) =>
     Math.max(0, x - _COVER[0], Math.abs(z) - _COVER[1]);
   const _ELASTIC_SEGMENTS = 400;
@@ -275,6 +354,7 @@ export var buildSketchbookGeometry = (paths: SvgPaths) => {
     blocks,
     pages,
     ribbon,
+    ribbonShade,
     elastic,
   };
 };

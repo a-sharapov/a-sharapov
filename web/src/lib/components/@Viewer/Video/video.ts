@@ -2,6 +2,7 @@ import { ASSETS } from '#lib/common/constants.ts';
 import type {
   ContactKind,
   ContactRecord,
+  NavItem,
   Shot,
   Theme,
 } from '#lib/common/types.ts';
@@ -29,11 +30,21 @@ export type Clip = {
 
 export type Variant = 'uhd' | 'hd';
 
+export type Point = [x: number, y: number];
+
+export type DeskSpot = {
+  name: string;
+  shot?: Shot;
+  points: Point[];
+  label?: Point;
+};
+
 export type Manifest = {
   frame: Size;
   video: Record<Variant, Size> & { fps: number };
   faces: Partial<Record<Spot, Rect>>;
   card: { spot?: Rect; links?: (Rect | null)[] };
+  desk?: DeskSpot[];
   loops: Record<Theme, Partial<Record<Spot, number>>>;
   clips: Record<Theme, Record<string, Clip>>;
   versions: Record<string, string>;
@@ -270,3 +281,46 @@ export var grainPixels = (size: number, random = Math.random) => {
 
 export var percentOf = (rect: Rect, manifest: Manifest = VIDEO) =>
   `left: ${(rect[0] / manifest.frame.width) * 100}%; top: ${(rect[1] / manifest.frame.height) * 100}%; width: ${(rect[2] / manifest.frame.width) * 100}%; height: ${(rect[3] / manifest.frame.height) * 100}%`;
+
+var _boundsOf = (points: Point[]): Rect =>
+  ((xs, ys) =>
+    ((left, top) => [left, top, Math.max(...xs) - left, Math.max(...ys) - top])(
+      Math.min(...xs),
+      Math.min(...ys)
+    ))(
+    points.map(({ 0: x }) => x),
+    points.map(({ 1: y }) => y)
+  );
+
+var _share = (value: number, from: number, span: number) =>
+  Math.round(((value - from) / Math.max(span, 1e-6)) * 1e4) / 100;
+
+var _polygonOf = (points: Point[], rect: Rect) =>
+  `polygon(${points
+    .map(
+      ({ 0: x, 1: y }) =>
+        `${_share(x, rect[0], rect[2])}% ${_share(y, rect[1], rect[3])}%`
+    )
+    .join(', ')})`;
+
+export var deskSpots = (nav: NavItem[], manifest: Manifest = VIDEO) =>
+  (manifest.desk ?? [])
+    .filter(({ points }) => points.length >= 3)
+    .map(({ name, shot, points, label }) =>
+      ((rect, item) => ({
+        name,
+        style: `${percentOf(rect, manifest)}; clip-path: ${_polygonOf(points, rect)}`,
+        link:
+          item && label
+            ? { href: item.href, title: item.title, at: label }
+            : null,
+      }))(
+        _boundsOf(points),
+        nav.find((item) => shot !== undefined && item.shot === shot)
+      )
+    );
+
+export var placeOf = (fit: Fit, point: Point): Point => [
+  fit.frame[0] + point[0] * fit.scale,
+  fit.frame[1] + point[1] * fit.scale,
+];
