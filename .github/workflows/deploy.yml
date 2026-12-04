@@ -117,6 +117,9 @@ jobs:
             echo "  StrictHostKeyChecking yes"
             echo "  ConnectTimeout 15"
             echo "  ServerAliveInterval 30"
+            echo "  ControlMaster auto"
+            echo "  ControlPath ~/.ssh/cm-%C"
+            echo "  ControlPersist 15m"
           } > ~/.ssh/config
           ssh -n deploy 'echo "ssh: $(whoami)@$(hostname), $(/usr/local/bin/cms version)"; sudo -n /usr/local/bin/cms version >/dev/null && echo "sudo cms: ok"'
 
