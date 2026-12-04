@@ -59,8 +59,7 @@
 
   :where(input[type='text'], textarea):focus-visible {
     background-color: transparent;
-    outline: 0.09375rem solid var(--focus-ring, var(--focus));
-    outline-offset: 0.125rem;
+    outline: none;
     box-shadow: none;
   }
 
@@ -145,6 +144,7 @@
 
   .field:has(:focus-visible)::after {
     width: 100%;
+    height: 0.125rem;
     box-shadow: 0 0.25rem 0.75rem var(--glow);
   }
 
