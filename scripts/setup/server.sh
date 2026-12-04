@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-EILE_VERSION=v0.1.3
+EILE_VERSION=v0.1.8
 EILE_INSTALLER="https://github.com/a-sharapov/eile/releases/download/$EILE_VERSION/install.sh"
 CMS=/usr/local/bin/cms
 KEY_MARK=a-sharapov-deploy
