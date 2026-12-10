@@ -6,6 +6,7 @@
   import type { XYZ } from '#lib/common/types.ts';
   import { FLAT_LAYER } from '../layers';
   import { movers } from '../movers';
+  import { rig } from '../state.svelte';
   import { wind } from '../wind';
   import { STEAM_VOLUME } from './axis';
   import { clearDrift, createSteamDrift, driftResting, settleDrift, stepDrift } from './drift';
@@ -34,20 +35,23 @@
   const base = new Vector3();
   const at = new Vector3();
   const air = new Vector3();
+  const draft = new Vector3();
   const turn = new Quaternion();
 
   const _SAMPLES = 9;
   const samples = new Float32Array(_SAMPLES * 2);
   const flow: [number, number] = [0, 0];
 
-  const _sampleAir = () =>
+  const _sampleAir = () => (
+    wind.draftAt(draft),
     Array.from({ length: _SAMPLES }).forEach(
       (_, i) =>
         void (at.set(base.x, base.y + (i / (_SAMPLES - 1)) * STEAM_VOLUME.height, base.z),
         wind.airAt(at, air, 'cup'),
-        (samples[i * 2] = air.x - movers.cup.velocity.x),
-        (samples[i * 2 + 1] = air.z - movers.cup.velocity.z))
-    );
+        (samples[i * 2] = air.x + draft.x - movers.cup.velocity.x),
+        (samples[i * 2 + 1] = air.z + draft.z - movers.cup.velocity.z))
+    )
+  );
 
   const _relative = (h: number): [number, number] =>
     ((level, below) =>
@@ -61,10 +65,14 @@
       Math.floor(h * (_SAMPLES - 1))
     );
 
-  const _calm = () => wind.state.active === 0 && movers.cup.speed < 1e-3 && driftResting(drift);
+  const _calm = () =>
+    wind.state.active === 0 &&
+    wind.state.draft === 0 &&
+    movers.cup.speed < 1e-3 &&
+    driftResting(drift);
 
   useTask('steam-drift', (delta) => {
-    wind.step(delta, (renderer as unknown as WebGPURenderer).info.frame);
+    wind.step(delta, (renderer as unknown as WebGPURenderer).info.frame, rig.draft);
     void (
       mesh &&
       (_calm()

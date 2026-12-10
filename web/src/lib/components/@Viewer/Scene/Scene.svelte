@@ -57,6 +57,7 @@
     launched: boolean;
     links: DeskLinks;
     onpick: (href: string) => void;
+    onlamp: () => void;
     onloaded: () => void;
     onmoving: () => void;
     onsettled: () => void;
@@ -73,6 +74,7 @@
     launched,
     links,
     onpick,
+    onlamp,
     onloaded,
     onmoving,
     onsettled,
@@ -85,9 +87,11 @@
 
   const _night = () => THEME_MOOD[shell.theme] === 'evening';
   const theme = $state(((lit) => ({ ambient: lit, power: lit, press: 0 }))(_night() ? 1 : 0));
+  const _EAGER_MS = 600;
   let cue: {
     from: ThemeState;
     night: boolean;
+    eager: boolean;
     t: number;
     prev: number;
   } | null = null;
@@ -106,6 +110,7 @@
           ? (cue = {
               from: { ambient: theme.ambient, power: theme.power },
               night,
+              eager: performance.now() - rig.lamp.touched < _EAGER_MS,
               t: 0,
               prev: -1,
             })
@@ -129,8 +134,8 @@
           (current.prev = current.t),
           (rig.shadowsDirty = true),
           state.done && (cue = null)))(
-          themeCue(current.from, current.night, current.t, reducedMotion),
-          clickAt(current.from, current.night)
+          themeCue(current.from, current.night, current.t, reducedMotion, current.eager),
+          clickAt(current.from, current.night, current.eager)
         ))
       ))(cue)
   );
@@ -257,7 +262,7 @@
     <PenHolder placement={PEN_HOLDER} />
   {/if}
 </Room>
-<DeskMenu {links} active={shot === 'intro'} held={hover} {reducedMotion} {onpick} />
+<DeskMenu {links} active={shot === 'intro'} held={hover} {reducedMotion} {onpick} {onlamp} />
 <Tool name="pen"><Pen /></Tool>
 <Tool name="pencil"><Pencil /></Tool>
 <Tool name="stylus"><Stylus /></Tool>

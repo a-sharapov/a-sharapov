@@ -77,8 +77,8 @@ export var introPose = (viewport: Size, orbit = INTRO_ORBIT): Pose => {
     up: [0, 1, 0],
     fov: SHOT_FOV,
     focus: CARD_CENTER,
-    focusRange: 22,
-    bokeh: 2.2,
+    focusRange: 10,
+    bokeh: 3,
   };
 };
 

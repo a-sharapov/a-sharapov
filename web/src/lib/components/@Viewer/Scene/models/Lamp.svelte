@@ -15,6 +15,7 @@
   } from 'three/tsl';
   import { MeshStandardNodeMaterial } from 'three/webgpu';
   import type { XYZ } from '#lib/common/types.ts';
+  import { MOMENTS, moments } from '../idle-moments';
   import { computeLampRig, LAMP_DIMENSIONS } from '../lamp-rig';
   import { LAMP } from '../layout';
   import type { MixedMood } from '../mood';
@@ -96,6 +97,9 @@
   let button = $state<Mesh>();
   useTask('lamp-button', () => void (button && (button.position.y = -_PRESS * rig.lamp.press)));
 
+  let breath = $state(0);
+  useTask('lamp-breath', () => void (moments.breath !== breath && (breath = moments.breath)));
+
   const _EMBER = new Color('#ff7a3c');
   const _FILAMENT = new Color('#fff1da');
   const bulbTint = uniform(new Color('#fff1da'));
@@ -128,10 +132,10 @@
     .mul(mix(0.2, 1, pow(max(smoothstep(_glowFrom.y, _glowTo.y, positionLocal.y), 1e-4), 0.8)));
 
   $effect(() => {
-    bulbGlow.value = mood.bulb;
+    bulbGlow.value = mood.bulb * (1 - MOMENTS.breath.glow * breath);
     bulbTint.value.copy(_EMBER).lerp(_FILAMENT, Math.sqrt(mood.filament));
     shadeColor.value.copy(mood.colors.lamp);
-    shadeGlow.value = mood.shadeGlow * 0.9;
+    shadeGlow.value = mood.shadeGlow * 0.9 * (1 - MOMENTS.breath.glow * breath);
     lampOn.value = mood.lamp;
   });
 
@@ -156,7 +160,7 @@
 
 <T.Group name="lamp">
   <T.Group position={LAMP.base} quaternion={_quat(yaw)}>
-    <T.Mesh geometry={geometry.base} castShadow receiveShadow>
+    <T.Mesh name="lampBase" geometry={geometry.base} castShadow receiveShadow>
       <T.MeshPhysicalMaterial {...WHITE_PAINT} bumpMap={grain} />
     </T.Mesh>
     <T.Mesh geometry={geometry.pad}>
@@ -213,7 +217,7 @@
   </T.Mesh>
 
   <T.Group position={_xyz(shadeOrigin)} quaternion={_quat(shadeQuaternion)}>
-    <T.Mesh geometry={geometry.shade} castShadow>
+    <T.Mesh name="lampShade" geometry={geometry.shade} castShadow>
       <T.MeshPhysicalMaterial {...WHITE_PAINT} bumpMap={grain} />
     </T.Mesh>
     <T.Mesh geometry={geometry.reflector} material={reflectorMaterial} />
@@ -228,7 +232,7 @@
   name={LAMP_LIGHT}
   position={_xyz(bulbPosition)}
   color={mood.colors.lamp}
-  intensity={540 * mood.lamp}
+  intensity={540 * mood.lamp * (1 - MOMENTS.breath.light * breath)}
   angle={0.9}
   penumbra={1}
   decay={2}
@@ -245,7 +249,7 @@
 <T.PointLight
   position={_xyz(bulbPosition)}
   color={mood.colors.lamp}
-  intensity={18 * mood.lamp}
+  intensity={18 * mood.lamp * (1 - MOMENTS.breath.light * breath)}
   decay={2}
   distance={24}
 />

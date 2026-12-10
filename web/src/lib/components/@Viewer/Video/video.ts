@@ -303,6 +303,8 @@ var _polygonOf = (points: Point[], rect: Rect) =>
     )
     .join(', ')})`;
 
+export var DESK_TOGGLES = ['lamp', 'lampBase'];
+
 export var deskSpots = (nav: NavItem[], manifest: Manifest = VIDEO) =>
   (manifest.desk ?? [])
     .filter(({ points }) => points.length >= 3)
@@ -314,6 +316,7 @@ export var deskSpots = (nav: NavItem[], manifest: Manifest = VIDEO) =>
           item && label
             ? { href: item.href, title: item.title, at: label }
             : null,
+        toggle: DESK_TOGGLES.includes(name) && label ? label : null,
       }))(
         _boundsOf(points),
         nav.find((item) => shot !== undefined && item.shot === shot)

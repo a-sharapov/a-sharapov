@@ -4,6 +4,7 @@
   import { onDestroy } from 'svelte';
   import { Spring } from 'svelte/motion';
   import {
+    type Box3,
     BoxGeometry,
     BufferGeometry,
     DoubleSide,
@@ -21,17 +22,20 @@
     DESK,
     DESK_ANCHORS,
     DESK_BOXES,
+    DESK_OUTLINES,
     DESK_PLANE,
+    DESK_PROPS,
     DESK_SLIDES,
     type DeskLinks,
     hullOf,
+    isProp,
     rustleDue,
     thinOf,
   } from './desk-menu';
   import { createPlaneFold } from './models/plane-fold';
   import source from './models/svg/paper-plane.svg?raw';
   import { ACTOR_SHOTS, carryTravel, PILE, SLIDE_SHARE } from './staging';
-  import { ACTORS, type Actor, rig, viewer } from './state.svelte';
+  import { ACTORS, type Actor, type DeskProp, type DeskSpot, rig, viewer } from './state.svelte';
 
   interface IDeskMenu {
     links: DeskLinks;
@@ -39,14 +43,16 @@
     held: boolean;
     reducedMotion: boolean;
     onpick: (href: string) => void;
+    onlamp: () => void;
   }
 
-  let { links, active, held, reducedMotion, onpick }: IDeskMenu = $props();
+  let { links, active, held, reducedMotion, onpick, onlamp }: IDeskMenu = $props();
 
   const { camera, size, scene, dom } = useThrelte();
 
   const _SETTLED = 1e-4;
-  const _SCREENS = ['penHolder', 'cardSpot', 'card'];
+  const _SCREENS = ['cardSpot', 'card'];
+  const _PROPS = Object.keys(DESK_PROPS) as DeskProp[];
 
   const side = new MeshBasicMaterial({ side: DoubleSide });
 
@@ -84,7 +90,7 @@
     plane: new Spring(0, { stiffness: 0.14, damping: 0.2 }),
   };
 
-  let over = $state<Actor | null>(null);
+  let over = $state<DeskSpot | null>(null);
   let picked = $state<Actor | null>(null);
   let pickedAt = 0;
   let rustled = Number.NEGATIVE_INFINITY;
@@ -108,6 +114,38 @@
     screens.get(name) ??
     ((object) => (object && screens.set(name, object), object))(scene.getObjectByName(name));
 
+  const _size = new Vector3();
+  const _box = (mesh: Mesh, prop: DeskProp) =>
+    ((box: Box3) =>
+      ((proxy) => (
+        (proxy.visible = false),
+        (proxy.frustumCulled = false),
+        (proxy.userData.spot = prop),
+        box.getCenter(proxy.position),
+        mesh.add(proxy),
+        proxy
+      ))(
+        new Mesh(
+          new BoxGeometry(...(box.getSize(_size).toArray() as [number, number, number])),
+          side
+        )
+      ))(
+      mesh.geometry.boundingBox ?? (mesh.geometry.computeBoundingBox(), mesh.geometry.boundingBox!)
+    );
+  const _meshes = (object: Object3D) =>
+    ((found: Mesh[]) => (
+      object.traverse((child) => void ((child as Mesh).isMesh && found.push(child as Mesh))), found
+    ))([]);
+  const proxies = new Map<string, Mesh[]>();
+  const _proxies = (name: string, prop: DeskProp) =>
+    proxies.get(name) ??
+    ((object) =>
+      object
+        ? ((made) => (proxies.set(name, made), made))(
+            _meshes(object).map((mesh) => _box(mesh, prop))
+          )
+        : [])(_screen(name));
+
   const _calm = () => ACTORS.every((actor) => rig.actors[actor] === 0);
 
   const _enabled = () =>
@@ -124,19 +162,18 @@
       on || held ? 'pointer' : ''
     );
 
-  const _project = (actor: Actor) =>
+  const _project = (spot: DeskSpot) =>
     ((anchor) =>
       void (
         anchor &&
-        (_point
-          .set(...anchor)
-          .addScaledVector(_slide.set(...DESK_SLIDES[actor]), rig.nudge[actor])
-          .project(camera.current),
+        (_point.set(...anchor),
+        isProp(spot) || _point.addScaledVector(_slide.set(...DESK_SLIDES[spot]), rig.nudge[spot]),
+        _point.project(camera.current),
         Object.assign(viewer.desk, {
           x: ((_point.x + 1) / 2) * size.current.width,
           y: ((1 - _point.y) / 2) * size.current.height,
         }))
-      ))(DESK_ANCHORS[actor]);
+      ))(DESK_ANCHORS[spot]);
 
   const _rustle = (actor: Actor, now: number) =>
     void (
@@ -150,24 +187,31 @@
       }))
     );
 
-  const _enter = (actor: Actor) =>
-    void ((over = actor),
-    _project(actor),
-    Object.assign(viewer.desk, { on: true, actor }),
+  const _enter = (spot: DeskSpot) =>
+    void ((over = spot),
+    _project(spot),
+    Object.assign(viewer.desk, {
+      on: Boolean(DESK_ANCHORS[spot]),
+      actor: spot,
+    }),
     _cursor(true),
-    _rustle(actor, performance.now() / 1000));
+    isProp(spot) || _rustle(spot, performance.now() / 1000));
 
   const _leave = () => void ((over = null), (viewer.desk.on = false), _cursor(false));
 
   const _targets = () => [
     ...spots,
     ..._SCREENS.flatMap((name) => ((object) => (object ? [object] : []))(_screen(name))),
+    ..._PROPS.flatMap((prop) => DESK_PROPS[prop].flatMap((name) => _proxies(name, prop))),
   ];
 
-  const _under = (): Actor | null => (
+  const _live = (spot: DeskSpot | undefined): DeskSpot | null =>
+    spot && (isProp(spot) ? !(reducedMotion && spot === 'holder') : links[spot]) ? spot : null;
+
+  const _under = (): DeskSpot | null => (
     raycaster.setFromCamera(pointer.at, camera.current),
-    ((spot) => (spot && links[spot] ? spot : null))(
-      raycaster.intersectObjects(_targets(), true)[0]?.object.userData.spot as Actor | undefined
+    _live(
+      raycaster.intersectObjects(_targets(), true)[0]?.object.userData.spot as DeskSpot | undefined
     )
   );
 
@@ -186,14 +230,30 @@
 
   const _onLeave = () => void ((pointer.inside = false), (pointer.moved = true));
 
+  const _ACTS: Record<DeskProp, (now: number) => void> = {
+    lamp: (now) => void ((rig.lamp.touched = now), onlamp()),
+    holder: (now) => void (rig.rattle = now / 1000),
+  };
+
+  const _onClick = (event: MouseEvent) =>
+    void (
+      event !== rig.click &&
+      over !== null &&
+      isProp(over) &&
+      _enabled() &&
+      ((rig.click = event), _ACTS[over](performance.now()))
+    );
+
   $effect(() => {
     dom.addEventListener('pointermove', _onMove, { passive: true });
     dom.addEventListener('pointerdown', _onMove, { passive: true });
     dom.addEventListener('pointerleave', _onLeave);
+    dom.addEventListener('click', _onClick);
     return () => {
       dom.removeEventListener('pointermove', _onMove);
       dom.removeEventListener('pointerdown', _onMove);
       dom.removeEventListener('pointerleave', _onLeave);
+      dom.removeEventListener('click', _onClick);
     };
   });
 
@@ -201,6 +261,7 @@
     void (
       event.nativeEvent !== rig.click &&
       over !== null &&
+      !isProp(over) &&
       _enabled() &&
       ((actor, link) =>
         void (
@@ -273,6 +334,10 @@
           object: _mesh(object),
         })),
         { name: 'penHolder', object: _mesh(_screen('penHolder')) },
+        ...Object.keys(DESK_OUTLINES).map((name) => ({
+          name,
+          object: _mesh(_screen(DESK_OUTLINES[name]!)),
+        })),
       ]
         .toSorted(
           (a, b) => _layer(a.name) - _layer(b.name) || _distance(b.object) - _distance(a.object)
@@ -286,7 +351,10 @@
               ? {
                   label: _pixel(new Vector3(...anchor).project(camera.current), width, height),
                 }
-              : {})(DESK_ANCHORS[name as Actor]),
+              : {})(
+            DESK_ANCHORS[name as DeskSpot] ??
+              (name in DESK_OUTLINES ? DESK_ANCHORS.lamp : undefined)
+          ),
         })))(size.current.width, size.current.height);
 
   void (
@@ -300,6 +368,10 @@
     void (over !== null && _cursor(false));
     viewer.desk.on = false;
     ACTORS.forEach((actor) => void (rig.nudge[actor] = 0));
+    proxies.forEach(
+      (made) =>
+        void made.forEach((proxy) => void (proxy.removeFromParent(), proxy.geometry.dispose()))
+    );
     [side, ...spots.map(({ geometry }) => geometry)].forEach((_) => void _.dispose());
   });
 </script>

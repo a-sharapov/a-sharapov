@@ -1,14 +1,25 @@
 <script lang="ts">
   import { T, useTask, useThrelte } from '@threlte/core';
   import { onDestroy } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
   import { Color, type DirectionalLight, FogExp2, type Texture } from 'three';
   import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   import { uniform } from 'three/tsl';
   import { PMREMGenerator, type WebGPURenderer } from 'three/webgpu';
   import { GOBO, gustEnvelope, sharedGobo, swayAt } from './gobo';
+  import {
+    breathAt,
+    createDraft,
+    createMoments,
+    MOMENTS,
+    moments,
+    stepDraft,
+    stepMoments,
+  } from './idle-moments';
   import { onFrame, WINDOWS } from './layout';
   import type { MixedMood } from './mood';
   import { pcssFilter } from './soft-shadows';
+  import { ACTORS, rig, viewer } from './state.svelte';
   import { WINDOW_HALF, WINDOW_LIGHT } from './volumetric';
 
   interface ILights {
@@ -26,15 +37,59 @@
   const gpu = renderer as unknown as WebGPURenderer;
   const gobo = sharedGobo();
   const gust = { at: 8 + Math.random() * 12, seconds: 4, clock: 0 };
+  const reducedMotion = new MediaQuery('(prefers-reduced-motion: reduce)').current;
   useTask('gobo-gust', (delta) =>
     ((t) =>
-      void (gobo.sway.value.set(...swayAt(t, gustEnvelope(t, gust.at, gust.seconds))),
+      void (((envelope) => (
+        gobo.sway.value.set(...swayAt(t, envelope)), (rig.draft = reducedMotion ? 0 : envelope)
+      ))(gustEnvelope(t, gust.at, gust.seconds)),
       t > gust.at + gust.seconds &&
         Object.assign(gust, {
           at: t + GOBO.gust.every[0] + Math.random() * (GOBO.gust.every[1] - GOBO.gust.every[0]),
           seconds:
             GOBO.gust.seconds[0] + Math.random() * (GOBO.gust.seconds[1] - GOBO.gust.seconds[0]),
         })))((gust.clock += delta))
+  );
+  const idle = createMoments();
+  const air = createDraft();
+  let cloud = $state(0);
+  let steady = false;
+  let lit = 0;
+  $effect(() => ((_) => void (steady = false))(mood));
+  const _quiet = () =>
+    !reducedMotion && intro === 1 && viewer.phase === 'settled' && rig.thrown < 0;
+  const _calm = () =>
+    _quiet() &&
+    rig.landed &&
+    rig.card.flip === 0 &&
+    ACTORS.every((actor) => rig.actors[actor] === 0);
+  useTask(
+    'idle-moments',
+    (delta) =>
+      void (stepMoments(idle, delta, steady && _quiet()),
+      stepDraft(air, delta, rig.draft, _calm()),
+      (steady = true),
+      Object.assign(moments, {
+        cloud: idle.level * (1 - mood.night),
+        breath: breathAt(idle.level * mood.night, idle.clock),
+        rock: air.rock,
+        corner: air.corner,
+      }),
+      ((light) => void (light !== lit && ((lit = light), (rig.shadowsRedrawn = true))))(
+        moments.cloud + moments.breath
+      ),
+      moments.cloud !== cloud && (cloud = moments.cloud)),
+    { after: 'shadow-freeze' }
+  );
+  void (
+    import.meta.env.DEV &&
+    Object.assign((window as unknown as { __asDebug?: object }).__asDebug ?? {}, {
+      moments: {
+        state: moments,
+        gust: () => void (gust.at = gust.clock + 0.2),
+        episode: () => void (idle.at = idle.clock + 0.2),
+      },
+    })
   );
   const pmrem = new PMREMGenerator(gpu);
   let environment: Texture | null = null;
@@ -128,7 +183,7 @@
     name={i === 0 ? WINDOW_LIGHT : undefined}
     position={[window.position[0], window.position[1] * (1 - _DUSK_DIP * mood.dusk), window.position[2]]}
     color={i === 0 ? mood.colors.sun : mood.colors.side}
-    intensity={mood.sun * window.share * (i === 0 ? mood.key : mood.side)}
+    intensity={mood.sun * window.share * (i === 0 ? mood.key * (1 - MOMENTS.cloud * cloud) : mood.side)}
     castShadow={shadows && (i === 0 || extraShadows)}
     shadow.mapSize={[i === 0 ? map : window.map, i === 0 ? map : window.map]}
     shadow.filterNode={window.filter}

@@ -8,7 +8,7 @@
   import { computeLampRig } from '../lamp-rig';
   import type { MixedMood } from '../mood';
   import { distance } from '../shots';
-  import { rig } from '../state.svelte';
+  import { rig, viewer } from '../state.svelte';
   import { wind } from '../wind';
   import { type BokehAttributes, type BokehSpec, createBokehMaterial, type Gust } from './nodes';
 
@@ -92,7 +92,56 @@
     tail: uniformArray(wind.tail, 'vec4'),
     wake: uniformArray(wind.wake, 'float'),
     amount: uniform(1),
+    eye: uniform(wind.eye),
+    breeze: uniform(wind.breeze),
   } as unknown as Gust & { amount: { value: number } };
+
+  const pointer = { x: 0, y: 0, moved: false };
+  const _forward = new Vector3();
+  const _aim = new Vector3();
+  const _focus = new Vector3();
+  const _NEAR = 8;
+
+  const _onPointer = (event: PointerEvent) =>
+    void (
+      event.pointerType === 'mouse' &&
+      ((pointer.x = (event.clientX / Math.max(1, window.innerWidth)) * 2 - 1),
+      (pointer.y = 1 - (event.clientY / Math.max(1, window.innerHeight)) * 2),
+      (pointer.moved = true))
+    );
+
+  $effect(() => {
+    wind.state.motion = motion;
+    const on = motion > 0;
+    void (on && window.addEventListener('pointermove', _onPointer, { passive: true }));
+    return () => void (on && window.removeEventListener('pointermove', _onPointer));
+  });
+
+  const _under = (perspective: PerspectiveCamera) =>
+    ((depth) =>
+      _aim
+        .set(pointer.x, pointer.y, 0.5)
+        .unproject(perspective)
+        .sub(perspective.position)
+        .normalize()
+        .multiplyScalar(depth / Math.max(0.2, _aim.dot(_forward)))
+        .add(perspective.position))(
+      Math.max(
+        _NEAR,
+        _focus
+          .set(...(rig.pose?.focus ?? [0, 0, 0]))
+          .sub(perspective.position)
+          .dot(perspective.getWorldDirection(_forward))
+      )
+    );
+
+  const _sweep = (perspective: PerspectiveCamera) =>
+    void (
+      pointer.moved &&
+      ((pointer.moved = false),
+      (viewer.phase === 'settled' || viewer.phase === 'moving') &&
+        wind.sweep(_under(perspective), perspective.position, performance.now() / 1000))
+    );
 
   const _layer = (attributes: BokehAttributes, spec: BokehSpec) =>
     ((created) =>
@@ -127,9 +176,10 @@
   };
 
   useTask('bokeh', (delta) => {
-    wind.step(delta, (renderer as unknown as WebGPURenderer).info.frame);
-    gust.amount.value = motion;
     const perspective = camera.current as PerspectiveCamera;
+    _sweep(perspective);
+    wind.step(delta, (renderer as unknown as WebGPURenderer).info.frame, rig.draft);
+    gust.amount.value = motion;
     const focus = rig.pose ? distance(perspective.position.toArray() as XYZ, rig.pose.focus) : 40;
     const viewport =
       size.current.height / (2 * Math.tan(((perspective.fov ?? 32) * Math.PI) / 360));

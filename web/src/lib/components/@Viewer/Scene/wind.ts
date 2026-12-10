@@ -1,4 +1,5 @@
 import { Vector3, Vector4 } from 'three';
+import { WINDOWS } from './layout';
 import { MOVER_NAMES, type MoverName, movers } from './movers';
 
 export var WIND = {
@@ -29,6 +30,29 @@ export var WAKE = {
   life: 2.6,
 };
 
+export var CURSOR = {
+  radius: 3,
+  spacing: 2,
+  puffs: 28,
+  slow: 4,
+  fast: 50,
+  gain: 2,
+  pause: 0.15,
+  leap: 24,
+  burst: 8,
+  born: 1e-3,
+};
+
+export var DRAFT = {
+  dust: 2.4,
+  settle: 8,
+  steam: 7,
+  rest: 1e-3,
+};
+
+export var DRAFT_DIRECTION = (({ 0: x, 2: z }) =>
+  new Vector3(-x, 0, -z).normalize())(WINDOWS[0]!);
+
 export var HEADING_LAG = 0.18;
 
 export var wakeEnvelope = (age: number) =>
@@ -43,7 +67,8 @@ export type Puff = {
   spacing: number;
   age: number;
   strength: number;
-  source: MoverName | null;
+  source: MoverName | 'cursor' | null;
+  beam: boolean;
 };
 
 var _GAUSS = Math.sqrt(2 * Math.PI);
@@ -77,6 +102,7 @@ var _blank = (): Puff => ({
   age: WIND.life,
   strength: 0,
   source: null,
+  beam: false,
 });
 
 var _offset = new Vector3();
@@ -84,7 +110,38 @@ var _direction = new Vector3();
 var _across = new Vector3();
 var _side = new Vector3();
 var _spin = new Vector3();
+var _ray = new Vector3();
+var _hop = new Vector3();
 var _UP = new Vector3(0, 1, 0);
+var _beam = { reach: 1 };
+
+type Point = { x: number; y: number; z: number };
+
+export var BEAM_NEAR = 0.05;
+
+var _cast = (point: Point, origin: Point, eye: Vector3, offset: Vector3) =>
+  ((span) =>
+    ((reach) => (
+      offset.set(
+        (point.x - eye.x) / reach - _ray.x,
+        (point.y - eye.y) / reach - _ray.y,
+        (point.z - eye.z) / reach - _ray.z
+      ),
+      reach
+    ))(
+      Math.max(
+        BEAM_NEAR,
+        ((point.x - eye.x) * _ray.x +
+          (point.y - eye.y) * _ray.y +
+          (point.z - eye.z) * _ray.z) /
+          span
+      )
+    ))(
+    Math.max(
+      1e-6,
+      _ray.set(origin.x - eye.x, origin.y - eye.y, origin.z - eye.z).lengthSq()
+    )
+  );
 
 export var createWind = () => {
   const puffs = Array.from({ length: WIND.puffs }, _blank);
@@ -97,7 +154,15 @@ export var createWind = () => {
   );
   const tail = Array.from({ length: WIND.puffs }, () => new Vector4());
   const wake = Array.from({ length: WIND.puffs }, () => 0);
-  const state = { frame: -1, active: 0 };
+  const state = { frame: -1, active: 0, motion: 1, draft: 0 };
+  const eye = new Vector3();
+  const breeze = new Vector3();
+  const cursor = {
+    position: new Vector3(),
+    heading: new Vector3(),
+    time: Number.NEGATIVE_INFINITY,
+    travel: 0,
+  };
   const heading = Object.fromEntries(
     MOVER_NAMES.map((name) => [name, new Vector3()])
   ) as Record<MoverName, Vector3>;
@@ -132,8 +197,81 @@ export var createWind = () => {
       (puff.spacing = moverSpacing(name)),
       (puff.age = 0),
       (puff.strength = smoothstep(WIND.slow, WIND.fast, mover.speed)),
-      (puff.source = name)
+      (puff.source = name),
+      (puff.beam = false)
     ))(movers[name], puffs[_weakest()]!);
+
+  const _trail = () =>
+    puffs.flatMap((puff, i) =>
+      puff.source === 'cursor' && puff.age < WIND.life ? [i] : []
+    );
+
+  const _oldest = (indices: number[]) =>
+    indices.reduce((best, i) => (puffs[i]!.age > puffs[best]!.age ? i : best));
+
+  const _slot = () =>
+    ((trail) => (trail.length >= CURSOR.puffs ? _oldest(trail) : _weakest()))(
+      _trail()
+    );
+
+  const _breathe = (point: Vector3, behind: number, speed: number) =>
+    ((puff) => (
+      puff.position.copy(point).addScaledVector(_hop, -behind),
+      puff.direction.copy(cursor.heading),
+      (puff.speed = speed),
+      (puff.radius = CURSOR.radius),
+      (puff.spacing = CURSOR.spacing),
+      (puff.age = CURSOR.born + behind / speed),
+      (puff.strength =
+        CURSOR.gain * smoothstep(CURSOR.slow, CURSOR.fast, speed)),
+      (puff.source = 'cursor'),
+      (puff.beam = true)
+    ))(puffs[_slot()]!);
+
+  const _stroke = (point: Vector3, dt: number, hop: number) =>
+    ((speed, total) => (
+      cursor.heading.lengthSq() < 1e-6
+        ? cursor.heading.copy(_hop)
+        : cursor.heading
+            .lerp(_hop, 1 - Math.exp(-dt / HEADING_LAG))
+            .normalize(),
+      speed > CURSOR.slow &&
+        Array.from({
+          length: Math.min(CURSOR.burst, Math.floor(total / CURSOR.spacing)),
+        }).forEach(
+          (_, k) =>
+            void _breathe(
+              point,
+              Math.min(hop, Math.max(0, total - (k + 1) * CURSOR.spacing)),
+              speed
+            )
+        ),
+      (cursor.travel = total % CURSOR.spacing)
+    ))(Math.min(hop / dt, CURSOR.fast), cursor.travel + hop);
+
+  const sweep = (point: Vector3, from: Vector3, now: number) =>
+    ((dt, hop) => (
+      eye.copy(from),
+      dt > 0 && dt <= CURSOR.pause && hop <= CURSOR.leap
+        ? hop > 1e-4 &&
+          state.motion > 0 &&
+          (_hop.subVectors(point, cursor.position).divideScalar(hop),
+          _stroke(point, dt, hop))
+        : (cursor.heading.set(0, 0, 0), (cursor.travel = 0)),
+      cursor.position.copy(point),
+      (cursor.time = now)
+    ))(now - cursor.time, point.distanceTo(cursor.position));
+
+  const _blow = (draft: number, delta: number) =>
+    ((flow) =>
+      void ((state.draft = flow),
+      (flow > 0 || breeze.lengthSq() > 0) &&
+        (breeze
+          .addScaledVector(DRAFT_DIRECTION, DRAFT.dust * flow * delta)
+          .multiplyScalar(Math.exp(-delta / DRAFT.settle)),
+        flow === 0 && breeze.length() < DRAFT.rest && breeze.set(0, 0, 0))))(
+      Math.max(0, draft) * state.motion
+    );
 
   const _track = (name: MoverName, delta: number) =>
     ((mover) =>
@@ -155,7 +293,12 @@ export var createWind = () => {
         puff.source === WAKE.source && puff.age < WAKE.life
           ? puff.strength * wakeEnvelope(puff.age)
           : 0),
-      head[i]!.set(puff.position.x, puff.position.y, puff.position.z, sigma),
+      head[i]!.set(
+        puff.position.x,
+        puff.position.y,
+        puff.position.z,
+        puff.beam ? -sigma : sigma
+      ),
       tail[i]!.set(
         puff.direction.x,
         puff.direction.y,
@@ -173,9 +316,10 @@ export var createWind = () => {
         : 0
     );
 
-  const step = (delta: number, frame: number) =>
+  const step = (delta: number, frame: number, draft = 0) =>
     frame !== state.frame &&
     ((state.frame = frame),
+    _blow(draft, delta),
     MOVER_NAMES.forEach(
       (name) => void (_steer(name, delta), _track(name, delta))
     ),
@@ -193,19 +337,22 @@ export var createWind = () => {
       (sum, puff) =>
         puff.age >= WIND.life || puff.source === exclude
           ? sum
-          : ((sigma) =>
+          : ((sigma, reach) =>
               sum.addScaledVector(
                 puff.direction,
                 puff.speed *
                   WIND.air *
                   puff.strength *
+                  reach *
                   Math.exp(-puff.age / WIND.airDecay) *
                   _density(puff, sigma) *
-                  Math.exp(
-                    -_offset.subVectors(point, puff.position).lengthSq() /
-                      (2 * sigma * sigma)
-                  )
-              ))(puffRadius(puff)),
+                  Math.exp(-_offset.lengthSq() / (2 * sigma * sigma))
+              ))(
+              puffRadius(puff),
+              puff.beam
+                ? _cast(point, puff.position, eye, _offset)
+                : (_offset.subVectors(point, puff.position), 1)
+            ),
       out.set(0, 0, 0)
     );
 
@@ -237,19 +384,28 @@ export var createWind = () => {
                         .addScaledVector(_direction, -along)
                         .length()
                     ))(_offset.dot(_direction)))(
-                  Math.exp(-_offset.lengthSq() / (2 * sigma * sigma)) * puff.w
+                  Math.exp(-_offset.lengthSq() / (2 * sigma * sigma)) *
+                    puff.w *
+                    _beam.reach
                 ))(
-                (_offset.set(
-                  point.x - origin.x,
-                  point.y - origin.y,
-                  point.z - origin.z
-                ),
+                ((_beam.reach =
+                  origin.w < 0
+                    ? _cast(point, origin, eye, _offset)
+                    : (_offset.set(
+                        point.x - origin.x,
+                        point.y - origin.y,
+                        point.z - origin.z
+                      ),
+                      1)),
                 _direction.set(puff.x, puff.y, puff.z),
-                origin.w)
+                Math.abs(origin.w))
               )
             : sum)(tail[i]!),
       out.set(0, 0, 0)
     );
+
+  const draftAt = (out: Vector3) =>
+    out.copy(DRAFT_DIRECTION).multiplyScalar(DRAFT.steam * state.draft);
 
   const gatherAt = (point: Vector3, out: Vector3) =>
     ((total) =>
@@ -293,7 +449,21 @@ export var createWind = () => {
       )
     );
 
-  return { puffs, head, tail, wake, state, step, airAt, gustAt, gatherAt };
+  return {
+    puffs,
+    head,
+    tail,
+    wake,
+    state,
+    eye,
+    breeze,
+    step,
+    sweep,
+    airAt,
+    gustAt,
+    gatherAt,
+    draftAt,
+  };
 };
 
 export type Wind = ReturnType<typeof createWind>;

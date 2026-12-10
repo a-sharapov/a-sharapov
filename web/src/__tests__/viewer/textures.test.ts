@@ -105,6 +105,8 @@ var referenceCoating = (size = 384) =>
       [6, 60],
       [3, 45],
       [1.5, 30],
+      [24, 44],
+      [12, 36],
     ].map(({ 0: cell, 1: weight }, octave) => ({
       cell: cell!,
       weight: weight!,

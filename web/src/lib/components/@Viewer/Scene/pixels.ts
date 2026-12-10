@@ -158,6 +158,8 @@ var _COATING_CELLS = [
   [6, 60],
   [3, 45],
   [1.5, 30],
+  [24, 44],
+  [12, 36],
 ] as const;
 
 var _addCells = (

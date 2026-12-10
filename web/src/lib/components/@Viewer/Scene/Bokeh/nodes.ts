@@ -7,6 +7,7 @@ import {
   exp,
   Fn,
   float,
+  fract,
   If,
   instancedBufferAttribute,
   Loop,
@@ -32,7 +33,7 @@ import {
   type WebGPURenderer,
 } from 'three/webgpu';
 import { keepSceneNormals } from '../mrt';
-import { WAKE, WIND } from '../wind';
+import { BEAM_NEAR, WAKE, WIND } from '../wind';
 
 export type BokehAttributes = {
   position: InstancedBufferAttribute;
@@ -64,7 +65,11 @@ export type Gust = {
   tail: Row;
   wake: Row;
   amount: Node<'float'>;
+  eye: Node<'vec3'>;
+  breeze: Node<'vec3'>;
 };
+
+export var BREEZE = { share: [0.55, 1.3] as [number, number], spread: 7.31 };
 
 var _UP = vec3(0, 1, 0);
 
@@ -75,7 +80,7 @@ export var DUST = {
   halo: 0.7,
 };
 
-var _gust = ({ head, tail, wake, amount }: Gust, at: V3) =>
+var _gust = ({ head, tail, wake, amount, eye }: Gust, at: V3) =>
   Fn(() => {
     const sum = vec3(0).toVar();
     const gather = vec3(0).toVar();
@@ -86,13 +91,20 @@ var _gust = ({ head, tail, wake, amount }: Gust, at: V3) =>
       If(puff.w.greaterThan(0).or(pull.greaterThan(0)), () => {
         const origin = head.element(i) as V4;
         const offset = at.sub(origin.xyz).toVar();
-        const sigma = origin.w;
+        const reach = float(1).toVar();
+        If(origin.w.lessThan(0), () => {
+          const ray = origin.xyz.sub(eye).toVar();
+          const sight = at.sub(eye).toVar();
+          reach.assign(max(sight.dot(ray).div(ray.dot(ray)), BEAM_NEAR));
+          offset.assign(sight.div(reach).sub(ray));
+        });
+        const sigma = abs(origin.w);
         const direction = puff.xyz;
         const along = offset.dot(direction);
         const across = offset.sub(direction.mul(along)).toVar();
-        const weight = exp(
-          offset.dot(offset).div(sigma.mul(sigma).mul(-2))
-        ).mul(puff.w);
+        const weight = exp(offset.dot(offset).div(sigma.mul(sigma).mul(-2)))
+          .mul(puff.w)
+          .mul(reach);
         const side = ((turn: V3) => turn.div(max(length(turn), 1e-3)))(
           cross(direction, _UP)
         );
@@ -163,7 +175,17 @@ export var createBokehMaterial = (
       cos(t.mul(1.1))
     ).mul(spec.drift)
   );
-  const moved = drifted.add(_gust(gust, drifted));
+  const moved = drifted
+    .add(_gust(gust, drifted))
+    .add(
+      gust.breeze.mul(
+        mix(
+          float(BREEZE.share[0]),
+          float(BREEZE.share[1]),
+          fract(seed.mul(BREEZE.spread))
+        )
+      )
+    );
   material.positionNode = moved;
 
   const depth = positionView.z.negate();

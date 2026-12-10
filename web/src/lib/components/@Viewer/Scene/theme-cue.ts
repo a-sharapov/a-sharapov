@@ -25,16 +25,22 @@ var _press = (x: number) =>
       ? _ease(x / THEME_CUE.down)
       : 1 - _ease((x - THEME_CUE.down) / THEME_CUE.up);
 
-export var clickAt = (from: ThemeState, night: boolean): number | null =>
+export var clickAt = (
+  from: ThemeState,
+  night: boolean,
+  eager = false
+): number | null =>
   night
     ? from.power < 0.99
-      ? THEME_CUE.click
+      ? eager
+        ? 0
+        : THEME_CUE.click
       : null
     : from.power > 0.01
       ? 0
       : null;
 
-var _night = (from: ThemeState, t: number): ThemeCue =>
+var _night = (from: ThemeState, t: number, eager: boolean): ThemeCue =>
   ((click) => ({
     ambient: lerp(from.ambient, 1, _ease(t / THEME_CUE.dusk)),
     power:
@@ -51,7 +57,7 @@ var _night = (from: ThemeState, t: number): ThemeCue =>
         (click ?? 0) + THEME_CUE.down + THEME_CUE.up,
         (click ?? 0) + THEME_CUE.down + 7 * THEME_CUE.warm
       ),
-  }))(clickAt(from, true));
+  }))(clickAt(from, true, eager));
 
 var _day = (from: ThemeState, t: number): ThemeCue =>
   ((click) => ({
@@ -80,13 +86,18 @@ export var themeCue = (
   from: ThemeState,
   night: boolean,
   t: number,
-  reduced = false
+  reduced = false,
+  eager = false
 ): ThemeCue =>
   ((cue) =>
     cue.done
       ? { ambient: night ? 1 : 0, power: night ? 1 : 0, press: 0, done: true }
       : cue)(
-    reduced ? _quick(from, night, t) : night ? _night(from, t) : _day(from, t)
+    reduced
+      ? _quick(from, night, t)
+      : night
+        ? _night(from, t, eager)
+        : _day(from, t)
   );
 
 export var dusk = (ambient: number) => Math.sin(Math.PI * clamp(ambient));

@@ -11,6 +11,7 @@
     type PlanePose,
     planeFold,
   } from './flight';
+  import { moments } from './idle-moments';
   import { createPlaneFold } from './models/plane-fold';
   import source from './models/svg/paper-plane.svg?raw';
   import {
@@ -126,6 +127,7 @@
     lift: Number.NaN,
     shift: Number.NaN,
     nudge: Number.NaN,
+    rock: Number.NaN,
   };
 
   useTask(`actor-${name}`, (delta) => {
@@ -133,13 +135,14 @@
     const lift = pileLift(name, rig.actors);
     const shift = pileShift(name, rig.actors);
     const nudge = rig.nudge[name];
+    const rock = flight ? nudge * DESK.rock + (1 - nudge) * moments.rock : 0;
     void (flight
       ? (_flyPlane(delta),
         (rig.landed = _landed(p)),
-        nudge > 0 &&
+        rock > 0 &&
           pivot &&
           planeFold.unfold === 0 &&
-          rockPlane(pivot, nudge * DESK.rock, group.position, group.quaternion))
+          rockPlane(pivot, rock, group.position, group.quaternion))
       : (rest.position.set(ground.x + shift[0], ground.y + lift, ground.z + shift[2]),
         staged.position.fromArray(rig.stages[name].position),
         staged.quaternion.fromArray(rig.stages[name].quaternion),
@@ -156,6 +159,7 @@
       (p !== last.p ||
         lift !== last.lift ||
         nudge !== last.nudge ||
+        rock !== last.rock ||
         shift[0] + shift[2] !== last.shift ||
         (flight !== null && (rig.thrown >= 0 || plane.mode === 'back' || plane.blend > 0))) &&
       (rig.shadowsDirty = true)
@@ -165,6 +169,7 @@
     last.lift = lift;
     last.shift = shift[0] + shift[2];
     last.nudge = nudge;
+    last.rock = rock;
   });
 </script>
 

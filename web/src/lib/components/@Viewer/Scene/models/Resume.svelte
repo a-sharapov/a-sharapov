@@ -6,6 +6,7 @@
   import { color, mix, texture as textureNode, uniform, uv, vec2, vec4 } from 'three/tsl';
   import { MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, type Node } from 'three/webgpu';
   import { leaf } from '#lib/common/leaf.svelte.ts';
+  import { MOMENTS, moments } from '../idle-moments';
   import { flatOnly } from '../layers';
   import type { Placement } from '../layout';
   import {
@@ -72,6 +73,13 @@
 
   const bend = createSagUniforms();
   const bent = sagNode(bend, LEAF.half[1]);
+  const flutter = uniform(0);
+  const lifted = sagNode(bend, LEAF.half[1], {
+    lift: flutter,
+    from: MOMENTS.corner.from,
+    side: MOMENTS.corner.side,
+    half: LEAF.half,
+  });
 
   const page = Object.assign(createCvTexture(), { flipY: false });
   const grain = useGrain(0.04, 17);
@@ -87,6 +95,7 @@
       positionNode: bent,
     });
   const topMaterial = Object.assign(_paper(), {
+    positionNode: lifted,
     colorNode: _surface(
       mix(
         textureNode(
@@ -180,6 +189,10 @@
     stepInk(ink, delta, viewer.phase === 'settled' && rig.actors.resume > 0.5);
     _leaf(delta);
     void (root && _drive(delta, root));
+    void (
+      flutter.value !== moments.corner &&
+      ((flutter.value = moments.corner), (rig.shadowsDirty = true))
+    );
   });
 
   _lay(leafPose(0), true);

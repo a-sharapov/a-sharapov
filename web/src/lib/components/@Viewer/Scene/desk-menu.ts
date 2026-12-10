@@ -1,10 +1,10 @@
 import { Quaternion, Vector3 } from 'three';
 import type { NavItem, XYZ } from '#lib/common/types.ts';
 import { PILE_LEVELS } from './carry';
-import { onFrame, PAPER_PLANE, PILE_PLACE } from './layout';
+import { LAMP, onFrame, PAPER_PLANE, PILE_PLACE } from './layout';
 import { add, scale } from './shots';
 import { ACTOR_SHOTS, PILE_FOOTPRINTS, SLIDES } from './staging';
-import type { Actor } from './state.svelte';
+import type { Actor, DeskProp, DeskSpot } from './state.svelte';
 
 export type DeskLinks = Partial<Record<Actor, NavItem>>;
 
@@ -73,10 +73,23 @@ export var DESK_PLANE = PAPER_PLANE;
 var _nearPile = (right: number, depth: number): XYZ =>
   add(PILE_PLACE.position, onFrame(right, depth));
 
-export var DESK_ANCHORS: Partial<Record<Actor, XYZ>> = {
+export var DESK_PROPS: Record<DeskProp, string[]> = {
+  lamp: ['lamp'],
+  holder: ['penHolder', 'tool-pen', 'tool-pencil', 'tool-stylus'],
+};
+
+export var DESK_OUTLINES: Record<string, string> = {
+  lamp: 'lampShade',
+  lampBase: 'lampBase',
+};
+
+export var isProp = (spot: DeskSpot): spot is DeskProp => spot in DESK_PROPS;
+
+export var DESK_ANCHORS: Partial<Record<DeskSpot, XYZ>> = {
   resume: _nearPile(-1.2, 24),
   sketchbook: _nearPile(17.6, -5),
   plane: add(PAPER_PLANE.position, onFrame(1, 3.6)),
+  lamp: add(LAMP.base, onFrame(-2.4, 4.6)),
 };
 
 export var deskPivot = (dart: XYZ[]): XYZ =>

@@ -4,7 +4,7 @@
   import { Group, Quaternion, Vector3 } from 'three';
   import { rollJitter, TOOL_STEADY, type Tool, type ToolJitter } from './staging';
   import { rig } from './state.svelte';
-  import { toolPose, toolProgress } from './tools';
+  import { RATTLE, rattlePose, toolPose, toolProgress } from './tools';
 
   interface ITool {
     name: Tool;
@@ -25,7 +25,10 @@
         toolProgress(name, rig.actors)
       ),
       toolPose(name, rig.actors, pose, jitter) &&
-        !(group.position.equals(pose.position) && group.quaternion.equals(pose.quaternion)) &&
+        ((age) => age < RATTLE.seconds && moved === 0 && rattlePose(name, age, pose))(
+          performance.now() / 1000 - rig.rattle
+        ),
+      !(group.position.equals(pose.position) && group.quaternion.equals(pose.quaternion)) &&
         (group.position.copy(pose.position),
         group.quaternion.copy(pose.quaternion),
         (rig.shadowsDirty = true)))

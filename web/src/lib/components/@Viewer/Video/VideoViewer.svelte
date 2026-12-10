@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import { INQUIRY_SENT, SENT_HOLD, SHOTS } from '#lib/common/constants.ts';
-  import { shell } from '#lib/common/shell.svelte.ts';
+  import { setTheme, shell } from '#lib/common/shell.svelte.ts';
   import type { ContactRecord, NavItem, Shot, Theme } from '#lib/common/types.ts';
   import { delay, localize } from '#lib/common/utils.ts';
   import type { Dictionary } from '#lib/i18n/context.ts';
@@ -95,6 +95,7 @@
   const enter = (title: string, at: Point) => () => void (label = { on: true, title, at });
   const leave = () => void (label.on = false);
   const pick = (href: string) => () => void (leave(), goto(href));
+  const flipTheme = () => setTheme(shell.theme === 'dark' ? 'light' : 'dark');
 
   const engine = {
     showing: null as Showing | null,
@@ -507,7 +508,7 @@
       ></video>
     {/each}
     {#if idle}
-      {#each desk as { name, style, link } (name)}
+      {#each desk as { name, style, link, toggle } (name)}
         {#if link}
           <button
             type="button"
@@ -518,6 +519,17 @@
             onpointerenter={enter(link.title, link.at)}
             onpointerleave={leave}
             onclick={pick(link.href)}
+          ></button>
+        {:else if toggle}
+          <button
+            type="button"
+            class="desk"
+            tabindex="-1"
+            aria-label={t('a11y.theme')}
+            {style}
+            onpointerenter={enter(t('chrome.theme'), toggle)}
+            onpointerleave={leave}
+            onclick={flipTheme}
           ></button>
         {:else}
           <span class="desk" {style}></span>

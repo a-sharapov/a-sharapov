@@ -9,6 +9,10 @@ export type Actor = 'resume' | 'sketchbook' | 'tablet' | 'plane';
 
 export var ACTORS: Actor[] = ['resume', 'sketchbook', 'tablet', 'plane'];
 
+export type DeskProp = 'lamp' | 'holder';
+
+export type DeskSpot = Actor | DeskProp;
+
 export type Stage = {
   position: XYZ;
   quaternion: [x: number, y: number, z: number, w: number];
@@ -21,7 +25,7 @@ export var viewer = $state({
   mood: 'day' as Mood,
   hover: false,
   glitch: false,
-  desk: { on: false, actor: 'resume' as Actor, x: 0, y: 0 },
+  desk: { on: false, actor: 'resume' as DeskSpot, x: 0, y: 0 },
 });
 
 var _stages = Object.fromEntries(
@@ -45,7 +49,14 @@ export var rig = {
   still: false,
   sheet: { size: [...SHEET_REST], yaw: PAPER.yaw } as Sheet,
   card: { flip: 0, focus: [0, 0, 0] as XYZ },
-  lamp: { power: 0, clicks: 0, press: 0 },
+  lamp: {
+    power: 0,
+    clicks: 0,
+    press: 0,
+    touched: Number.NEGATIVE_INFINITY,
+  },
+  draft: 0,
+  rattle: Number.NEGATIVE_INFINITY,
   glitch: -1,
   nudge: { resume: 0, sketchbook: 0, tablet: 0, plane: 0 } as Record<
     Actor,

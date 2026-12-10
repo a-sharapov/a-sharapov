@@ -329,6 +329,36 @@ describe('video version: desk as a menu', () => {
     expect(spots[2]?.link).toBeNull();
   });
 
+  test('the lamp is a theme toggle with the label of its base', () => {
+    const { 0: lamp, 1: holder } = deskSpots(_NAV, {
+      ..._DESK,
+      desk: [
+        {
+          name: 'lamp',
+          points: [
+            [10, 10],
+            [60, 10],
+            [60, 80],
+          ],
+          label: [70, 90],
+        },
+        {
+          name: 'penHolder',
+          points: [
+            [0, 0],
+            [5, 0],
+            [5, 5],
+          ],
+          label: [1, 1],
+        },
+      ],
+    });
+
+    expect(lamp?.toggle).toEqual([70, 90]);
+    expect(lamp?.link).toBeNull();
+    expect(holder?.toggle).toBeNull();
+  });
+
   test('the outline is cut out of its bounding box in percent', () => {
     const { 0: resume } = deskSpots(_NAV, _DESK);
 

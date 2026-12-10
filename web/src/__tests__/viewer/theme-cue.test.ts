@@ -71,6 +71,25 @@ describe('смена темы', () => {
     expect(clickAt({ ambient: 0.5, power: 0 }, false)).toBeNull();
   });
 
+  test('клик по лампе: щелчок сразу, окна гаснут в прежнем темпе', () =>
+    ((eager, usual) => {
+      expect(clickAt(DAY, true, true)).toBe(0);
+      expect(
+        eager[Math.round((THEME_CUE.down + 0.3) / STEP)]!.power
+      ).toBeGreaterThan(0.85);
+      expect(usual[Math.round((THEME_CUE.down + 0.3) / STEP)]!.power).toBe(0);
+      eager.forEach(
+        (frame, i) => void expect(frame.ambient).toBe(usual[i]!.ambient)
+      );
+      expect(eager.at(-1)).toEqual(usual.at(-1)!);
+      expect(clickAt(NIGHT, false, true)).toBe(0);
+    })(
+      Array.from({ length: 600 }, (_, i) =>
+        themeCue(DAY, true, i * STEP, false, true)
+      ),
+      _run(DAY, true)
+    ));
+
   test('без анимации — короткое смешивание без кнопки', () =>
     ((frames) => {
       expect(Math.max(...frames.map((frame) => frame.press))).toBe(0);

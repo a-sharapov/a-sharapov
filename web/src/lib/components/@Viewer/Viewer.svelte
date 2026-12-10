@@ -5,6 +5,7 @@
   import { NoToneMapping, PCFShadowMap } from 'three';
   import { WebGPURenderer } from 'three/webgpu';
   import { INQUIRY_SENT, SHOTS } from '#lib/common/constants.ts';
+  import { setTheme, shell } from '#lib/common/shell.svelte.ts';
   import type { ContactRecord, NavItem, Shot } from '#lib/common/types.ts';
   import { delay, localize } from '#lib/common/utils.ts';
   import type { Dictionary } from '#lib/i18n/context.ts';
@@ -17,7 +18,7 @@
   } from '$app/navigation';
   import DeskLabel from './DeskLabel.svelte';
   import { matchLoader } from './loader-match';
-  import { deskLinks } from './Scene/desk-menu';
+  import { deskLinks, isProp } from './Scene/desk-menu';
   import { feedback } from './Scene/feedback';
   import { throttleIdle } from './Scene/idle-fps';
   import { compileAside, pipelines } from './Scene/pipelines';
@@ -49,6 +50,13 @@
   });
 
   const links = $derived(deskLinks(nav));
+  const deskTitle = $derived(
+    viewer.desk.actor === 'lamp'
+      ? t('chrome.theme')
+      : isProp(viewer.desk.actor)
+        ? ''
+        : (links[viewer.desk.actor]?.title ?? '')
+  );
 
   const quality = QUALITY[detectTier()];
   const reducedMotion = new MediaQuery('(prefers-reduced-motion: reduce)').current;
@@ -186,15 +194,11 @@
       {launched}
       {links}
       onpick={(href) => void goto(href)}
+      onlamp={() => setTheme(shell.theme === 'dark' ? 'light' : 'dark')}
       onloaded={onLoaded}
       onmoving={() => setPhase('moving')}
       onsettled={() => setPhase('settled')}
     />
   </Canvas>
-  <DeskLabel
-    title={links[viewer.desk.actor]?.title ?? ''}
-    on={viewer.desk.on}
-    x={viewer.desk.x}
-    y={viewer.desk.y}
-  />
+  <DeskLabel title={deskTitle} on={viewer.desk.on} x={viewer.desk.x} y={viewer.desk.y} />
 </div>

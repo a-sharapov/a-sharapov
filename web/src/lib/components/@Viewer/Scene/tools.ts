@@ -54,6 +54,41 @@ export var toolProgress = (tool: Tool, actors: Record<Actor, number>) =>
 
 export type ToolPose = { position: Vector3; quaternion: Quaternion };
 
+export var RATTLE = {
+  seconds: 0.95,
+  swing: 0.09,
+  hop: 0.3,
+  decay: 0.26,
+  rates: { pen: 5, pencil: 6.2, stylus: 7.3 } as Record<Tool, number>,
+};
+
+var _fade = (age: number) =>
+  Math.exp(-age / RATTLE.decay) * (1 - age / RATTLE.seconds) ** 2;
+
+export var rattleAt = (
+  tool: Tool,
+  age: number
+): { swing: number; hop: number } =>
+  age <= 0 || age >= RATTLE.seconds
+    ? { swing: 0, hop: 0 }
+    : ((beat) => ({
+        swing: RATTLE.swing * _fade(age) * Math.abs(beat),
+        hop: RATTLE.hop * _fade(age) * beat * beat,
+      }))(Math.sin(Math.PI * RATTLE.rates[tool] * age));
+
+var _lean = new Quaternion();
+var _along = new Vector3();
+
+export var rattlePose = (tool: Tool, age: number, out: ToolPose): ToolPose =>
+  (({ swing, hop }) => (
+    out.quaternion.multiply(_lean.setFromAxisAngle(_Z, swing)),
+    out.position.addScaledVector(
+      _along.copy(_UP).applyQuaternion(out.quaternion),
+      hop
+    ),
+    out
+  ))(rattleAt(tool, age));
+
 var _UP = new Vector3(0, 1, 0);
 var _Z = new Vector3(0, 0, 1);
 var _yaw = new Quaternion();

@@ -283,7 +283,38 @@ var _bent = (position: V3, normal: V3, lift: F, gradient: V3) => (
   vec3(position.x, position.y.add(lift), position.z)
 );
 
-export var sagNode = (uniforms: SagUniforms, half: number) =>
+export type CornerLift = {
+  lift: F;
+  from: number;
+  side: [x: number, z: number];
+  half: [x: number, z: number];
+};
+
+var _corner = (position: V3, { lift, from, side, half }: CornerLift) =>
+  ((weight: F) => ({
+    lift: lift.mul(weight.mul(weight)),
+    gradient: ((slope: F) =>
+      vec3(
+        slope.mul(side[0] / half[0] / 2),
+        0,
+        slope.mul(side[1] / half[1] / 2)
+      ))(lift.mul(weight.mul(2)).div(1 - from)),
+  }))(
+    max(
+      position.x
+        .mul(side[0] / half[0])
+        .add(position.z.mul(side[1] / half[1]))
+        .mul(0.5)
+        .sub(from),
+      0
+    ).div(1 - from)
+  );
+
+export var sagNode = (
+  uniforms: SagUniforms,
+  half: number,
+  corner?: CornerLift
+) =>
   Fn(() => {
     const position = positionLocal.toVar();
     const normal = normalLocal.toVar();
@@ -296,22 +327,25 @@ export var sagNode = (uniforms: SagUniforms, half: number) =>
       0
     );
     const slope = uniforms.curl.mul(lead.mul(2)).div(uniforms.reach);
+    const raised = corner ? _corner(position, corner) : null;
+    const lift = uniforms.droop
+      .negate()
+      .mul(along.mul(along))
+      .add(uniforms.curl.mul(lead.mul(lead)));
+    const gradient = vec3(
+      slope.mul(uniforms.lead.x),
+      0,
+      uniforms.droop
+        .negate()
+        .mul(along.mul(2))
+        .div(half)
+        .add(slope.mul(uniforms.lead.y))
+    );
     return _bent(
       position,
       normal,
-      uniforms.droop
-        .negate()
-        .mul(along.mul(along))
-        .add(uniforms.curl.mul(lead.mul(lead))),
-      vec3(
-        slope.mul(uniforms.lead.x),
-        0,
-        uniforms.droop
-          .negate()
-          .mul(along.mul(2))
-          .div(half)
-          .add(slope.mul(uniforms.lead.y))
-      )
+      raised ? lift.add(raised.lift) : lift,
+      raised ? gradient.add(raised.gradient) : gradient
     );
   })();
 

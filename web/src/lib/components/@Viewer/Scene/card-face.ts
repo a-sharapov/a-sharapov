@@ -3,9 +3,9 @@ import { CARD } from './layout';
 import { introPose, type Pose, type Size } from './shots';
 
 export var CARD_SIZE: [width: number, height: number] = [9, 5];
-export var CARD_DEPTH = 0.45;
+export var CARD_DEPTH = 0.6;
 export var CARD_LEAN = -Math.atan(0.392);
-export var CARD_SLOT: XYZ = [0, 0.11, 0.72];
+export var CARD_SLOT: XYZ = [0, 0.11, 0.7275];
 
 var _MM = 0.1;
 

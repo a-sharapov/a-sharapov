@@ -163,6 +163,14 @@ const _determinism = ({ theme, scale }: { theme: Theme; scale: number }) => {
   void import('/src/lib/components/@Viewer/Scene/lens/film.ts').then(
     (module: { GRAIN: { gain: number } }) => void (module.GRAIN.gain = 0)
   );
+  void import('/src/lib/components/@Viewer/Scene/wind.ts').then(
+    (module: {
+      DRAFT: { dust: number; steam: number };
+      CURSOR: { gain: number };
+    }) =>
+      void (Object.assign(module.DRAFT, { dust: 0, steam: 0 }),
+      (module.CURSOR.gain = 0))
+  );
   const state = { seed: 0x2545f491, jitter: 0, lights: 0 };
   const jitter = [0.8, 0.55, 0.5, 0.65];
   const prng = () => {

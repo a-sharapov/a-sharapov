@@ -59,6 +59,7 @@
   const last = {
     flip: rig.card.flip,
     clicks: rig.lamp.clicks,
+    rattle: rig.rattle,
     sketchbook: rig.actors.sketchbook,
     tablet: rig.actors.tablet,
     travel: Object.fromEntries(
@@ -141,6 +142,15 @@
       (last.flip = flip)
     ))(rig.card.flip, movers.card.position);
 
+  const _RATTLE = { gains: [0.7, 0.4], gap: 110 };
+  const _rattle = () =>
+    void (rig.rattle > last.rattle &&
+      ((position) => (
+        _play('clink', position, _RATTLE.gains[0]),
+        setTimeout(() => _play('clink', position, _RATTLE.gains[1]), _RATTLE.gap)
+      ))(movers.penHolder.position.clone()),
+    (last.rattle = rig.rattle));
+
   const _lamp = () =>
     void (rig.lamp.clicks > last.clicks &&
       ((button) => button && _play('click', button.getWorldPosition(_world)))(
@@ -202,6 +212,7 @@
       _plane(delta),
       _card(),
       _lamp(),
+      _rattle(),
       _tablet(),
       _rustle(delta, _sketchbook(delta)),
       sound.active &&
