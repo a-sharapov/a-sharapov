@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+<defs>
+<pattern id="wp-hatch" width="8" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+<path d="M1 0V9" stroke="#424244" stroke-width="2.3"/></pattern>
+</defs>
+<g transform="rotate(-2 320 240)">
+<path fill="none" stroke="#948e82" stroke-width="1.55" d="M31 116h26M44 103v26" />
+<path fill="none" stroke="#948e82" stroke-width="1.55" d="M547 89h26M560 76v26" />
+<path fill="none" stroke="#948e82" stroke-width="1.55" d="M58 408h26M71 395v26" />
+<path fill="none" stroke="#948e82" stroke-width="1.55" d="M515 392h26M528 379v26" />
+<path fill="none" stroke="#948e82" stroke-width="1.3" stroke-dasharray="7 7" d="M54 92H580M54 385H580M83 56V422M538 55V417" />
+<path fill="none" stroke="#242832" stroke-width="2" d="M74 67H547M78 61L90 73M535 61L547 73M559 87V391M553 95L565 83M553 391L565 379" />
+<path fill="none" stroke="#948e82" stroke-width="1" opacity="0.35" d="M91 99v286" />
+<path fill="none" stroke="#948e82" stroke-width="1" opacity="0.35" d="M150 99v286" />
+<path fill="none" stroke="#948e82" stroke-width="1" opacity="0.35" d="M209 99v286" />
+<path fill="none" stroke="#948e82" stroke-width="1" opacity="0.35" d="M268 99v286" />
+<path fill="none" stroke="#948e82" stroke-width="1" opacity="0.35" d="M327 99v286" />
+<path fill="none" stroke="#948e82" stroke-width="1" opacity="0.35" d="M386 99v286" />
+<path fill="none" stroke="#948e82" stroke-width="1" opacity="0.35" d="M445 99v286" />
+<path fill="none" stroke="#948e82" stroke-width="1" opacity="0.35" d="M504 99v286" />
+<path fill="none" stroke="#948e82" stroke-width="1" opacity="0.37" d="M84 112H538" />
+<path fill="none" stroke="#948e82" stroke-width="1" opacity="0.37" d="M84 158H538" />
+<path fill="none" stroke="#948e82" stroke-width="1" opacity="0.37" d="M84 204H538" />
+<path fill="none" stroke="#948e82" stroke-width="1" opacity="0.37" d="M84 250H538" />
+<path fill="none" stroke="#948e82" stroke-width="1" opacity="0.37" d="M84 296H538" />
+<path fill="none" stroke="#948e82" stroke-width="1" opacity="0.37" d="M84 342H538" />
+<rect fill="none" stroke="#242832" stroke-width="2.5" x="83" y="92" width="455" height="293" rx="6" ry="6" />
+<path fill="none" stroke="#242832" stroke-width="2.1" d="M83 125C176 122 313 129 538 124" />
+<circle fill="none" stroke="#242832" stroke-width="2" cx="102" cy="109" r="4.7" />
+<circle fill="none" stroke="#242832" stroke-width="2" cx="120" cy="109" r="4.7" />
+<circle fill="none" stroke="#242832" stroke-width="2" cx="138" cy="109" r="4.7" />
+<g transform="translate(12 -4)">
+<g transform="translate(89 143) scale(1.18)">
+<path fill="#d32308" d="M1.46 6.94L9.1 5.09L10.3 5.51L9.92 6.69L8.72 6.69L1.46 8.09Z" />
+<path fill="#242832" d="M27.14 21.64Q23 27 20.92 28L18.57 25.84L19.05 23.44Q16.5 26.7 14.28 28L11.56 25.84L12.02 23.53Q9.2 27 7.72 28L4.57 25.84L9.1 5.08L13.65 4L8.74 23.79Q10.4 23.3 12.57 20.99L16.07 5.08L20.64 4L15.74 23.79Q17 23.5 19.59 20.92L23.08 5.08L27.63 4L22.75 23.79Q24.3 23.2 25.75 21.37Z" /></g></g>
+<path fill="none" stroke="#242832" stroke-width="4" stroke-linecap="round" d="M383 157h47m10 0h32m10 0h34M104 351h82M104 361h45" />
+<g transform="translate(65 73) scale(.8)">
+<path fill="url(#wp-hatch)" stroke="#242832" stroke-width="3.7" d="M96 234L218 129L253 168L174 237L253 305L218 345L96 251Z" />
+<path fill="url(#wp-hatch)" stroke="#242832" stroke-width="3.7" transform="translate(614 0) scale(-1 1)" d="M96 234L218 129L253 168L174 237L253 305L218 345L96 251Z" />
+<path fill="url(#wp-hatch)" stroke="#242832" stroke-width="3.7" d="M261 369L323 102L375 88L309 359Z" />
+<path fill="none" stroke="#242832" stroke-width="2.7" d="M96 251L174 237M518 251L440 237M295 222L343 220" />
+<path fill="none" stroke="#d32308" stroke-width="1.7" opacity="0.68" d="M86 89H530V369H86ZM86 89L530 369M530 89L86 369" />
+<rect fill="#fffcf3" stroke="#d32308" stroke-width="2.8" x="79" y="82" width="14" height="14" rx="0" ry="0" />
+<rect fill="#fffcf3" stroke="#d32308" stroke-width="2.8" x="79" y="362" width="14" height="14" rx="0" ry="0" />
+<rect fill="#fffcf3" stroke="#d32308" stroke-width="2.8" x="523" y="82" width="14" height="14" rx="0" ry="0" />
+<rect fill="#fffcf3" stroke="#d32308" stroke-width="2.8" x="523" y="362" width="14" height="14" rx="0" ry="0" /></g>
+<path id="wp-curve" fill="none" stroke="#d32308" stroke-width="2.6" d="M93 305C194 138 268 389 467 199Q537 130 584 252" />
+<circle fill="#fffcf3" stroke="#d32308" stroke-width="2.5" cx="467" cy="199" r="7" />
+<path fill="none" stroke="#d32308" stroke-width="1.8" d="M375 291L559 107" />
+<circle fill="#d32308" cx="375" cy="291" r="5.6" />
+<circle fill="#d32308" cx="559" cy="107" r="5.6" />
+<g class="pen" transform="translate(464 203)">
+<g transform="rotate(-8) scale(.67)">
+<path fill="#fffcf3" stroke="#242832" stroke-width="4" stroke-linejoin="round" d="M0 0L124 74L73 84L96 137L65 151L41 95L0 133Z" />
+<path fill="none" stroke="#242832" stroke-width="2" d="M0 0L41 95" /></g></g>
+<path fill="none" stroke="#948e82" stroke-width="1.6" d="M57 415Q163 399 291 406M427 411Q487 419 555 404M145 422Q185 415 244 416" /></g>
+</svg>

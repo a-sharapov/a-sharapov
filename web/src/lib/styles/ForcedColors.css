@@ -54,6 +54,13 @@
 
   .sheet[data-shot='sketchbook'][data-layout='article'] {
     [data-icon]::before,
+    .icon::before,
+    ol.route::after,
+    ol.route li:nth-child(3) > strong::after,
+    ol.route li:nth-child(n + 2):nth-child(-n + 4)::after,
+    .meter::before,
+    .talk li > span::before,
+    .pick .tone:has(:checked)::before,
     ol.flow li:not(:last-child)::after,
     ul.perks li::before,
     .core::before,
@@ -68,11 +75,31 @@
     ul.extras .art {
       color: CanvasText;
     }
+
+    .sources label:has(:checked) {
+      text-decoration: underline;
+      text-underline-offset: 0.1875rem;
+    }
+
+    .pick .tone::before {
+      border-color: CanvasText;
+    }
+
+    :is(.pick, .sources) label:has(:focus-visible) {
+      outline-color: Highlight;
+    }
   }
 
   .sheet[data-shot='sketchbook'][data-layout='article']
     ol.steps
-    li:first-child::before {
+    li:first-child::before,
+  .sheet[data-shot='sketchbook'][data-layout='article']
+    ol.route
+    li:first-child::before,
+  .sheet[data-shot='sketchbook'][data-layout='article']
+    .pick
+    .counts
+    label:has(:checked) {
     forced-color-adjust: none;
     color: HighlightText;
     background: Highlight;
