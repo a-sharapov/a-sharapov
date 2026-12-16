@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="232" viewBox="0 0 248 232">
+  <g id="process-design">
+    <g transform="translate(89 101)">
+      <g>
+        <path fill="#cac4ba" d="M0 0 0 5 55.04 49.72 55.04 44.72Z"/>
+        <path fill="#e6e1d8" d="M55.04 44.72 55.04 49.72 154.04 22 154.04 17Z"/>
+        <path fill="#f4f1eb" d="M0 0 99 -27.72 154.04 17 55.04 44.72Z"/>
+        <path stroke="#35312d" stroke-width="1.9" fill="none" d="M0 0 99 -27.72 154.04 17 55.04 44.72ZM0 0 0 5 55.04 49.72 154.04 22 154.04 17M55.04 44.72 55.04 49.72"/>
+      </g>
+      <g transform="matrix(1 -0.28 0.64 0.52 0 0)">
+        <rect stroke="#666059" stroke-width="1.4" fill="#fffdf7" x="10" y="9" width="79" height="68"/>
+        <path stroke="#666059" stroke-width="3" fill="none" d="M17 21h64M17 31h54M17 41h35"/>
+        <rect stroke="#ca371d" stroke-width="1.7" fill="#ffe8d9" x="17" y="52" width="48" height="13"/>
+      </g>
+    </g>
+    <g id="design-fan">
+      <g transform="rotate(-83 141 189)">
+        <g transform="translate(122 76)">
+          <rect stroke="#666059" stroke-width="1.7" fill="#e6e1d8" x="0" y="3" width="38" height="132"/>
+          <rect stroke="#35312d" stroke-width="2.05" fill="#fffdf7" x="0" y="0" width="38" height="132"/>
+          <rect stroke="#666059" stroke-width="1.25" fill="#35312d" x="4" y="5" width="30" height="25"/>
+          <rect stroke="#666059" stroke-width="1.25" fill="#666059" x="4" y="35" width="30" height="25"/>
+          <rect stroke="#666059" stroke-width="1.25" fill="#cac4ba" x="4" y="65" width="30" height="25"/>
+        </g>
+      </g>
+      <g transform="rotate(-55 141 189)">
+        <g transform="translate(122 76)">
+          <rect stroke="#666059" stroke-width="1.7" fill="#e6e1d8" x="0" y="3" width="38" height="132"/>
+          <rect stroke="#35312d" stroke-width="2.05" fill="#fffdf7" x="0" y="0" width="38" height="132"/>
+          <rect stroke="#ca371d" stroke-width="1.25" fill="#ca371d" x="4" y="5" width="30" height="25"/>
+          <rect stroke="#ca371d" stroke-width="1.25" fill="#f8b192" x="4" y="35" width="30" height="25"/>
+          <rect stroke="#ca371d" stroke-width="1.25" fill="#ffe8d9" x="4" y="65" width="30" height="25"/>
+        </g>
+      </g>
+      <g transform="rotate(-27 141 189)">
+        <g transform="translate(122 76)">
+          <rect stroke="#666059" stroke-width="1.7" fill="#e6e1d8" x="0" y="3" width="38" height="132"/>
+          <rect stroke="#35312d" stroke-width="2.05" fill="#fffdf7" x="0" y="0" width="38" height="132"/>
+          <rect stroke="#666059" stroke-width="1.25" fill="#e6e1d8" x="4" y="5" width="30" height="25"/>
+          <rect stroke="#666059" stroke-width="1.25" fill="#f4f1eb" x="4" y="35" width="30" height="25"/>
+          <rect stroke="#666059" stroke-width="1.25" fill="#fffdf7" x="4" y="65" width="30" height="25"/>
+        </g>
+      </g>
+      <circle stroke="#35312d" stroke-width="1.8" fill="#fffdf7" cx="141" cy="189" r="5.4"/>
+      <circle fill="#666059" cx="141" cy="189" r="1.7"/>
+    </g>
+    <g id="design-type" transform="translate(-9 -7)">
+      <rect stroke="#666059" stroke-width="1.6" fill="#e6e1d8" x="26" y="33" width="102" height="92"/>
+      <rect stroke="#35312d" stroke-width="2.2" fill="#fffdf7" x="26" y="29" width="102" height="92"/>
+      <text fill="#35312d" font-family="PT Sans" font-weight="700" font-size="61" x="77" y="97" text-anchor="middle">Аа</text>
+      <path stroke="#938b80" stroke-width="1.25" fill="none" d="M34 99H119M34 55H119"/>
+    </g>
+    <g id="design-curve">
+      <path stroke="#ca371d" stroke-width="2.8" fill="none" d="M147 88C147 28 216 85 216 25"/>
+      <path stroke="#ca371d" stroke-width="1.65" fill="none" d="M147 88V28M216 85V25"/>
+      <rect stroke="#ca371d" stroke-width="1.9" fill="#fffdf7" x="143" y="84" width="8" height="8"/>
+      <rect stroke="#ca371d" stroke-width="1.9" fill="#fffdf7" x="212" y="21" width="8" height="8"/>
+      <circle stroke="#ca371d" stroke-width="1.9" fill="#fffdf7" cx="147" cy="28" r="3.5"/>
+      <circle stroke="#ca371d" stroke-width="1.9" fill="#fffdf7" cx="216" cy="85" r="3.5"/>
+    </g>
+  </g>
+</svg>
