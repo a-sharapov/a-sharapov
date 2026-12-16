@@ -5,6 +5,7 @@ import {
   QUALITY,
   tierOf,
 } from '#lib/components/@Viewer/Scene/quality.ts';
+import { dprLimit } from '#lib/components/@Viewer/Scene/resolution.ts';
 
 const _device = (renderer: string, extra: Partial<Device> = {}): Device => ({
   renderer,
@@ -71,6 +72,15 @@ describe('QUALITY', () => {
     expect(QUALITY.high.reflection).toBe(0.5);
     expect(QUALITY.high.steamSteps).toBe(28);
     expect(QUALITY.high.dpr).toEqual([1, 1.75]);
+  });
+
+  test('the high tier caps large buffers while retaining native 4K footage', () => {
+    const { maxPixels, dpr } = QUALITY.high;
+    expect(dprLimit(1440, 900, maxPixels, dpr)).toEqual([1, 1.75]);
+    expect(dprLimit(2560, 1600, maxPixels, dpr)).toEqual([1, 1.5]);
+    expect(dprLimit(3840, 2400, maxPixels, dpr)).toEqual([1, 1]);
+    expect(dprLimit(1600, 850, maxPixels, [2.4, 2.4])).toEqual([2.4, 2.4]);
+    expect(dprLimit(5120, 2880, maxPixels, dpr)[1]).toBeLessThan(1);
   });
 
   test('the low tier drops pixel-heavy passes before they compile', () => {

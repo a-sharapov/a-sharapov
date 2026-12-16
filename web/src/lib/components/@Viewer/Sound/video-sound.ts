@@ -188,7 +188,8 @@ export var createVideoSound = (
   const swap = (spot: Spot, leg: Leg | null, clip: Clip | null, next: Theme) =>
     void (state.leg !== leg && (state.position = 0),
     state.theme !== next && audio.play('click', _lamp(next, spot)),
-    Object.assign(state, { leg, clip, spot, theme: next, quiet: false }));
+    Object.assign(state, { leg, clip, spot, theme: next, quiet: false }),
+    sync());
   const idle = () =>
     void (
       !state.quiet &&
@@ -200,6 +201,8 @@ export var createVideoSound = (
         rustle: { activity: 0, pan: 0 },
       }))
     );
+  const sync = () =>
+    void (!state.leg && audio.active && ((state.quiet = false), idle()));
   const tick = (video: HTMLVideoElement | null) => {
     const { leg, clip, position } = state;
     const time = video?.currentTime ?? position;
@@ -222,5 +225,5 @@ export var createVideoSound = (
             scoreVideo(leg, clip, state.theme, position, time, audio.play)
           )));
   };
-  return { swap, tick };
+  return { swap, tick, sync };
 };

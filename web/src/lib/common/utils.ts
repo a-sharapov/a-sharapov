@@ -34,3 +34,8 @@ export var localize =
     )(nestedKey);
 
 export var isClient = typeof window !== 'undefined';
+
+export var savesData = () =>
+  isClient &&
+  (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    ?.saveData === true;

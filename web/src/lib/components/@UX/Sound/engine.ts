@@ -21,6 +21,7 @@ export var defineSoundService = () => {
     log: [] as Array<[time: number, cue: string]>,
   };
 
+  const resumed = new Set<() => void>();
   const _audible = () => state.on && !state.armed && !document.hidden;
   const _running = () =>
     _audible() && state.engine?.ctx.state === 'running' ? state.engine : null;
@@ -81,6 +82,7 @@ export var defineSoundService = () => {
     const engine = (state.engine ??= mixer.createMixer(ctx, state.mood));
     engine.fade(true);
     _flush(engine);
+    resumed.forEach((sync) => void sync());
     void (confirm && engine.play('switch', { pan: 0.22, gain: 1 }, 0.045));
   };
 
@@ -169,6 +171,9 @@ export var defineSoundService = () => {
     disable,
     arm,
     watch,
+    onResume: (sync: () => void) => (
+      resumed.add(sync), () => void resumed.delete(sync)
+    ),
     play,
     paper,
     cancel: () => void ((state.pending = null), state.engine?.cancel()),

@@ -83,6 +83,8 @@
   }
 }
 
-:root[data-theme='dark'] .viewer[data-mode='video'] {
-  --video-grain: 0.015;
+@media (min-resolution: 2dppx) {
+  .viewer[data-mode='video'] {
+    --video-grain: 0.05;
+  }
 }

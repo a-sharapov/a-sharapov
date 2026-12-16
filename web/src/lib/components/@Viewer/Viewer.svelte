@@ -1,7 +1,8 @@
 <script lang="ts">
   import { Canvas } from '@threlte/core';
-  import { untrack } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
+  import { innerHeight, innerWidth } from 'svelte/reactivity/window';
   import { NoToneMapping, PCFShadowMap } from 'three';
   import { WebGPURenderer } from 'three/webgpu';
   import { INQUIRY_SENT, SHOTS } from '#lib/common/constants.ts';
@@ -59,6 +60,37 @@
   );
 
   const quality = QUALITY[detectTier()];
+  const density = $derived(
+    dprLimit(
+      innerWidth.current ?? window.innerWidth,
+      innerHeight.current ?? window.innerHeight,
+      quality.maxPixels,
+      quality.dpr
+    )
+  );
+  const dpr = $derived(density[1] === quality.dpr[1] ? quality.dpr : density);
+  onMount(() => {
+    const events = [
+      'pointermove',
+      'pointerdown',
+      'keydown',
+      'scroll',
+      'resize',
+      'focus',
+      'visibilitychange',
+    ];
+    const activity = () => void (rig.inputAt = performance.now());
+    const controller = new AbortController();
+    events.forEach(
+      (event) =>
+        void window.addEventListener(event, activity, {
+          capture: true,
+          passive: true,
+          signal: controller.signal,
+        })
+    );
+    return () => controller.abort();
+  });
   const reducedMotion = new MediaQuery('(prefers-reduced-motion: reduce)').current;
   const _LEAVE_MS = 260;
   const _TAGLINE_MS = 400;
@@ -87,7 +119,11 @@
 
   const createRenderer = (canvas: HTMLCanvasElement) =>
     compileAside(
-      throttleIdle(new WebGPURenderer({ canvas, antialias: false, depth: false }), () => rig.still),
+      throttleIdle(
+        new WebGPURenderer({ canvas, antialias: false, depth: false }),
+        rig,
+        () => viewer.phase === 'settled' && rig.thrown < 0 && rig.glitch < 0
+      ),
       (renderObject) =>
         _LOADING.includes(viewer.phase) ||
         pipelines.aside.has((renderObject as { object: object }).object),
@@ -172,12 +208,7 @@
 
 <div class="viewer" data-phase={viewer.phase} aria-hidden="true">
   <Canvas
-    dpr={dprLimit(
-      window.innerWidth,
-      window.innerHeight,
-      quality.maxPixels,
-      quality.dpr
-    )}
+    {dpr}
     renderMode="always"
     toneMapping={NoToneMapping}
     shadows={PCFShadowMap}

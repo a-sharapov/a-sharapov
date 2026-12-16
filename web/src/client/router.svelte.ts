@@ -1,6 +1,8 @@
 import { onDestroy } from 'svelte';
 import { SHOTS } from '#lib/common/constants.ts';
 import type { Shot } from '#lib/common/types.ts';
+import { savesData } from '#lib/common/utils.ts';
+import { createPagePreloader, pageKey } from './preload';
 
 export type NavigationType = 'link' | 'popstate' | 'goto';
 
@@ -63,8 +65,6 @@ var _HOVER_MS = 60;
 
 var _hooks: Hooks = { before: new Set(), on: new Set(), after: new Set() };
 
-var _preloaded = new Map<string, { at: number; page: Promise<Loaded> }>();
-
 var _visit = { token: 0, pending: false };
 
 var _readShot = (value: string | undefined): Shot =>
@@ -99,8 +99,6 @@ export var onPageSwap = (
   _hooks.after.add(callback), () => void _hooks.after.delete(callback)
 );
 
-var _key = (url: URL): string => url.pathname + url.search;
-
 var _fetchPage = (url: URL): Promise<Loaded> =>
   fetch(url, {
     headers: { accept: 'text/html' },
@@ -114,19 +112,7 @@ var _fetchPage = (url: URL): Promise<Loaded> =>
       : Promise.reject(new Error(`${response.status}`))
   );
 
-var _load = (url: URL): Promise<Loaded> =>
-  ((cached) =>
-    cached && performance.now() - cached.at < _PRELOAD_MS
-      ? (_preloaded.delete(_key(url)), cached.page)
-      : _fetchPage(url))(_preloaded.get(_key(url)));
-
-var _preload = (url: URL): void =>
-  void (
-    _preloaded.has(_key(url)) ||
-    ((page) =>
-      void (_preloaded.set(_key(url), { at: performance.now(), page }),
-      page.catch(() => _preloaded.delete(_key(url)))))(_fetchPage(url))
-  );
+var _pages = createPagePreloader(_fetchPage, _PRELOAD_MS);
 
 var _routable = (anchor: HTMLAnchorElement): URL | null =>
   ((url) =>
@@ -185,9 +171,7 @@ var _syncHead = (next: Document): void =>
   next.querySelectorAll<HTMLScriptElement>('script[src]').forEach(
     (script) =>
       void (
-        document.querySelector(
-          `script[src="${CSS.escape(script.getAttribute('src') ?? '')}"]`
-        ) ||
+        [...document.scripts].some(({ src }) => src === script.src) ||
         document.head.append(
           Object.assign(document.createElement('script'), {
             type: script.type,
@@ -293,8 +277,13 @@ var _settle = (visit: Visit, from: URL, loaded: Loaded): void =>
     new DOMParser().parseFromString(loaded.html, 'text/html')
   );
 
+var _hover = { timer: 0 as ReturnType<typeof setTimeout> | 0 };
+
+var _cancelHover = () => clearTimeout(_hover.timer);
+
 var _navigate = (visit: Visit): Promise<void> =>
   ((token, from, state) => (
+    _cancelHover(),
     _hooks.before.forEach(
       (callback) =>
         void callback({
@@ -309,7 +298,8 @@ var _navigate = (visit: Visit): Promise<void> =>
     (_visit.pending = !state.cancelled),
     state.cancelled
       ? Promise.resolve()
-      : _load(visit.url)
+      : _pages
+          .take(visit.url)
           .then((loaded) =>
             Promise.all(
               [..._hooks.on].map((callback) =>
@@ -352,21 +342,29 @@ var _onClick = (event: MouseEvent): void =>
         (event.preventDefault(), _navigate({ url, type: 'link', event }))
       ))(anchor && _routable(anchor)))(_anchorOf(event));
 
-var _hover = { timer: 0 as ReturnType<typeof setTimeout> | 0 };
-
 var _onHover = (event: Event): void =>
   ((anchor) =>
-    void (clearTimeout(_hover.timer),
+    void (_cancelHover(),
     anchor &&
       ((url) =>
         void (
           url &&
-          _key(url) !== _key(route.url) &&
-          (_hover.timer = setTimeout(() => _preload(url), _HOVER_MS))
+          pageKey(url) !== pageKey(route.url) &&
+          (_hover.timer = setTimeout(
+            () =>
+              void (
+                !_visit.pending &&
+                !document.hidden &&
+                !savesData() &&
+                _pages.preload(url)
+              ),
+            _HOVER_MS
+          ))
         ))(_routable(anchor))))(_anchorOf(event));
 
 var _onPop = (event: PopStateEvent): void =>
-  void (!_visit.pending && _key(new URL(location.href)) === _key(route.url)
+  void (!_visit.pending &&
+  pageKey(new URL(location.href)) === pageKey(route.url)
     ? undefined
     : _navigate({
         url: new URL(location.href),
@@ -380,6 +378,8 @@ export var startRouter = (): void =>
   document.addEventListener('click', _onClick),
   document.addEventListener('mouseover', _onHover),
   document.addEventListener('focusin', _onHover),
+  document.addEventListener('mouseout', _cancelHover),
+  document.addEventListener('focusout', _cancelHover),
   addEventListener('popstate', _onPop),
   addEventListener('pagehide', () =>
     history.replaceState({ ...history.state, scroll: scrollY }, '')

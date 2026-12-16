@@ -52,7 +52,7 @@ type V3 = Node<'vec3'>;
 type V4 = Node<'vec4'>;
 
 var _EDGE_ON = 0.3;
-var _WARP = 0.63;
+var _WARP = 0.92;
 var _VEIL = { radius: 2.4, middle: 2.5, density: 0.1 };
 
 var _fbm = (noise: Data3DTexture, p: V3, octaves = 3): F =>
@@ -127,8 +127,8 @@ export var createSteamMaterial = (
     Loop(steps, () => {
       const p = origin.add(dir.mul(t)).toVar();
       const h = p.y.div(height).toVar();
-      const rise = smoothstep(0.02, 0.2, h)
-        .mul(pow(max(smoothstep(0.14, 0.95, h).oneMinus(), 1e-4), 1.4))
+      const rise = smoothstep(0.005, 0.16, h)
+        .mul(pow(max(smoothstep(0.16, 0.91, h).oneMinus(), 1e-4), 1.4))
         .toVar();
       const radial = p.xz.length().toVar();
       veil.addAssign(
@@ -150,7 +150,7 @@ export var createSteamMaterial = (
           _row(i1.add(AXIS_LEVELS)),
           f
         ).toVar();
-        const width = mix(float(0.02), float(0.085), smoothstep(0, 0.9, h))
+        const width = mix(float(0.014), float(0.071), smoothstep(0, 0.9, h))
           .mul(STEAM_SPAN)
           .toVar();
         const strands = STRANDS.map(({ weight, thickness }, k) => ({
@@ -183,9 +183,9 @@ export var createSteamMaterial = (
 
         If(gap.lessThan(1), () => {
           const grain = vec3(
-            p.x.mul(2 / STEAM_SPAN),
-            h.mul(2.2).sub(time.mul(0.18)),
-            p.z.mul(2 / STEAM_SPAN)
+            p.x.mul(3.35 / STEAM_SPAN),
+            h.mul(3.9).sub(time.mul(0.39)),
+            p.z.mul(3.35 / STEAM_SPAN)
           )
             .add(seed)
             .toVar();
@@ -194,7 +194,7 @@ export var createSteamMaterial = (
             _fbm(noise, grain.add(vec3(5.2, time.mul(0.05), 1.3)), 2)
           ).toVar();
           const at = p.xz
-            .sub(warp.mul(h.mul(0.05).add(0.02).mul(STEAM_SPAN)))
+            .sub(warp.mul(h.mul(0.085).add(0.022).mul(STEAM_SPAN)))
             .toVar();
           const tube = strands.reduce<F>(
             (sum, strand) =>
@@ -219,10 +219,10 @@ export var createSteamMaterial = (
               ),
             float(0)
           );
-          const fibers = mix(float(0.7), float(0.35), h).add(
-            mix(float(0.3), float(0.65), h).mul(
-              smoothstep(-0.4, 0.5, _fbm(noise, grain.mul(2.3).add(3.1)))
-            )
+          const fibers = mix(
+            mix(float(0.36), float(0.05), h),
+            float(1),
+            smoothstep(-0.18, 0.29, _fbm(noise, grain.mul(1.8).add(3.1)))
           );
           const density = tube
             .mul(fibers)

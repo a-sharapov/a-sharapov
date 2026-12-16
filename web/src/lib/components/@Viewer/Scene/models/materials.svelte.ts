@@ -10,10 +10,10 @@ import { ASSETS } from '#lib/common/constants.ts';
 import { createNoiseTexture } from '../textures';
 
 export var CERAMIC = {
-  color: '#f1efeb',
-  roughness: 0.62,
-  clearcoat: 0.16,
-  clearcoatRoughness: 0.5,
+  color: '#eae8e3',
+  roughness: 0.48,
+  clearcoat: 0.26,
+  clearcoatRoughness: 0.28,
   bumpScale: 0.25,
 } as const;
 

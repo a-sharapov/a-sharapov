@@ -4,7 +4,7 @@
   import { INQUIRY_SENT, SENT_HOLD, SHOTS } from '#lib/common/constants.ts';
   import { setTheme, shell } from '#lib/common/shell.svelte.ts';
   import type { ContactRecord, NavItem, Shot, Theme } from '#lib/common/types.ts';
-  import { delay, localize } from '#lib/common/utils.ts';
+  import { delay, localize, savesData } from '#lib/common/utils.ts';
   import sound from '#lib/components/@UX/Sound/engine.ts';
   import type { Dictionary } from '#lib/i18n/context.ts';
   import {
@@ -33,6 +33,7 @@
     type Point,
     percentOf,
     placeOf,
+    preloadClips,
     type Rect,
     routeOf,
     type Spot,
@@ -65,10 +66,10 @@
   const _JUMP_MS = 600;
   const _THEME_MS = 500;
   const _HURRY = 4;
-  const _SPOTS: Spot[] = ['intro', 'resume', 'sketchbook', 'portrait', 'tablet', 'card'];
   const _STALE = new Error('stale');
 
   const reducedMotion = new MediaQuery('(prefers-reduced-motion: reduce)').current;
+  const saveData = savesData();
   const t = $derived(localize(dictionary));
   const links = $derived(cardLinks(contacts));
   const desk = $derived(deskSpots(nav));
@@ -83,7 +84,7 @@
   let probe = $state<HTMLElement>();
   let viewport = $state({ width: 0, height: 0 });
   let guard = $state<Rect>([0, 0, 0, 0]);
-  let grain = $state({ url: '', size: GRAIN_TILE });
+  let grain = $state('');
 
   let display = $state<Display>();
 
@@ -158,18 +159,20 @@
   const _seek = (el: HTMLVideoElement, at: number) =>
     at > 0 ? ((el.currentTime = at), _once(el, 'seeked')) : void (el.currentTime = 0);
 
-  const _load = (el: HTMLVideoElement, url: string, load: Load) =>
-    (el.src === url && el.readyState >= 2
-      ? Promise.resolve()
-      : ((el.src = url), _once(el, 'loadeddata'))
-    )
-      .then(() => _seek(el, load.at?.() ?? 0))
+  const _playLoaded = (el: HTMLVideoElement, load: Load) =>
+    Promise.resolve(_seek(el, load.at?.() ?? 0))
       .then(() => {
         el.loop = load.loop;
         el.playbackRate = load.rate ?? 1;
         return el.play();
       })
       .then(() => _painted(el));
+
+  const _load = (el: HTMLVideoElement, url: string, load: Load) =>
+    (el.src === url && el.readyState >= 2
+      ? Promise.resolve()
+      : ((el.src = url), _once(el, 'loadeddata'))
+    ).then(() => (reducedMotion ? undefined : _playLoaded(el, load)));
 
   const _hurried = () => engine.hurry && engine.queue.length > 0;
 
@@ -224,10 +227,7 @@
     engine.showing = { leg: null, spot, clip: null };
     engine.live = false;
     return _present(spot, { loop: true, fade: ms }).then(
-      () =>
-        void ((here = spot),
-        reducedMotion && engine.playing?.pause(),
-        phase === 'boot' && _loaded()),
+      () => void ((here = spot), phase === 'boot' && _loaded()),
       (error: unknown) => void (error === _STALE || console.error('VideoViewer:', error))
     );
   };
@@ -282,14 +282,12 @@
       ))(_origin());
 
   const _prefetch = () =>
-    ((from) =>
-      from &&
-      _SPOTS
-        .flatMap((to) => routeOf(_available(), from, to) ?? [])
-        .reduce<Promise<unknown>>(
-          (chain, name) => chain.then(() => _warm(name)),
-          Promise.resolve()
-        ))(here);
+    ((token) =>
+      preloadClips(_available(), here, { reducedMotion, saveData }).reduce<Promise<unknown>>(
+        (chain, name) =>
+          chain.then(() => (token === engine.seq && !document.hidden ? _warm(name) : undefined)),
+        Promise.resolve()
+      ))(engine.seq);
 
   const _home = () => goto('/');
 
@@ -434,31 +432,32 @@
       canvas
         .getContext('2d')
         ?.putImageData(new ImageData(grainPixels(GRAIN_TILE), GRAIN_TILE), 0, 0);
-      return {
-        url: canvas.toDataURL('image/png'),
-        size: GRAIN_TILE / devicePixelRatio,
-      };
+      return canvas.toDataURL('image/png');
     })(document.createElement('canvas'));
+
+  const _animate = () => {
+    const frame = { id: 0 };
+    const step = () => void (_tick(), (frame.id = requestAnimationFrame(step)));
+    frame.id = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame.id);
+  };
 
   const _mount = () => {
     const start = spotOf(pageShot) ?? 'intro';
-    const frame = { id: 0 };
-    const step = () => void (_tick(), (frame.id = requestAnimationFrame(step)));
+    const unwatch = sound.onResume(audio.sync);
     engine.target = start;
-    grain = _grain();
     _measure();
     display = {
-      variant: variantFor(fit.frame[2], devicePixelRatio),
+      variant: variantFor(fit.frame[2], devicePixelRatio, saveData),
       pixelRatio: devicePixelRatio,
     };
     engine.variant = display.variant;
     void _loop(start, 0);
-    frame.id = requestAnimationFrame(step);
     window.addEventListener('resize', _measure);
     window.addEventListener('keydown', onKey);
     window.addEventListener(INQUIRY_SENT, onSent);
     return () => {
-      cancelAnimationFrame(frame.id);
+      unwatch();
       sound.stop();
       window.removeEventListener('resize', _measure);
       window.removeEventListener('keydown', onKey);
@@ -474,9 +473,16 @@
 
   $effect(() => untrack(_mount));
 
+  $effect(() =>
+    phase === 'moving' || (phase !== 'boot' && here === null) ? _animate() : undefined
+  );
+
   $effect(() => {
     const theme = shell.theme;
-    untrack(() => _retheme(theme));
+    untrack(() => {
+      void (theme === 'light' && !grain && (grain = _grain()));
+      _retheme(theme);
+    });
   });
 
   $effect(() => {
@@ -574,10 +580,12 @@
       {/each}
     {/if}
   </div>
-  <div
-    class="grain"
-    style:background-image={grain.url ? `url(${grain.url})` : undefined}
-    style:background-size="{grain.size}px"
-  ></div>
+  {#if shell.theme === 'light' && display && grain}
+    <div
+      class="grain"
+      style:background-image={`url(${grain})`}
+      style:background-size="{GRAIN_TILE / display.pixelRatio}px"
+    ></div>
+  {/if}
   <DeskLabel title={label.title} on={label.on && idle} x={place[0]} y={place[1]} />
 </div>

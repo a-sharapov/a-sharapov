@@ -2,6 +2,7 @@ import {
   BackSide,
   BoxGeometry,
   Color,
+  Float32BufferAttribute,
   Mesh,
   MeshBasicMaterial,
   type Object3D,
@@ -39,12 +40,14 @@ import {
   type WebGPURenderer,
 } from 'three/webgpu';
 import type { XYZ } from '#lib/common/types.ts';
+import { onFrame } from '../layout';
 
 export var GLAZE = {
-  color: '#e7e5e1',
-  roughness: 0.42,
-  clearcoat: 0.5,
-  gloss: 0.07,
+  color: '#d8d6d3',
+  roughness: 0.46,
+  clearcoat: 0.36,
+  gloss: 0.16,
+  clearcoatRoughness: 0.24,
   f0: 0.04,
   ior: 1.5,
   specularIntensity: 0.35,
@@ -60,6 +63,24 @@ export var GLAZE = {
 export var STUDIO = {
   distance: 22,
   room: 60,
+  reflectors: [
+    {
+      at: onFrame(-19, -5, -9),
+      width: 9.5,
+      height: 19,
+      day: 39,
+      night: 9.2,
+      tint: '#ffc698',
+    },
+    {
+      at: onFrame(13, -15, -7),
+      width: 4.3,
+      height: 22,
+      day: 6.3,
+      night: 1.8,
+      tint: '#accaff',
+    },
+  ],
   day: {
     walls: 0.8,
     floor: 0.75,
@@ -172,7 +193,7 @@ export var createPorcelain = (
         name: 'porcelain',
         roughness: GLAZE.roughness,
         clearcoat: GLAZE.clearcoat,
-        clearcoatRoughness: GLAZE.gloss,
+        clearcoatRoughness: GLAZE.clearcoatRoughness,
         ior: GLAZE.ior,
         specularIntensity: GLAZE.specularIntensity,
       }),
@@ -263,7 +284,10 @@ var _emitter = (
     _placed(
       new Mesh(
         geometry,
-        new MeshBasicMaterial({ color: tint.clone().multiplyScalar(glow) })
+        new MeshBasicMaterial({
+          color: tint.clone().multiplyScalar(glow),
+          vertexColors: geometry.hasAttribute('color'),
+        })
       ),
       at
     )
@@ -303,7 +327,7 @@ var _room = (walls: number, floor: number, tint: Color) =>
             color: tint.clone().multiplyScalar(floor),
           })
         ),
-        new Vector3(0, -0.05, 0)
+        new Vector3(0, -STUDIO.distance, 0)
       ).rotateX(-Math.PI / 2)
     ),
     scene
@@ -311,6 +335,35 @@ var _room = (walls: number, floor: number, tint: Color) =>
 
 var _toward = (position: XYZ) =>
   new Vector3(...position).normalize().multiplyScalar(STUDIO.distance);
+
+var _diffuser = (width: number, height: number) =>
+  ((plane) =>
+    ((uv) =>
+      plane.setAttribute(
+        'color',
+        new Float32BufferAttribute(
+          Array.from({ length: uv.count }, (_, i) =>
+            ((x, y) => Math.sin(Math.PI * x) ** 1.5 * Math.sin(Math.PI * y))(
+              uv.getX(i),
+              uv.getY(i)
+            )
+          ).flatMap((gain) => [gain, gain, gain]),
+          3
+        )
+      ))(plane.getAttribute('uv')))(new PlaneGeometry(width, height, 12, 12));
+
+var _reflectors = (scene: Scene, mode: 'day' | 'night') =>
+  STUDIO.reflectors.forEach(
+    ({ at, width, height, day, night, tint }) =>
+      void scene.add(
+        _emitter(
+          _diffuser(width, height),
+          mode === 'day' ? day : night,
+          new Color(mode === 'day' ? '#fffaf3' : tint),
+          _toward(at)
+        )
+      )
+  );
 
 var _dispose = (root: Object3D) =>
   root.traverse(
@@ -340,6 +393,7 @@ export var bakeStudios = (
         }
       ))(pmrem.fromScene(day, 0.015), pmrem.fromScene(night, 0.015)))(
       ((scene) => (
+        _reflectors(scene, 'day'),
         STUDIO.day.windows.forEach(
           (window, i) =>
             void ((mesh) => (
@@ -357,6 +411,7 @@ export var bakeStudios = (
         scene
       ))(_room(STUDIO.day.walls, STUDIO.day.floor, white)),
       ((scene) => (
+        _reflectors(scene, 'night'),
         windows.forEach(
           (position, i) =>
             void scene.add(

@@ -36,13 +36,12 @@ export var shutterFor = (delta: number) =>
 export type Lens = {
   center: V4;
   source: TextureNode;
-  velocity: TextureNode;
+  velocity: TextureNode | null;
   shutter: F;
   pixelRatio: F;
   aberration: F;
   at?: V2;
   split?: V2;
-  motion?: boolean;
 };
 
 var _streak = (velocity: TextureNode, at: V2, shutter: F, limit: F): V2 =>
@@ -87,16 +86,16 @@ var _aberrated = (lens: Lens, at: V2): V4 =>
 var _stillLens = (lens: Lens): V4 =>
   Fn(() => _aberrated(lens, lens.at ?? screenUV))() as V4;
 
-var _motionLens = (lens: Lens): V4 =>
+var _motionLens = (lens: Lens, velocity: TextureNode): V4 =>
   Fn(() => {
     const at = lens.at ?? screenUV;
     const limit = float(MOTION.radius * 2).mul(lens.pixelRatio);
-    const own = _streak(lens.velocity, at, lens.shutter, limit).toVar();
+    const own = _streak(velocity, at, lens.shutter, limit).toVar();
     const reach = vec2(limit.mul(0.5)).div(screenSize);
     const dominant = own.toVar();
     DIAGONALS.forEach(({ 0: x, 1: y }) => {
       const other = _streak(
-        lens.velocity,
+        velocity,
         at.add(reach.mul(vec2(x, y))),
         lens.shutter,
         limit
@@ -124,7 +123,7 @@ var _motionLens = (lens: Lens): V4 =>
           .toVar();
         const tap = at.add(direction.mul(offset).div(screenSize)).toVar();
         const radius = max(
-          _streak(lens.velocity, tap, lens.shutter, limit).length().mul(0.5),
+          _streak(velocity, tap, lens.shutter, limit).length().mul(0.5),
           0.5
         );
         const distance = offset.abs();
@@ -142,4 +141,4 @@ var _motionLens = (lens: Lens): V4 =>
   })() as V4;
 
 export var lensColor = (lens: Lens): V4 =>
-  lens.motion === false ? _stillLens(lens) : _motionLens(lens);
+  lens.velocity ? _motionLens(lens, lens.velocity) : _stillLens(lens);

@@ -15,6 +15,7 @@ import {
   float,
   frameId,
   getViewPosition,
+  If,
   interleavedGradientNoise,
   Loop,
   length,
@@ -217,43 +218,47 @@ export var createVolumetrics = (
       Loop(VOLUME.steps, ({ i }) => {
         const along = span.mul(float(i).add(jitter).div(VOLUME.steps));
         const point = u.camera.add(direction.mul(along));
-        const haze = _haze(point, along);
+        const haze = _haze(point, along).toVar();
         void (
           lights.window &&
-          ((coord) =>
-            sun.addAssign(
-              _visible(windowDepth, coord)
-                .mul(gobo(coord.xy))
-                .mul(_panes(coord.xy))
-                .mul(haze)
-            ))(_shadowUv(lights.window, point))
+          If(u.shafts.greaterThan(0), () => {
+            ((coord) =>
+              sun.addAssign(
+                _visible(windowDepth, coord)
+                  .mul(gobo(coord.xy))
+                  .mul(_panes(coord.xy))
+                  .mul(haze)
+              ))(_shadowUv(lights.window!, point));
+          })
         );
         void (
           lights.lamp &&
-          ((toLamp) =>
-            ((distanceToLamp, from) =>
-              lamp.addAssign(
-                vec3(
-                  _visible(lampDepth, _shadowUv(lights.lamp!, point))
-                    .mul(
-                      smoothstep(
-                        Math.cos(VOLUME.cone[0]),
-                        Math.cos(VOLUME.cone[1]),
-                        dot(from, u.lampDirection)
+          If(u.beam.greaterThan(0), () => {
+            ((toLamp) =>
+              ((distanceToLamp, from) =>
+                lamp.addAssign(
+                  vec3(
+                    _visible(lampDepth, _shadowUv(lights.lamp!, point))
+                      .mul(
+                        smoothstep(
+                          Math.cos(VOLUME.cone[0]),
+                          Math.cos(VOLUME.cone[1]),
+                          dot(from, u.lampDirection)
+                        )
                       )
-                    )
-                    .mul(
-                      _henyeyGreenstein(
-                        dot(from, direction.negate()),
-                        VOLUME.lampPhase
+                      .mul(
+                        _henyeyGreenstein(
+                          dot(from, direction.negate()),
+                          VOLUME.lampPhase
+                        )
                       )
-                    )
-                    .div(max(distanceToLamp.mul(distanceToLamp), 4))
-                    .mul(haze)
-                )
-              ))(length(toLamp), normalize(toLamp).negate()))(
-            u.lampPosition.sub(point)
-          )
+                      .div(max(distanceToLamp.mul(distanceToLamp), 4))
+                      .mul(haze)
+                  )
+                ))(length(toLamp), normalize(toLamp).negate()))(
+              u.lampPosition.sub(point)
+            );
+          })
         );
       });
       const stride = span.div(VOLUME.steps);

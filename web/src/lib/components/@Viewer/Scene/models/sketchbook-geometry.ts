@@ -21,7 +21,14 @@ import {
   SPINE,
   smoothstep,
 } from './sketchbook-rig';
-import { extrudeFrom, MM, type SvgPaths, sheetFrom, sweepFrom } from './svg';
+import {
+  extrudeFrom,
+  indexed,
+  MM,
+  type SvgPaths,
+  sheetFrom,
+  sweepFrom,
+} from './svg';
 
 export var PAGE_HEIGHT = 210;
 var _DIVISIONS = 32;
@@ -57,7 +64,7 @@ export var buildSketchbookGeometry = (paths: SvgPaths) => {
       mergeGeometries(parts)
     );
   const covers = (['left', 'right'] as const).map((side) =>
-    ((merged) => (side === 'right' ? _sliced(merged) : merged))(
+    ((merged) => (side === 'right' ? indexed(_sliced(merged)) : merged))(
       _merge([
         _flat(`board-${side}`, BOARD, 0.6),
         _flat(`joint-${side}`, JOINT, 0.3).translate(0, 0.1 * MM, 0),

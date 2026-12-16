@@ -91,8 +91,11 @@ export var UHD_FROM = 2200;
 
 export var SNAP = 0.03;
 
-export var variantFor = (frameWidth: number, pixelRatio: number): Variant =>
-  frameWidth * pixelRatio > UHD_FROM ? 'uhd' : 'hd';
+export var variantFor = (
+  frameWidth: number,
+  pixelRatio: number,
+  saveData = false
+): Variant => (!saveData && frameWidth * pixelRatio > UHD_FROM ? 'uhd' : 'hd');
 
 export var clipUrl = (
   variant: Variant,
@@ -118,6 +121,24 @@ var _direct = (
         ? 'card-in'
         : `${from}-${to}`
   );
+
+var _DESTINATIONS: Spot[] = [
+  'intro',
+  'resume',
+  'sketchbook',
+  'portrait',
+  'tablet',
+  'card',
+];
+
+export var preloadClips = (
+  available: Record<string, Clip>,
+  from: Spot | null,
+  preferences: { reducedMotion: boolean; saveData: boolean }
+): string[] =>
+  from && !preferences.reducedMotion && !preferences.saveData
+    ? _DESTINATIONS.flatMap((to) => _direct(available, from, to) ?? [])
+    : [];
 
 var _via = (
   available: Record<string, Clip>,

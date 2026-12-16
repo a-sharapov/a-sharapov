@@ -67,6 +67,13 @@ describe('фарфор', () => {
       Math.max(STUDIO.room * (Math.sqrt(3) / 2), STUDIO.distance)
     ).toBeLessThan(100));
 
+  test('отражатели освещают глазурь ниже горизонта и не уходят под пол студии', () =>
+    STUDIO.reflectors.forEach(({ at, height }) => {
+      const center = (STUDIO.distance * at[1]) / Math.hypot(...at);
+      expect(center).toBeLessThan(0);
+      expect(center - height / 2).toBeGreaterThan(-STUDIO.distance);
+    }));
+
   test('глазурь смешивается от дня к ночи без скачка', () => {
     expect(glazeLevel(0)).toBe(GLAZE_LEVEL.day);
     expect(glazeLevel(1)).toBe(GLAZE_LEVEL.night);

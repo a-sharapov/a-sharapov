@@ -5,6 +5,7 @@ import {
   convertToTexture,
   Fn,
   float,
+  If,
   Loop,
   max,
   min,
@@ -122,7 +123,8 @@ export var lensDof = (
   focusDistance: Node,
   focusRange: Node,
   bokehScale: Node,
-  catEye: Node
+  catEye: Node,
+  finish: (color: V4) => V4
 ) => {
   const source = convertToTexture(input) as TextureNode;
   const invSize = uniform(new Vector2());
@@ -250,17 +252,26 @@ export var lensDof = (
           .mul(bokehScale as F)
           .mul(amount);
         const sum = vec4(0).toVar();
-        const aperture = _aperture(catEye as F, invSize as unknown as V2);
-        Loop(kernel.dense.length, ({ i }) => {
-          sum.addAssign(
-            source.sample(
-              at.add(
-                stride.mul(_tap(dense.element(i) as unknown as V2, aperture))
-              )
-            )
-          );
+        If(amount.greaterThan(0), () => {
+          const aperture = _aperture(catEye as F, invSize as unknown as V2);
+          Loop(kernel.dense.length, ({ i }) => {
+            sum.addAssign(
+              source
+                .sample(
+                  at.add(
+                    stride.mul(
+                      _tap(dense.element(i) as unknown as V2, aperture)
+                    )
+                  )
+                )
+                .level(float(0))
+            );
+          });
+          sum.divAssign(kernel.dense.length);
+        }).Else(() => {
+          sum.assign(source.sample(at).level(float(0)));
         });
-        return vec4(sum.rgb.div(kernel.dense.length), amount);
+        return vec4(sum.rgb, amount);
       })();
       materials.blur64.needsUpdate = true;
 
@@ -276,18 +287,24 @@ export var lensDof = (
         const stride = (invSize as unknown as V2)
           .mul(bokehScale as F)
           .mul(color.a);
-        const aperture = _aperture(catEye as F, invSize as unknown as V2);
-        Loop(kernel.sparse.length, ({ i }) => {
-          peak.assign(
-            max(
-              blur64Texture.sample(
-                at.add(
-                  stride.mul(_tap(sparse.element(i) as unknown as V2, aperture))
-                )
-              ).rgb,
-              peak
-            )
-          );
+        If(color.a.greaterThan(0), () => {
+          const aperture = _aperture(catEye as F, invSize as unknown as V2);
+          Loop(kernel.sparse.length, ({ i }) => {
+            peak.assign(
+              max(
+                blur64Texture
+                  .sample(
+                    at.add(
+                      stride.mul(
+                        _tap(sparse.element(i) as unknown as V2, aperture)
+                      )
+                    )
+                  )
+                  .level(float(0)).rgb,
+                peak
+              )
+            );
+          });
         });
         return vec4(peak, color.a);
       })();
@@ -299,13 +316,15 @@ export var lensDof = (
         const nearColor = nearTexture.sample(at);
         const farColor = farTexture.sample(at);
         const beauty = source.sample(at);
-        return vec4(
-          mix(
-            mix(beauty.rgb, farColor.rgb, min(farColor.a, 0.5).mul(2)),
-            nearColor.rgb,
-            min(nearColor.a, 0.5).mul(2)
-          ),
-          1
+        return finish(
+          vec4(
+            mix(
+              mix(beauty.rgb, farColor.rgb, min(farColor.a, 0.5).mul(2)),
+              nearColor.rgb,
+              min(nearColor.a, 0.5).mul(2)
+            ),
+            1
+          )
         );
       })();
       materials.composite.needsUpdate = true;

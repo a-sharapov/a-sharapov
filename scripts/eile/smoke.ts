@@ -34,7 +34,14 @@ var _CHECKS: Check[] = [
   { path: '/llms.txt', status: 200, type: 'text/markdown' },
   { path: '/index.md', status: 200, type: 'text/markdown' },
   { path: '/media/icons/favicon.svg', status: 200, type: 'image/svg+xml' },
-  { path: '/media/fonts/pt-sans-400-cyrillic.woff2', status: 200 },
+  { path: '/media/fonts/ofl.txt', status: 200, has: 'SIL OPEN FONT LICENSE' },
+  ...[...new Bun.Glob('*.woff2').scanSync(resolve(_ROOT, 'web/static/fonts'))]
+    .sort()
+    .map((name) => ({
+      path: `/media/fonts/${name}`,
+      status: 200,
+      type: 'font/woff2',
+    })),
   ...[...new Bun.Glob('*.mp3').scanSync(resolve(_ROOT, 'web/static/sounds'))]
     .sort()
     .map((name) => ({

@@ -4,7 +4,6 @@ import {
   type Camera,
   Color,
   LinearSRGBColorSpace,
-  MaterialBlending,
   type Matrix4,
   NeutralToneMapping,
   NoToneMapping,
@@ -12,7 +11,6 @@ import {
   Quaternion,
   RedFormat,
   SRGBColorSpace,
-  UnsignedByteType,
   Vector2,
   Vector3,
 } from 'three';
@@ -30,10 +28,6 @@ import {
   max,
   mix,
   modelViewMatrix,
-  mrt,
-  normalView,
-  output,
-  packNormalToRGB,
   pass,
   positionLocal,
   renderOutput,
@@ -56,7 +50,6 @@ import {
   velocity,
 } from 'three/tsl';
 import {
-  BlendMode,
   type Node,
   RenderPipeline,
   type TextureNode,
@@ -74,6 +67,7 @@ import { createLut } from './lens/lut';
 import { ABERRATION, lensColor, shutterFor } from './lens/motion';
 import type { MixedMood } from './mood';
 import { movers } from './movers';
+import { sceneTargets } from './mrt';
 import type { Quality } from './quality';
 import { READING, readingShare } from './reading-light';
 import { adaptFrame, type FrameSample } from './resolution';
@@ -229,20 +223,7 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
 
   const _build = (current: Camera) => {
     const scenePass = pass(scene, current);
-    scenePass.setMRT(
-      mrt({
-        output,
-        normal: packNormalToRGB(normalView),
-        velocity,
-        cores: vec4(0),
-      })
-        .setBlendMode('normal', new BlendMode(MaterialBlending))
-        .setBlendMode('velocity', new BlendMode(MaterialBlending))
-        .setBlendMode('cores', new BlendMode(MaterialBlending))
-    );
-    scenePass.getTexture('normal').type = UnsignedByteType;
-    scenePass.getTexture('cores').type = UnsignedByteType;
-    const cores = scenePass.getTextureNode('cores');
+    const { cores, motion } = sceneTargets(scenePass, aoOn, traaOn || motionOn);
     void (
       import.meta.env.DEV &&
       Object.assign(
@@ -252,7 +233,6 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
     );
     const color = scenePass.getTextureNode('output');
     const depth = scenePass.getTextureNode('depth');
-    const motion = scenePass.getTextureNode('velocity');
     const viewZ = scenePass.getViewZNode();
 
     aoRatio = gpu.getPixelRatio();
@@ -324,16 +304,17 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
           )
         : lit;
 
-    const jittered = traaOn
-      ? _steady(
-          new TRAANode(
-            convertToTexture(aired, null, null, _FLAT) as never,
-            depth,
-            motion,
-            current
+    const jittered =
+      traaOn && motion
+        ? _steady(
+            new TRAANode(
+              convertToTexture(aired, null, null, _FLAT) as never,
+              depth,
+              motion,
+              current
+            )
           )
-        )
-      : null;
+        : null;
     prime =
       jittered &&
       (() =>
@@ -356,19 +337,21 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
         .mul(controls.focusRange)
         .mul(smoothstep(_RADIAL.from, _RADIAL.to, fromFocus))
     );
-    const focused: Node<'vec4'> = dofOn
+    const _detail = (focused: Node<'vec4'>) =>
+      _DISABLED.has('nocores')
+        ? focused
+        : vec4(focused.rgb.mul(cores.a.oneMinus()).add(cores.rgb), focused.a);
+    const sharp: Node<'vec4'> = dofOn
       ? (lensDof(
           smooth,
           radialViewZ,
           controls.focusDistance,
           controls.focusRange,
           controls.bokeh,
-          controls.catEye
+          controls.catEye,
+          _detail
         ) as unknown as Node<'vec4'>)
-      : smooth;
-    const sharp: Node<'vec4'> = _DISABLED.has('nocores')
-      ? focused
-      : vec4(focused.rgb.mul(cores.a.oneMinus()).add(cores.rgb), focused.a);
+      : _detail(smooth);
     const source = _texture(sharp);
     const warp = glitchWarp(controls.glitch, controls.pixel, controls.seed);
     const lensed = lensColor({
@@ -380,11 +363,10 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
       source,
       at: warp.at,
       split: warp.split,
-      velocity: motion as unknown as TextureNode,
+      velocity: motionOn ? (motion as TextureNode | null) : null,
       shutter: controls.shutter,
       pixelRatio: controls.pixelRatio,
       aberration: controls.aberration,
-      motion: motionOn,
     });
 
     const glowPass = bloomOn
@@ -459,14 +441,18 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
     ((active: boolean) =>
       ((state) =>
         void ((controls.glitch.value = state.glitch),
-        (controls.pixel.value = state.pixel * gpu.getPixelRatio()),
+        (controls.pixel.value = state.pixel),
         (controls.seed.value = _REDUCED_MOTION
           ? 0
           : Math.floor(now / (GLITCH.step * 1000))),
         viewer.glitch !== active && (viewer.glitch = active),
         active || (rig.glitch = -1)))(
         active
-          ? glitchAt((now - rig.glitch) / 1000, _REDUCED_MOTION)
+          ? glitchAt(
+              (now - rig.glitch) / 1000,
+              _REDUCED_MOTION,
+              gpu.getPixelRatio()
+            )
           : { glitch: 0, pixel: 1 }
       ))(rig.glitch >= 0 && now - rig.glitch < GLITCH.seconds * 1000);
 
@@ -517,11 +503,9 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
     frames: 0,
   };
   const _size = new Vector2();
-  const _still = (mood: MixedMood, perspective: PerspectiveCamera) =>
+  const _stationary = (mood: MixedMood, perspective: PerspectiveCamera) =>
     !_DISABLED.has('nofreeze') &&
     reference.frames >= _STILL.frames &&
-    !rig.shadowsDirty &&
-    !rig.shadowsRedrawn &&
     mood === reference.mood &&
     perspective.fov === reference.fov &&
     gpu.getDrawingBufferSize(_size).equals(reference.size) &&
@@ -529,7 +513,8 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
     perspective.quaternion.angleTo(reference.quaternion) < _STILL.angle;
   const _settle = (mood: MixedMood) =>
     ((perspective) =>
-      void ((rig.still = _still(mood, perspective)),
+      void ((rig.stationary = _stationary(mood, perspective)),
+      (rig.still = rig.stationary && !rig.shadowsDirty && !rig.shadowsRedrawn),
       rig.still ||
         (reference.position.copy(perspective.position),
         reference.quaternion.copy(perspective.quaternion),
@@ -590,7 +575,7 @@ export var bindPostFx = (getMood: () => MixedMood, quality: Quality) => {
         maxPixels: quality.maxPixels,
         limit: quality.dpr,
         phase: viewer.phase,
-        still: rig.still,
+        still: rig.still || rig.quiet,
         visible: document.visibilityState === 'visible',
         escape: quality.tier === 'low',
         samples,

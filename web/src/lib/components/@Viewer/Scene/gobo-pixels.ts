@@ -2,11 +2,11 @@ export var GOBO_SIZE = 256;
 
 export var GOBO = {
   bars: [
-    { axis: 0, at: 0.3, width: 0.014, soft: 0.03 },
+    { axis: 0, at: 0.315, width: 0.012, soft: 0.032 },
     { axis: 1, at: 0.66, width: 0.012, soft: 0.028 },
   ],
-  bar: 0.3,
-  leaves: { scale: 2.6, from: [0.36, 0.5], soft: 0.1, strength: 0.55 },
+  bar: 0.48,
+  leaves: { scale: 2.9, from: [0.37, 0.485], soft: 0.1, strength: 0.63 },
   gust: { every: [20, 40], seconds: [3, 5], sway: 0.006 },
 };
 

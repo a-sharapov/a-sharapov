@@ -8,8 +8,8 @@ export var AXIS_LEVELS = 48;
 export var STEAM_SPAN = 10;
 
 export var STRANDS = [
-  { weight: 1, rate: 13, speed: 1.1, thickness: 1 },
-  { weight: 0.45, rate: 14.5, speed: 1.3, thickness: 1.6 },
+  { weight: 0.79, rate: 13, speed: 1.1, thickness: 1 },
+  { weight: 0.41, rate: 16.8, speed: 1.42, thickness: 1.52 },
 ];
 
 var _smoothstep = (from: number, to: number, x: number) =>
@@ -46,13 +46,13 @@ export var strandCenter = (
 ) => {
   const { rate, speed } = STRANDS[k]!;
   const chaos = (x: number, pace: number) =>
-    noise2(h * 1.6 - time * 0.35 + k * 3.1 + x, time * pace + seed);
+    noise2(h * 2.45 - time * 0.29 + k * 3.1 + x, time * pace + seed);
   const swell = chaos(7.7, 0.07);
   const phase =
-    h * rate - time * speed + seed * 1.7 + k * 0.9 + chaos(0, 0.11) * 2.4;
+    h * rate - time * speed + seed * 1.7 + k * 2.2 + chaos(0, 0.11) * 2.45;
   const turn = phase * 0.83 + swell * 1.4 + 0.7 + k;
   const amplitude =
-    _smoothstep(0, 0.18, h) * (0.12 * h + 0.16) * (1 + 0.35 * swell);
+    _smoothstep(0, 0.16, h) * (0.21 * h + 0.055) * (1 + 0.42 * swell);
   const drift = time * 0.09 + seed * 0.3;
   return [
     (amplitude * (Math.sin(phase) + 0.28 * Math.sin(2 * phase + 1.3)) +

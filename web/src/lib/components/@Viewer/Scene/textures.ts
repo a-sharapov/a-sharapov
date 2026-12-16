@@ -85,8 +85,8 @@ var _LOGO_ASPECT = 247.338 / 718.887;
 
 var _INK = '#2a292d';
 
-var _SANS = '"PT Sans", "PT Sans Fallback", sans-serif';
-var _NARROW = `"PT Sans Narrow", "PT Sans Narrow Fallback", ${_SANS}`;
+var _SANS = '"AS Desk Sans", "PT Sans", "PT Sans Fallback", sans-serif';
+var _NARROW = `"AS Desk Sans Narrow", "PT Sans Narrow", "PT Sans Narrow Fallback", ${_SANS}`;
 
 var _svgImage = (svg: string) =>
   ((image) => image.decode().then(() => image))(

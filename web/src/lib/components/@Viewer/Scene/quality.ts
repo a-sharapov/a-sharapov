@@ -27,7 +27,7 @@ export var QUALITY: Record<Tier, Quality> = {
   high: {
     tier: 'high',
     dpr: [1, 1.75],
-    maxPixels: Number.POSITIVE_INFINITY,
+    maxPixels: 3840 * 2400,
     ao: true,
     aoHalfResolution: false,
     dof: true,

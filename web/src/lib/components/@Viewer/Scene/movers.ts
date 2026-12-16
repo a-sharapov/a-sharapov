@@ -1,4 +1,5 @@
-import { type Object3D, Vector3 } from 'three';
+import { type Object3D, Vector2, Vector3 } from 'three';
+import { CARD_SIZE } from './card-face';
 
 export var MOVERS = {
   'actor-plane': 10,
@@ -18,6 +19,7 @@ export type MoverName = keyof typeof MOVERS;
 export type Mover = {
   radius: number;
   position: Vector3;
+  right: Vector2;
   velocity: Vector3;
   speed: number;
   seen: boolean;
@@ -31,12 +33,15 @@ export var movers = Object.fromEntries(
     {
       radius: MOVERS[name],
       position: new Vector3(),
+      right: new Vector2(1, 0),
       velocity: new Vector3(),
       speed: 0,
       seen: false,
     },
   ])
 ) as Record<MoverName, Mover>;
+
+export var cardEdge = new Vector3();
 
 var _objects = new Map<MoverName, Object3D>();
 var _next = new Vector3();
@@ -49,6 +54,11 @@ var _resolve = (root: Object3D, name: MoverName) =>
 
 var _step = (mover: Mover, object: Object3D, delta: number) => (
   object.getWorldPosition(_next),
+  mover === movers.card &&
+    cardEdge.set(0, -CARD_SIZE[1] / 2, 0).applyMatrix4(object.matrixWorld),
+  mover.right
+    .set(object.matrixWorld.elements[0], object.matrixWorld.elements[2])
+    .normalize(),
   mover.seen
     ? mover.velocity
         .subVectors(_next, mover.position)

@@ -90,6 +90,16 @@
   }
 }
 
+@media (min-width: 48.0625rem) and (min-height: 30.0625rem) {
+  main[data-shot='tablet'] {
+    align-content: center;
+  }
+
+  .sheet[data-shot='tablet'] {
+    --sheet-w: clamp(39rem, 76vw, 64rem);
+  }
+}
+
 @media (max-width: 48rem), (max-height: 30rem) {
   .sheet[data-layout='notfound'] {
     --screen: url(/images/404-light.webp);

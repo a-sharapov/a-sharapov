@@ -10,6 +10,7 @@ import {
   legOf,
   type Manifest,
   placeOf,
+  preloadClips,
   type Rect,
   routeOf,
   spotOf,
@@ -89,6 +90,28 @@ describe('video version: routes', () => {
     ]);
     expect(routeOf(clips, 'intro', 'tablet')).toBeNull();
     expect(routeOf(clips, 'resume', 'tablet')).toBeNull();
+  });
+
+  test('preloads only direct departures from the current shot', () => {
+    const prefs = { reducedMotion: false, saveData: false };
+    expect(preloadClips(clips, 'intro', prefs)).toEqual([
+      'intro-resume',
+      'intro-sketchbook',
+      'card-out',
+    ]);
+    expect(preloadClips(clips, 'tablet', prefs)).toEqual(['tablet-intro']);
+    expect(preloadClips(clips, 'card', prefs)).toEqual(['card-in']);
+    expect(preloadClips(clips, null, prefs)).toEqual([]);
+  });
+
+  test('skips speculative downloads for reduced motion and data saving', () => {
+    expect(
+      preloadClips(clips, 'intro', { reducedMotion: true, saveData: false })
+    ).toEqual([]);
+    expect(
+      preloadClips(clips, 'intro', { reducedMotion: false, saveData: true })
+    ).toEqual([]);
+    expect(variantFor(1530, 2, true)).toBe('hd');
   });
 
   test('clip names carry their ends', () => {

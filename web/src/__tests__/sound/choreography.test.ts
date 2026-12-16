@@ -157,6 +157,29 @@ describe('звуки предметов', () => {
 });
 
 describe('синхронизация видео', () => {
+  test('светильник получает положение без непрерывного опроса видео', () => {
+    const power: number[] = [];
+    const gain: number[] = [];
+    const audio = {
+      active: false,
+      play: () => undefined,
+      frame: ({ lamp }: { lamp: { power: number; gain: number } }) =>
+        void (power.push(lamp.power), gain.push(lamp.gain)),
+    };
+    const track = createVideoSound('light', audio);
+    track.swap('intro', null, null, 'dark');
+    expect(power).toEqual([]);
+    audio.active = true;
+    track.sync();
+    track.tick(null);
+    track.swap('sketchbook', null, null, 'light');
+    track.tick(null);
+    track.swap('intro', legOf('sketchbook-intro'), null, 'light');
+    track.sync();
+    expect(power).toEqual([1, 0]);
+    expect(gain).toEqual([1, 0.65]);
+  });
+
   const rig = () => {
     const cues: Cue[] = [];
     const audio = {

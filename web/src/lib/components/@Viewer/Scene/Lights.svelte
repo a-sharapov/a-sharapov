@@ -6,6 +6,7 @@
   import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   import { uniform } from 'three/tsl';
   import { PMREMGenerator, type WebGPURenderer } from 'three/webgpu';
+  import { lerp } from '#lib/common/utils.ts';
   import { GOBO, gustEnvelope, sharedGobo, swayAt } from './gobo';
   import {
     breathAt,
@@ -118,6 +119,8 @@
     },
     {
       position: WINDOWS[1]!,
+      rim: onFrame(-93, -54, 25),
+      edge: 0.58,
       share: 0.17,
       lightSize: 170,
       samples: 20,
@@ -125,6 +128,8 @@
     },
     {
       position: WINDOWS[2]!,
+      rim: onFrame(108, -86, 32),
+      edge: 0.45,
       share: 0.12,
       lightSize: 260,
       samples: 16,
@@ -136,6 +141,18 @@
   }));
 
   const _DUSK_DIP = 0.4;
+
+  type WindowLight = (typeof _WINDOWS)[number];
+  const _window = ({ position, rim = position }: WindowLight, night: number, dusk: number) =>
+    [
+      lerp(position[0], rim[0], night),
+      lerp(position[1], rim[1], night) * (1 - _DUSK_DIP * dusk),
+      lerp(position[2], rim[2], night),
+    ] as [number, number, number];
+
+  const _intensity = ({ share, edge = 0 }: WindowLight, i: number) =>
+    mood.sun * share * (i === 0 ? mood.key * (1 - MOMENTS.cloud * cloud) : mood.side) +
+    edge * mood.night ** 3;
 
   $effect(() => {
     gobo.strength.value = intro;
@@ -171,9 +188,9 @@
 />
 
 <T.PointLight
-  position={onFrame(-16, 34, 22)}
+  position={onFrame(0, 22, 18)}
   color={mood.colors.lamp}
-  intensity={520 * mood.fill}
+  intensity={230 * mood.fill}
   decay={2}
   distance={0}
 />
@@ -181,7 +198,7 @@
 <T.SpotLight
   position={onFrame(3, 14, 9)}
   color={'#ffe2c4'}
-  intensity={240 * mood.fill * intro}
+  intensity={280 * mood.fill * intro}
   decay={2}
   angle={0.56}
   penumbra={0.62}
@@ -191,9 +208,9 @@
 {#each _WINDOWS as window, i (i)}
   <T.DirectionalLight
     name={i === 0 ? WINDOW_LIGHT : undefined}
-    position={[window.position[0], window.position[1] * (1 - _DUSK_DIP * mood.dusk), window.position[2]]}
+    position={_window(window, mood.night, mood.dusk)}
     color={i === 0 ? mood.colors.sun : mood.colors.side}
-    intensity={mood.sun * window.share * (i === 0 ? mood.key * (1 - MOMENTS.cloud * cloud) : mood.side)}
+    intensity={_intensity(window, i)}
     castShadow={shadows && (i === 0 || extraShadows)}
     shadow.mapSize={[i === 0 ? map : window.map, i === 0 ? map : window.map]}
     shadow.filterNode={window.filter}

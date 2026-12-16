@@ -163,7 +163,7 @@
 
   bindPostFx(() => mood, quality);
 
-  const { scene } = useThrelte();
+  const { scene, renderStage } = useThrelte();
   let warmup = 45;
   const stale = new Set<Light>();
   const _redraw = (light: Light, shadow: LightShadow, dirty: boolean) =>
@@ -219,7 +219,11 @@
           .forEach(_uncull))
   );
 
-  useTask('movers', (delta) => trackMovers(scene, delta));
+  useTask('movers', (delta) => trackMovers(scene, delta), {
+    stage: renderStage,
+    before: 'postfx',
+    autoInvalidate: false,
+  });
   onDestroy(resetMovers);
 
   warmRoomsAside(ROOM_WARMUP);

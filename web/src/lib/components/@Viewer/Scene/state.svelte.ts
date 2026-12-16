@@ -1,4 +1,5 @@
 import type { Shot, XYZ } from '#lib/common/types.ts';
+import { createCadence } from './idle-fps';
 import { PAPER } from './layout';
 import type { Mood } from './mood';
 import { type Pose, SHEET_REST, type Sheet } from './shots';
@@ -46,7 +47,7 @@ export var rig = {
   thrown: -1,
   shadowsDirty: true,
   shadowsRedrawn: true,
-  still: false,
+  ...createCadence(),
   sheet: { size: [...SHEET_REST], yaw: PAPER.yaw } as Sheet,
   card: { flip: 0, focus: [0, 0, 0] as XYZ },
   lamp: {

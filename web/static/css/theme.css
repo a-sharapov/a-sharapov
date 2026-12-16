@@ -38,10 +38,12 @@
   --ink: var(--dark);
   --ink-2: #2a292d;
 
-  --font: 'PT Sans', 'PT Sans Fallback', 'PT Sans Fallback Roboto', sans-serif;
+  --font:
+    'AS Desk Sans', 'PT Sans', 'PT Sans Fallback', 'PT Sans Fallback Roboto',
+    sans-serif;
   --font-narrow:
-    'PT Sans Narrow', 'PT Sans Narrow Fallback', 'PT Sans Narrow Fallback Roboto',
-    var(--font);
+    'AS Desk Sans Narrow', 'PT Sans Narrow', 'PT Sans Narrow Fallback',
+    'PT Sans Narrow Fallback Roboto', var(--font);
 
   --fs-1: 0.6875rem;
   --fs-2: 0.8125rem;

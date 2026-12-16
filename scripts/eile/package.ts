@@ -119,34 +119,52 @@ var _styles = (): Promise<string> =>
     ].join('\n')
   );
 
-var _fontFace = (block: string): { css: string; path: string } =>
+var _fontFace = (block: string) =>
   ((file) => ({
     path: `fonts/${file}`,
     css: block.replace(/\s+/g, ' ').replace(`url(/fonts/${file})`, '__URL__'),
+    preload: file.endsWith('-400-cyrillic.woff2'),
   }))(block.match(/url\(\/fonts\/([^)]+)\)/)?.[1] ?? '');
+
+var _DENSE = '(min-resolution: 2dppx)';
+
+var _fontSets = (blocks: string[]) => [
+  { query: `not all and ${_DENSE}`, faces: blocks.map(_fontFace) },
+  {
+    query: _DENSE,
+    faces: blocks.map((block) =>
+      _fontFace(
+        block
+          .replace('PT Sans', 'AS Desk Sans')
+          .replace('/pt-sans-', '/as-desk-')
+      )
+    ),
+  },
+];
 
 var _fonts = (): Promise<string> =>
   _text(resolve(_STATIC, 'css/fonts.css')).then((css) =>
-    ((faces) =>
-      [
-        '<script>',
-        "  import { media } from '$core';",
-        '',
-        `  const _FACES = ${JSON.stringify(faces.map(_fontFace), null, 2).replace(/\n/g, '\n  ')};`,
-        '',
-        "  const _PRELOAD = ['fonts/pt-sans-400-cyrillic.woff2', 'fonts/pt-sans-narrow-400-cyrillic.woff2'];",
-        '',
-        "  const style = `<style>${_FACES.map((_) => _.css.replace('__URL__', `url(${media(_.path)})`)).join('')}</style>`;",
-        '</script>',
-        '',
-        '<svelte:head>',
-        '  {#each _PRELOAD as path (path)}',
-        '    <link rel="preload" href={media(path)} as="font" type="font/woff2" crossorigin="anonymous" />',
-        '  {/each}',
-        '  {@html style}',
-        '</svelte:head>',
-        '',
-      ].join('\n'))(_faces(css).remote)
+    [
+      '<script>',
+      "  import { media } from '$core';",
+      '',
+      `  const _SETS = ${JSON.stringify(_fontSets(_faces(css).remote), null, 2).replace(/\n/g, '\n  ')};`,
+      '',
+      "  const _face = ({ css, path }) => css.replace('__URL__', 'url(' + media(path) + ')');",
+      "  const _set = ({ query, faces }) => '@media ' + query + '{' + faces.map(_face).join('') + '}';",
+      "  const style = '<style>' + _SETS.map(_set).join('') + '</style>';",
+      '</script>',
+      '',
+      '<svelte:head>',
+      '  {#each _SETS as { query, faces } (query)}',
+      '    {#each faces.filter((face) => face.preload) as { path } (path)}',
+      '      <link rel="preload" href={media(path)} media={query} as="font" type="font/woff2" crossorigin="anonymous" />',
+      '    {/each}',
+      '  {/each}',
+      '  {@html style}',
+      '</svelte:head>',
+      '',
+    ].join('\n')
   );
 
 var _svg = (svg: string): string => svg.replace(/^<\?xml[^>]*>\s*/, '');

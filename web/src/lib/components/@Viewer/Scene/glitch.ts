@@ -23,9 +23,10 @@ export var tapCard = (now: number, idle = true): boolean =>
       : [now]
   );
 
-export var glitchAt = (seconds: number, reduced = false) =>
+export var glitchAt = (seconds: number, reduced = false, ratio = 1) =>
   ((fall) => ({
-    pixel: 1 + (GLITCH.pixel - 1) * _smooth(0.4, 3.4, seconds) ** 2 * fall,
+    pixel:
+      1 + (GLITCH.pixel * ratio - 1) * _smooth(0.4, 3.4, seconds) ** 2 * fall,
     glitch: reduced
       ? 0
       : _smooth(0, 0.5, seconds) *

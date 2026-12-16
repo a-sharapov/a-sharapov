@@ -160,6 +160,10 @@ const _determinism = ({ theme, scale }: { theme: Theme; scale: number }) => {
         (tier) => void (tier.dpr = [scale, scale])
       )
   );
+  void import('/src/lib/components/@Viewer/Scene/idle-fps.ts').then(
+    (module: { QUIET: { after: number } }) =>
+      void (module.QUIET.after = Number.POSITIVE_INFINITY)
+  );
   void import('/src/lib/components/@Viewer/Scene/lens/film.ts').then(
     (module: { GRAIN: { gain: number } }) => void (module.GRAIN.gain = 0)
   );

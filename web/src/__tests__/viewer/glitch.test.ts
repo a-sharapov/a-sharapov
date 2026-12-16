@@ -49,6 +49,13 @@ describe('glitch', () => {
     ).toBeGreaterThan(0.6);
   });
 
+  test('высокая плотность не укрупняет пиксели вне сбоя', () =>
+    [0.75, 1, 1.75, 2.4].forEach((ratio) => {
+      expect(glitchAt(0, false, ratio).pixel).toBe(1);
+      expect(glitchAt(GLITCH.seconds, true, ratio).pixel).toBe(1);
+      expect(glitchAt(4, false, ratio).pixel).toBeCloseTo(GLITCH.pixel * ratio);
+    }));
+
   test('при reduced motion остаётся только пикселизация', () => {
     expect(
       [0.5, 1, 2, 3, 4, 5].every((t) => glitchAt(t, true).glitch === 0)

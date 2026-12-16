@@ -30,7 +30,7 @@ export var onFrame = (right: number, depth: number, height = 0): XYZ => [
 export var ORIGIN: Placement = { position: [0, 0, 0], yaw: 0 };
 
 export var WINDOWS: XYZ[] = [
-  onFrame(52, 48, 54),
+  onFrame(41, 58, 47),
   onFrame(-56, 34, 42),
   onFrame(4, 12, 140),
 ];
