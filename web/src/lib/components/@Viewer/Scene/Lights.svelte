@@ -178,6 +178,16 @@
   distance={0}
 />
 
+<T.SpotLight
+  position={onFrame(3, 14, 9)}
+  color={'#ffe2c4'}
+  intensity={240 * mood.fill * intro}
+  decay={2}
+  angle={0.56}
+  penumbra={0.62}
+  distance={27}
+/>
+
 {#each _WINDOWS as window, i (i)}
   <T.DirectionalLight
     name={i === 0 ? WINDOW_LIGHT : undefined}

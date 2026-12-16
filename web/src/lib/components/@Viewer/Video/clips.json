@@ -384,7 +384,85 @@
         "reveal": 2.176
       },
       "intro-portrait": {
-        "seconds": 3.936,
+        "seconds": 3.904,
+        "reveal": 2.176
+      },
+      "resume-intro": {
+        "seconds": 2.176,
+        "reveal": 1.728
+      },
+      "resume-sketchbook": {
+        "seconds": 2.688,
+        "reveal": 2.176
+      },
+      "resume-portrait": {
+        "seconds": 3.968,
+        "reveal": 2.176
+      },
+      "sketchbook-intro": {
+        "seconds": 2.72,
+        "reveal": 2.176
+      },
+      "sketchbook-resume": {
+        "seconds": 2.88,
+        "reveal": 2.176
+      },
+      "sketchbook-portrait": {
+        "seconds": 3.584,
+        "reveal": 2.176
+      },
+      "portrait-intro": {
+        "seconds": 2.912,
+        "reveal": 1.344
+      },
+      "portrait-resume": {
+        "seconds": 4.544,
+        "reveal": 1.824
+      },
+      "portrait-sketchbook": {
+        "seconds": 4.544,
+        "reveal": 2.176
+      },
+      "tablet-intro": {
+        "seconds": 2.112,
+        "reveal": 1.664
+      },
+      "tablet-resume": {
+        "seconds": 2.528,
+        "reveal": 1.824
+      },
+      "tablet-sketchbook": {
+        "seconds": 2.624,
+        "reveal": 2.176
+      },
+      "tablet-portrait": {
+        "seconds": 3.776,
+        "reveal": 2.176
+      },
+      "card-out": {
+        "seconds": 1.088
+      },
+      "card-in": {
+        "seconds": 1.088
+      },
+      "toss": {
+        "seconds": 10.208,
+        "reveal": 6.752,
+        "thrown": 3.2,
+        "away": 5.664
+      }
+    },
+    "dark": {
+      "intro-resume": {
+        "seconds": 2.528,
+        "reveal": 1.824
+      },
+      "intro-sketchbook": {
+        "seconds": 2.72,
+        "reveal": 2.176
+      },
+      "intro-portrait": {
+        "seconds": 3.904,
         "reveal": 2.176
       },
       "resume-intro": {
@@ -451,186 +529,108 @@
         "thrown": 3.2,
         "away": 5.664
       }
-    },
-    "dark": {
-      "intro-resume": {
-        "seconds": 2.528,
-        "reveal": 1.824
-      },
-      "intro-sketchbook": {
-        "seconds": 2.72,
-        "reveal": 2.176
-      },
-      "intro-portrait": {
-        "seconds": 3.936,
-        "reveal": 2.176
-      },
-      "resume-intro": {
-        "seconds": 2.176,
-        "reveal": 1.728
-      },
-      "resume-sketchbook": {
-        "seconds": 2.688,
-        "reveal": 2.176
-      },
-      "resume-portrait": {
-        "seconds": 3.968,
-        "reveal": 2.176
-      },
-      "sketchbook-intro": {
-        "seconds": 2.72,
-        "reveal": 2.176
-      },
-      "sketchbook-resume": {
-        "seconds": 2.88,
-        "reveal": 2.176
-      },
-      "sketchbook-portrait": {
-        "seconds": 3.584,
-        "reveal": 2.176
-      },
-      "portrait-intro": {
-        "seconds": 2.912,
-        "reveal": 1.312
-      },
-      "portrait-resume": {
-        "seconds": 4.544,
-        "reveal": 1.824
-      },
-      "portrait-sketchbook": {
-        "seconds": 4.544,
-        "reveal": 2.176
-      },
-      "tablet-intro": {
-        "seconds": 2.112,
-        "reveal": 1.664
-      },
-      "tablet-resume": {
-        "seconds": 2.528,
-        "reveal": 1.824
-      },
-      "tablet-sketchbook": {
-        "seconds": 2.624,
-        "reveal": 2.176
-      },
-      "tablet-portrait": {
-        "seconds": 3.776,
-        "reveal": 2.176
-      },
-      "card-out": {
-        "seconds": 1.056
-      },
-      "card-in": {
-        "seconds": 1.056
-      },
-      "toss": {
-        "seconds": 10.208,
-        "reveal": 6.72,
-        "thrown": 3.2,
-        "away": 5.664
-      }
     }
   },
   "versions": {
-    "hd/dark/card": "a324a16cf5",
-    "hd/dark/card-in": "466d1c5333",
-    "hd/dark/card-out": "fe4d9d8243",
-    "hd/dark/intro": "c2bd282b58",
-    "hd/dark/intro-portrait": "5b21a8c5a8",
-    "hd/dark/intro-resume": "a3ea98ab56",
-    "hd/dark/intro-sketchbook": "ef0b048676",
+    "hd/dark/card": "f24de4397d",
+    "hd/dark/card-in": "401c4040a4",
+    "hd/dark/card-out": "8f78a4da91",
+    "hd/dark/intro": "19a7254259",
+    "hd/dark/intro-portrait": "aa892d6717",
+    "hd/dark/intro-resume": "3282b7eadb",
+    "hd/dark/intro-sketchbook": "728b9ada36",
     "hd/dark/portrait": "36312846a2",
-    "hd/dark/portrait-intro": "82e88a8d8b",
+    "hd/dark/portrait-intro": "b674e55f42",
     "hd/dark/portrait-resume": "f4200aeffc",
     "hd/dark/portrait-sketchbook": "622b038c28",
     "hd/dark/resume": "d23d550d50",
-    "hd/dark/resume-intro": "cd9c280b71",
+    "hd/dark/resume-intro": "a20e876424",
     "hd/dark/resume-portrait": "f33f5edbec",
     "hd/dark/resume-sketchbook": "2c7a5bd91d",
     "hd/dark/sketchbook": "e1ce01290f",
-    "hd/dark/sketchbook-intro": "d63257186e",
+    "hd/dark/sketchbook-intro": "bf44764e83",
     "hd/dark/sketchbook-portrait": "83ce01e953",
     "hd/dark/sketchbook-resume": "832ce10b9b",
     "hd/dark/tablet": "18eecef916",
-    "hd/dark/tablet-intro": "4cb0d73e52",
+    "hd/dark/tablet-intro": "6d02477f76",
     "hd/dark/tablet-portrait": "ccc74a5975",
     "hd/dark/tablet-resume": "90f2a75f67",
     "hd/dark/tablet-sketchbook": "1c71edc3c6",
-    "hd/dark/toss": "d4eda178b1",
-    "hd/light/card": "395da9219b",
-    "hd/light/card-in": "2d14f7189f",
-    "hd/light/card-out": "4b02ea4db6",
-    "hd/light/intro": "888521cff5",
-    "hd/light/intro-portrait": "387772e345",
-    "hd/light/intro-resume": "21e919036f",
-    "hd/light/intro-sketchbook": "185f44bf49",
+    "hd/dark/toss": "3d0b4b30ba",
+    "hd/light/card": "78c56833c8",
+    "hd/light/card-in": "4141a8c33e",
+    "hd/light/card-out": "7572a1358f",
+    "hd/light/intro": "559ec25a68",
+    "hd/light/intro-portrait": "b965250088",
+    "hd/light/intro-resume": "d285c5a6a1",
+    "hd/light/intro-sketchbook": "85582dbdfc",
     "hd/light/portrait": "4f6442c509",
-    "hd/light/portrait-intro": "a339c3fc89",
+    "hd/light/portrait-intro": "1cf32afc52",
     "hd/light/portrait-resume": "8dedee761d",
     "hd/light/portrait-sketchbook": "53a071b0d5",
     "hd/light/resume": "5d28f09e3c",
-    "hd/light/resume-intro": "126316ff1c",
+    "hd/light/resume-intro": "2d1479a5bb",
     "hd/light/resume-portrait": "0e3e1ea642",
     "hd/light/resume-sketchbook": "6ddfda7de4",
     "hd/light/sketchbook": "97e29d8c73",
-    "hd/light/sketchbook-intro": "51111d1bee",
+    "hd/light/sketchbook-intro": "4d341e6e41",
     "hd/light/sketchbook-portrait": "3af61c0a83",
     "hd/light/sketchbook-resume": "2c8c00c47c",
     "hd/light/tablet": "c647b01050",
-    "hd/light/tablet-intro": "161cc711e8",
+    "hd/light/tablet-intro": "3a0b1f2e97",
     "hd/light/tablet-portrait": "445aca207d",
     "hd/light/tablet-resume": "9e58a4e0cb",
     "hd/light/tablet-sketchbook": "6b55f32612",
-    "hd/light/toss": "79171eb633",
-    "uhd/dark/card": "9834db4c46",
-    "uhd/dark/card-in": "706bb1fe8d",
-    "uhd/dark/card-out": "0df102d24a",
-    "uhd/dark/intro": "10942e63e6",
-    "uhd/dark/intro-portrait": "9d78f78d19",
-    "uhd/dark/intro-resume": "bca3232631",
-    "uhd/dark/intro-sketchbook": "e5b9854cf2",
+    "hd/light/toss": "209599e21b",
+    "uhd/dark/card": "e4dcba53f8",
+    "uhd/dark/card-in": "f432d721ff",
+    "uhd/dark/card-out": "a11ca770e8",
+    "uhd/dark/intro": "fe04aeaaed",
+    "uhd/dark/intro-portrait": "32c06cd341",
+    "uhd/dark/intro-resume": "b5060829aa",
+    "uhd/dark/intro-sketchbook": "87a61859ce",
     "uhd/dark/portrait": "2c12f71265",
-    "uhd/dark/portrait-intro": "28f21c4668",
+    "uhd/dark/portrait-intro": "d68a314968",
     "uhd/dark/portrait-resume": "fe0c3ae276",
     "uhd/dark/portrait-sketchbook": "a047514d7a",
     "uhd/dark/resume": "77e133b6d0",
-    "uhd/dark/resume-intro": "9905dbb500",
+    "uhd/dark/resume-intro": "4799528209",
     "uhd/dark/resume-portrait": "c98e3146d4",
     "uhd/dark/resume-sketchbook": "dae9eb532b",
     "uhd/dark/sketchbook": "5166268ae8",
-    "uhd/dark/sketchbook-intro": "d1054bfb7f",
+    "uhd/dark/sketchbook-intro": "1a1954bc2f",
     "uhd/dark/sketchbook-portrait": "dc416b3ccd",
     "uhd/dark/sketchbook-resume": "ad89562f54",
     "uhd/dark/tablet": "5b3f229090",
-    "uhd/dark/tablet-intro": "a0f1fd907b",
+    "uhd/dark/tablet-intro": "93bcf5d8c7",
     "uhd/dark/tablet-portrait": "7db5735d81",
     "uhd/dark/tablet-resume": "0c04cf9698",
     "uhd/dark/tablet-sketchbook": "0236058ed9",
-    "uhd/dark/toss": "226be102b6",
-    "uhd/light/card": "6d1a4353bf",
-    "uhd/light/card-in": "e8368d449d",
-    "uhd/light/card-out": "dde984c590",
-    "uhd/light/intro": "8b4c58ab14",
-    "uhd/light/intro-portrait": "e5aa0d928e",
-    "uhd/light/intro-resume": "0f71c7000a",
-    "uhd/light/intro-sketchbook": "6fb6c837b4",
+    "uhd/dark/toss": "f4b93e503e",
+    "uhd/light/card": "14bb241ff4",
+    "uhd/light/card-in": "e78395a3e4",
+    "uhd/light/card-out": "c35c4e6961",
+    "uhd/light/intro": "1988961757",
+    "uhd/light/intro-portrait": "dd22a2589e",
+    "uhd/light/intro-resume": "c3f33d3a07",
+    "uhd/light/intro-sketchbook": "89ad0e3da9",
     "uhd/light/portrait": "66982c70e2",
-    "uhd/light/portrait-intro": "9877b3af2c",
+    "uhd/light/portrait-intro": "d1160cae8a",
     "uhd/light/portrait-resume": "ce2d1b456f",
     "uhd/light/portrait-sketchbook": "6ada5349a3",
     "uhd/light/resume": "7f79c56c3f",
-    "uhd/light/resume-intro": "e8f9c367cd",
+    "uhd/light/resume-intro": "09c8848629",
     "uhd/light/resume-portrait": "a99e154009",
     "uhd/light/resume-sketchbook": "ff91e3039d",
     "uhd/light/sketchbook": "543a97cc50",
-    "uhd/light/sketchbook-intro": "4989ae857e",
+    "uhd/light/sketchbook-intro": "4ee4ab5f09",
     "uhd/light/sketchbook-portrait": "7749e7735f",
     "uhd/light/sketchbook-resume": "6d2172d020",
     "uhd/light/tablet": "462d370de9",
-    "uhd/light/tablet-intro": "2a1075aa00",
+    "uhd/light/tablet-intro": "025e4b16d9",
     "uhd/light/tablet-portrait": "ec5032f1e9",
     "uhd/light/tablet-resume": "43e46ae516",
     "uhd/light/tablet-sketchbook": "46329aa996",
-    "uhd/light/toss": "25f132231a"
+    "uhd/light/toss": "7fde0e35c4"
   }
 }

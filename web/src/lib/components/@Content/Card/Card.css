@@ -141,9 +141,9 @@ body:has(.viewer:is([data-phase='settled'], [data-phase='moving']))
 
   .tagline {
     font-family: var(--font-narrow);
-    font-size: 0.75rem;
+    font-size: max(0.875rem, 5.0556cqi);
     font-weight: 700;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--card-muted);
   }

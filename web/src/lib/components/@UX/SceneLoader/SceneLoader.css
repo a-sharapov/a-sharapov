@@ -19,8 +19,7 @@
   .caption {
     display: grid;
     place-items: center;
-    margin: calc(33.7 * var(--card-px) - 0.15rem) 0 0
-      calc(22.3 * var(--card-px));
+    margin: calc(36 * var(--card-px) - 0.15rem) 0 0 calc(22.3 * var(--card-px));
 
     > * {
       grid-area: 1 / 1;
@@ -48,10 +47,10 @@
   .tagline {
     margin: 0;
     font-family: var(--font-narrow);
-    font-size: calc(60 * var(--card-px));
+    font-size: calc(91 * var(--card-px));
     font-weight: 700;
     line-height: 1;
-    letter-spacing: calc(8 * var(--card-px));
+    letter-spacing: calc(4.5 * var(--card-px));
     text-transform: uppercase;
     white-space: nowrap;
     opacity: 0;

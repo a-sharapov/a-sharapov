@@ -151,7 +151,7 @@
       return material;
     })(new MeshStandardNodeMaterial(), textureNode(map).bias(float(-sharpen)));
   const _BACK_TONE = 0.86;
-  const faceMaterial = _printed(texture, 1.5, 0, 1, 0.72);
+  const faceMaterial = _printed(texture, 1.5, 0.58, 1, 0.72);
   const backMaterial = _printed(backTexture, 0, 0.7, _BACK_TONE, 0.9);
   const edgeMaterial = new MeshStandardMaterial({
     color: '#f1f1f0',

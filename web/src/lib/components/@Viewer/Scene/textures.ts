@@ -78,7 +78,7 @@ var _LOCKUP = {
   centroid: 0.0094,
   gap: 44,
   center: 0.48,
-  tagline: 60,
+  tagline: 91,
 };
 
 var _LOGO_ASPECT = 247.338 / 718.887;
@@ -212,7 +212,7 @@ var _lockup = (context: CanvasRenderingContext2D) =>
     }))(logoWidth * _LOGO_ASPECT))(
     CARD_FACE_SIZE[0] * _LOCKUP.width,
     ((context.font = `700 ${_LOCKUP.tagline}px ${_NARROW}`),
-    (context.letterSpacing = '8px'),
+    (context.letterSpacing = '4.5px'),
     context.measureText('Н').actualBoundingBoxAscent)
   );
 
