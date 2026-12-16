@@ -45,14 +45,16 @@
 
   const _services = (html) => [
     ...[
-      ...html.matchAll(/<section class="service">\s*<h2>([\s\S]*?)<\/h2>\s*<p>([\s\S]*?)<\/p>/g),
+      ...html.matchAll(
+        /<section class="service">\s*<h[23]>([\s\S]*?)<\/h[23]>\s*<p>([\s\S]*?)<\/p>/g
+      ),
     ].map(({ 1: name, 2: text }) => ({
       name: _plain(name ?? ''),
       description: _plain(text ?? ''),
     })),
     ...[
       ...(html.match(/<ul class="extras">([\s\S]*?)<\/ul>/)?.[1] ?? '').matchAll(
-        /<strong>([\s\S]*?)<\/strong>\s*—\s*([\s\S]*?)<\/li>/g
+        /<strong>([\s\S]*?)<\/strong>(?:\s|&nbsp;)*—\s*([\s\S]*?)<\/li>/g
       ),
     ].map(({ 1: name, 2: text }) => ({
       name: _plain(name ?? ''),

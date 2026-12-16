@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="232" viewBox="0 0 248 232">
+  <g id="process-plan">
+    <g id="map-links">
+      <path stroke="#666059" stroke-width="2.6" fill="none" d="M117 73V115L43 136V148M117 115L193 94V130M117 115V161"/>
+      <circle stroke="#666059" stroke-width="2" fill="#fffdf7" cx="117" cy="115" r="5"/>
+      <circle fill="#666059" cx="43" cy="136" r="3"/>
+      <circle fill="#666059" cx="193" cy="94" r="3"/>
+      <path stroke="#ca371d" stroke-width="2.4" fill="none" d="M110 154L117 161L124 154"/>
+    </g>
+    <g transform="translate(8 156)">
+      <g>
+        <path fill="#cac4ba" d="M0 0 0 4 26.24 25.32 26.24 21.32Z"/>
+        <path fill="#e6e1d8" d="M26.24 21.32 26.24 25.32 70.89 12.82 70.89 8.82Z"/>
+        <path fill="#fffdf7" d="M0 0 44.65 -12.5 70.89 8.82 26.24 21.32Z"/>
+        <path stroke="#35312d" stroke-width="1.95" fill="none" d="M0 0 44.65 -12.5 70.89 8.82 26.24 21.32ZM0 0 0 4 26.24 25.32 70.89 12.82 70.89 8.82M26.24 21.32 26.24 25.32"/>
+      </g>
+      <g transform="matrix(1 -0.28 0.64 0.52 0 0)">
+        <path stroke="#35312d" stroke-width="1.9" fill="none" d="M0 10H44.65"/>
+        <rect fill="#666059" x="4" y="3" width="6" height="4"/>
+        <path stroke="#666059" stroke-width="2.5" fill="none" d="M6 18h23.75M6 24h32.3M6 30h16.15"/>
+      </g>
+    </g>
+    <g transform="translate(88 180)">
+      <g>
+        <path fill="#f8b192" d="M0 0 0 4 26.24 25.32 26.24 21.32Z"/>
+        <path fill="#ffe8d9" d="M26.24 21.32 26.24 25.32 75.59 11.5 75.59 7.5Z"/>
+        <path fill="#ffe8d9" d="M0 0 49.35 -13.82 75.59 7.5 26.24 21.32Z"/>
+        <path stroke="#ca371d" stroke-width="1.95" fill="none" d="M0 0 49.35 -13.82 75.59 7.5 26.24 21.32ZM0 0 0 4 26.24 25.32 75.59 11.5 75.59 7.5M26.24 21.32 26.24 25.32"/>
+      </g>
+      <g transform="matrix(1 -0.28 0.64 0.52 0 0)">
+        <path stroke="#ca371d" stroke-width="1.9" fill="none" d="M0 10H49.35"/>
+        <rect fill="#ca371d" x="4" y="3" width="6" height="4"/>
+        <path stroke="#ca371d" stroke-width="2.5" fill="none" d="M6 18h26.25M6 24h35.7M6 30h17.85"/>
+      </g>
+    </g>
+    <g transform="translate(160 129)">
+      <g>
+        <path fill="#cac4ba" d="M0 0 0 4 26.24 25.32 26.24 21.32Z"/>
+        <path fill="#e6e1d8" d="M26.24 21.32 26.24 25.32 73.24 12.16 73.24 8.16Z"/>
+        <path fill="#fffdf7" d="M0 0 47 -13.16 73.24 8.16 26.24 21.32Z"/>
+        <path stroke="#35312d" stroke-width="1.95" fill="none" d="M0 0 47 -13.16 73.24 8.16 26.24 21.32ZM0 0 0 4 26.24 25.32 73.24 12.16 73.24 8.16M26.24 21.32 26.24 25.32"/>
+      </g>
+      <g transform="matrix(1 -0.28 0.64 0.52 0 0)">
+        <path stroke="#35312d" stroke-width="1.9" fill="none" d="M0 10H47"/>
+        <rect fill="#666059" x="4" y="3" width="6" height="4"/>
+        <path stroke="#666059" stroke-width="2.5" fill="none" d="M6 18h25M6 24h34M6 30h17"/>
+      </g>
+    </g>
+    <g id="map-first">
+      <g transform="translate(54 50)">
+        <g>
+          <path fill="#cac4ba" d="M0 0 0 4 38.57 35.34 38.57 31.34Z"/>
+          <path fill="#e6e1d8" d="M38.57 31.34 38.57 35.34 124.11 11.39 124.11 7.39Z"/>
+          <path fill="#fffdf7" d="M0 0 85.54 -23.95 124.11 7.39 38.57 31.34Z"/>
+          <path stroke="#35312d" stroke-width="1.95" fill="none" d="M0 0 85.54 -23.95 124.11 7.39 38.57 31.34ZM0 0 0 4 38.57 35.34 124.11 11.39 124.11 7.39M38.57 31.34 38.57 35.34"/>
+        </g>
+        <g transform="matrix(1 -0.28 0.64 0.52 0 0)">
+          <path stroke="#35312d" stroke-width="1.9" fill="none" d="M0 10H85.54"/>
+          <rect fill="#666059" x="4" y="3" width="6" height="4"/>
+          <path stroke="#666059" stroke-width="2.5" fill="none" d="M6 18h45.5M6 24h61.88M6 30h30.94"/>
+          <rect stroke="#666059" stroke-width="1.5" fill="#f4f1eb" x="6" y="37" width="73.08" height="18.27"/>
+          <path stroke="#666059" stroke-width="1.2" fill="none" d="M6 37L79.08 55.27M6 55.269999999999996L79.08 37"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

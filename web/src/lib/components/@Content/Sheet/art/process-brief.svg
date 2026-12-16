@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="232" viewBox="0 0 248 232">
+  <g id="process-brief">
+    <g transform="translate(32 135)">
+      <g>
+        <path fill="#cac4ba" d="M0 0 0 5 80.64 70.52 80.64 65.52Z"/>
+        <path fill="#e6e1d8" d="M80.64 65.52 80.64 70.52 206.64 35.24 206.64 30.24Z"/>
+        <path fill="#f4f1eb" d="M0 0 126 -35.28 206.64 30.24 80.64 65.52Z"/>
+        <path stroke="#35312d" stroke-width="2.1" fill="none" d="M0 0 126 -35.28 206.64 30.24 80.64 65.52ZM0 0 0 5 80.64 70.52 206.64 35.24 206.64 30.24M80.64 65.52 80.64 70.52"/>
+      </g>
+      <g transform="matrix(1 -0.28 0.64 0.52 0 0)">
+        <rect stroke="#666059" stroke-width="1.65" fill="#fffdf7" x="8" y="7" width="110" height="109"/>
+        <rect stroke="#35312d" stroke-width="1.7" fill="#e6e1d8" x="35" y="0" width="56" height="17"/>
+        <rect fill="#35312d" x="44" y="4" width="38" height="5"/>
+        <g>
+          <rect stroke="#666059" stroke-width="1.6" fill="#f4f1eb" x="18" y="33" width="13" height="13"/>
+          <g transform="translate(21 33)">
+            <path stroke="#ca371d" stroke-width="2.7" fill="none" d="M0 5L4 10L13 0"/>
+          </g>
+          <path stroke="#666059" stroke-width="3.6" fill="none" d="M39 36h67M39 44h39"/>
+        </g>
+        <g>
+          <rect stroke="#666059" stroke-width="1.6" fill="#f4f1eb" x="18" y="57" width="13" height="13"/>
+          <g transform="translate(21 57)">
+            <path stroke="#ca371d" stroke-width="2.7" fill="none" d="M0 5L4 10L13 0"/>
+          </g>
+          <path stroke="#666059" stroke-width="3.6" fill="none" d="M39 60h67M39 68h46"/>
+        </g>
+        <g>
+          <rect stroke="#666059" stroke-width="1.6" fill="#f4f1eb" x="18" y="81" width="13" height="13"/>
+          <path stroke="#666059" stroke-width="3.6" fill="none" d="M39 84h67M39 92h53"/>
+        </g>
+      </g>
+    </g>
+    <g id="brief-pencil" transform="translate(-10 -3)">
+      <path fill="#cac4ba" d="M184 184L189 164L216 78L231 82L203 170Z"/>
+      <path stroke="#35312d" stroke-width="2" fill="#fffdf7" d="M181 182L180 159L207 68L225 74L198 165Z"/>
+      <path fill="#e6e1d8" d="M182 159L209 69L217 72L191 162Z"/>
+      <path stroke="#666059" stroke-width="1.8" fill="none" d="M180 159L198 165M189 162L216 71"/>
+      <path stroke="#ca371d" stroke-width="2.2" fill="#ffe8d9" d="M207 68L225 74L219 92L201 86Z"/>
+      <path stroke="#ca371d" stroke-width="2" fill="none" d="M203 80L221 86"/>
+      <path fill="#35312d" d="M181 182L181 173L188 175Z"/>
+    </g>
+    <g id="brief-chat" transform="translate(-9 -7)">
+      <path stroke="#666059" stroke-width="2.1" fill="#e6e1d8" d="M23 91H118V149H83L63 167V149H23Z"/>
+      <path stroke="#35312d" stroke-width="2.2" fill="#fffdf7" d="M23 87H118V145H81L63 163V145H23Z"/>
+      <g>
+        <circle fill="#35312d" cx="53" cy="116" r="3.8"/>
+        <circle fill="#35312d" cx="68" cy="116" r="3.8"/>
+        <circle fill="#35312d" cx="83" cy="116" r="3.8"/>
+      </g>
+      <path stroke="#ca371d" stroke-width="1.8" fill="#f8b192" d="M49 32H151V96H128V114L108 96H49Z"/>
+      <path stroke="#ca371d" stroke-width="2.4" fill="#ffe8d9" d="M49 28H151V92H128V110L108 92H49Z"/>
+      <path stroke="#ca371d" stroke-width="3.5" fill="none" d="M66 47h68M66 59h60M66 71h37"/>
+    </g>
+  </g>
+</svg>

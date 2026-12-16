@@ -65,7 +65,7 @@ var _hooks: Hooks = { before: new Set(), on: new Set(), after: new Set() };
 
 var _preloaded = new Map<string, { at: number; page: Promise<Loaded> }>();
 
-var _visit = { token: 0 };
+var _visit = { token: 0, pending: false };
 
 var _readShot = (value: string | undefined): Shot =>
   SHOTS.includes(value as Shot) ? (value as Shot) : 'intro';
@@ -306,6 +306,7 @@ var _navigate = (visit: Visit): Promise<void> =>
           cancel: () => void (state.cancelled = true),
         })
     ),
+    (_visit.pending = !state.cancelled),
     state.cancelled
       ? Promise.resolve()
       : _load(visit.url)
@@ -324,6 +325,9 @@ var _navigate = (visit: Visit): Promise<void> =>
             (loaded) =>
               void (token === _visit.token && _settle(visit, from, loaded)),
             () => void (token === _visit.token && location.assign(visit.url))
+          )
+          .finally(
+            () => void (token === _visit.token && (_visit.pending = false))
           )
   ))(++_visit.token, route.url, { cancelled: false });
 
@@ -362,7 +366,7 @@ var _onHover = (event: Event): void =>
         ))(_routable(anchor))))(_anchorOf(event));
 
 var _onPop = (event: PopStateEvent): void =>
-  void (_key(new URL(location.href)) === _key(route.url)
+  void (!_visit.pending && _key(new URL(location.href)) === _key(route.url)
     ? undefined
     : _navigate({
         url: new URL(location.href),

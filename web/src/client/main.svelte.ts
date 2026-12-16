@@ -10,6 +10,8 @@ import { watchInquiry } from './inquiry.ts';
 import { mountLeaves, watchLeaves } from './leaves.ts';
 import { watchPan } from './pan.ts';
 import { addPrintLink } from './print-link.ts';
+import { mountProduction } from './production.ts';
+import { watchRelief } from './relief.ts';
 import { onPageSwap, startRouter } from './router.svelte.ts';
 import ViewerHost from './ViewerHost.svelte';
 
@@ -37,6 +39,7 @@ var _replace = <P extends Record<string, unknown>>(
 
 var _pageMounts = (boot: Boot): Instance[] => (
   addPrintLink(boot.i18n),
+  mountProduction(),
   mountLeaves(boot.i18n),
   [...document.querySelectorAll('#content [data-mount="paper-card"]')].flatMap(
     (node): Instance[] =>
@@ -87,6 +90,7 @@ var _start = (boot: Boot): void =>
     _inert(),
     watchInquiry(boot.i18n),
     watchPan(),
+    watchRelief(),
     watchLeaves(),
     onPageSwap(
       () =>
