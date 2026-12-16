@@ -1,3 +1,6 @@
+import { panOf } from '#lib/components/@UX/Sound/cues.ts';
+import sound from '#lib/components/@UX/Sound/engine.ts';
+
 var _STEPS: Record<string, number> = {
   ArrowLeft: -1,
   ArrowUp: -1,
@@ -37,6 +40,13 @@ var _connect = (input: HTMLInputElement, stages: HTMLElement[]): void =>
     _key(stages, input, event)
   ),
   input.addEventListener('blur', () => _show(stages)),
+  input.addEventListener('change', () =>
+    ((box) =>
+      sound.paper(
+        input.checked ? 'assemble' : 'separate',
+        panOf((box.left + box.right) / innerWidth - 1)
+      ))(input.parentElement!.getBoundingClientRect())
+  ),
   stages.forEach(
     (stage) =>
       void (stage.addEventListener(

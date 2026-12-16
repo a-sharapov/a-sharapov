@@ -17,6 +17,9 @@ var _CORE = [
 var _OWN = [
   '/src/lib/components/@Viewer/',
   '/src/lib/components/@UX/SceneChoice/',
+  '/src/lib/components/@UX/Sound/mixer.ts',
+  '/src/lib/components/@UX/Sound/voices.ts',
+  '/src/lib/components/@UX/Sound/samples.ts',
   '/src/lib/components/@UX/SceneLoader/SceneLoaderExtras.svelte',
 ];
 

@@ -18,6 +18,7 @@
   } from 'three';
   import { distanceGain, panOf } from '#lib/components/@UX/Sound/cues.ts';
   import sound from '#lib/components/@UX/Sound/engine.ts';
+  import { MATERIALS } from '../Sound/choreography';
   import {
     DESK,
     DESK_ANCHORS,
@@ -181,7 +182,7 @@
       rustleDue(now, rustled) &&
       ((rustled = now),
       _point.set(...(DESK_ANCHORS[actor] ?? [0, 0, 0])),
-      sound.play('paperLift', {
+      sound.play(actor === 'plane' ? 'slide' : MATERIALS[actor].lift, {
         gain: DESK.gain * distanceGain(camera.current.position.distanceTo(_point)),
         pan: panOf(_point.project(camera.current).x),
       }))

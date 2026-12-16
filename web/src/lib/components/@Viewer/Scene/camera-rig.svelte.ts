@@ -29,6 +29,7 @@ import {
 } from './shots';
 import { ACTOR_SECONDS, actorOf, carryEase, stageFit, THROW } from './staging';
 import { ACTORS, type Actor, rig, type Stage } from './state.svelte';
+import { REVEAL_AT } from './timing';
 
 type Transition = {
   from: Pose;
@@ -68,8 +69,6 @@ export type RigOptions = {
   onMoving: () => void;
   onSettled: () => void;
 };
-
-var _REVEAL_AT = 0.82;
 
 var _ACTOR_SWAP = 1.6;
 
@@ -493,15 +492,15 @@ export var bindCameraRig = (options: RigOptions) => {
 
     void (
       reveal &&
-      (progress >= _REVEAL_AT || hurry) &&
+      (progress >= REVEAL_AT || hurry) &&
       options.getReady() &&
       ((reveal = false),
       (hurry = false),
-      _cover(progress < _REVEAL_AT),
+      _cover(progress < REVEAL_AT),
       markSeen(location.pathname),
       options.onSettled())
     );
-    void (!reveal && progress >= _REVEAL_AT && _cover(false));
+    void (!reveal && progress >= REVEAL_AT && _cover(false));
     void (from && ((from.t = progress), progress >= 1 && (transition = null)));
 
     _apply(rig.pose);

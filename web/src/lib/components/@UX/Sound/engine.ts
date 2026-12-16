@@ -1,144 +1,131 @@
-import { dB, type Lamp, type Mood, type Placement } from './cues';
-import { type Bank, loadBank } from './samples';
-import {
-  type Cue,
-  createAmbience,
-  createNoise,
-  createRustle,
-  createWhoosh,
-  playCue,
-  type Voice,
-  type WhooshState,
-} from './voices';
+import type { Mood, Placement } from './cues';
+import type { createMixer, Gesture, SoundFrame } from './mixer';
+import type { Cue } from './voices';
 
-type Engine = {
-  ctx: AudioContext;
-  master: GainNode;
-  voice: Voice;
-  ambience: ReturnType<typeof createAmbience>;
-  whoosh: ReturnType<typeof createWhoosh>;
-  rustle: ReturnType<typeof createRustle>;
-};
+export type { SoundFrame } from './mixer';
 
-export type SoundFrame = {
-  delta: number;
-  whoosh: WhooshState;
-  rustle: { activity: number; pan: number };
-  lamp: Lamp;
-};
+type Engine = ReturnType<typeof createMixer>;
 
-var _LEVEL = dB(5);
-var _FADE = 0.25;
-var _LOOKAHEAD = 0.012;
 var _GESTURES = ['pointerdown', 'keydown'] as const;
-
-var _limiter = (ctx: AudioContext) =>
-  ((limiter) => (
-    limiter.threshold.setValueAtTime(-12, 0),
-    limiter.knee.setValueAtTime(6, 0),
-    limiter.ratio.setValueAtTime(8, 0),
-    limiter.attack.setValueAtTime(0.003, 0),
-    limiter.release.setValueAtTime(0.25, 0),
-    limiter
-  ))(ctx.createDynamicsCompressor());
 
 export var defineSoundService = () => {
   const state = {
     engine: null as Engine | null,
+    context: null as AudioContext | null,
     on: false,
     armed: false,
     mood: 'day' as Mood,
+    pause: 0,
+    attempt: 0,
+    pending: null as { gesture: Gesture; pan: number; at: number } | null,
     log: [] as Array<[time: number, cue: string]>,
   };
 
-  const _fade = (engine: Engine, to: number) =>
-    engine.master.gain.setTargetAtTime(to, engine.ctx.currentTime, _FADE / 3);
+  const _audible = () => state.on && !state.armed && !document.hidden;
+  const _running = () =>
+    _audible() && state.engine?.ctx.state === 'running' ? state.engine : null;
 
-  const _resume = (engine: Engine) =>
-    engine.ctx.resume().then(
-      () => _fade(engine, state.on && !document.hidden ? _LEVEL : 0),
-      () => undefined
-    );
+  const _disarm = () =>
+    void ((state.armed = false),
+    _GESTURES.forEach(
+      (type) => void window.removeEventListener(type, _onGesture, true)
+    ));
 
-  const _suspend = (engine: Engine) => (
-    _fade(engine, 0),
-    setTimeout(
+  const _suspend = () => {
+    state.attempt += 1;
+    state.pending = null;
+    window.clearTimeout(state.pause);
+    state.engine?.pause();
+    state.engine?.fade(false);
+    state.pause = window.setTimeout(
       () =>
         void (
-          (!state.on || document.hidden) &&
-          engine.ctx.state === 'running' &&
-          engine.ctx.suspend()
+          !_audible() &&
+          state.context?.state === 'running' &&
+          state.context.suspend().catch(() => undefined)
         ),
-      _FADE * 2000
-    )
-  );
+      220
+    );
+  };
+
+  const _paper = (engine: Engine, gesture: Gesture, pan: number, elapsed = 0) =>
+    engine.paper(
+      gesture,
+      pan,
+      matchMedia('(prefers-reduced-motion: reduce)').matches,
+      elapsed
+    );
+
+  const _flush = (engine: Engine) => {
+    const pending = state.pending;
+    state.pending = null;
+    void (
+      pending &&
+      _paper(
+        engine,
+        pending.gesture,
+        pending.pan,
+        (performance.now() - pending.at) / 1000
+      )
+    );
+  };
+
+  const _resume = async (confirm: boolean) => {
+    const attempt = ++state.attempt;
+    window.clearTimeout(state.pause);
+    const ctx = (state.context ??= new AudioContext({
+      latencyHint: 'interactive',
+    }));
+    const { 0: mixer } = await Promise.all([import('./mixer'), ctx.resume()]);
+    if (attempt !== state.attempt || !_audible()) return;
+    const engine = (state.engine ??= mixer.createMixer(ctx, state.mood));
+    engine.fade(true);
+    _flush(engine);
+    void (confirm && engine.play('switch', { pan: 0.22, gain: 1 }, 0.045));
+  };
 
   const _visibility = () =>
     void (
-      state.engine &&
-      (document.hidden || !state.on
-        ? _suspend(state.engine)
-        : _resume(state.engine))
+      state.on &&
+      !state.armed &&
+      state.context &&
+      (document.hidden ? _suspend() : _resume(false).catch(_fail))
     );
 
-  const _load = (engine: Engine) => (
-    loadBank(engine.ctx, engine.voice.bank).then(
-      (bank) =>
-        ((room, clock, at) =>
-          void (room && engine.ambience.room(room, at),
-          clock && engine.ambience.clock(clock, at)))(
-          bank.get('room')?.[0],
-          bank.get('clock')?.[0],
-          engine.ctx.currentTime
-        ),
-      () => undefined
-    ),
-    engine
-  );
+  const disable = () =>
+    void (state.on && !state.armed && state.context && _suspend(),
+    (state.on = false),
+    _disarm());
 
-  const _create = (): Engine => {
-    const ctx = new AudioContext({ latencyHint: 'interactive' });
-    const master = ctx.createGain();
-    const voice = {
-      ctx,
-      out: master,
-      noise: createNoise(ctx),
-      bank: new Map() as Bank,
-    };
-    master.gain.setValueAtTime(0, 0);
-    master.connect(_limiter(ctx)).connect(ctx.destination);
-    document.addEventListener('visibilitychange', _visibility);
-    return _load({
-      ctx,
-      master,
-      voice,
-      ambience: createAmbience(voice, state.mood, ctx.currentTime),
-      whoosh: createWhoosh(voice, ctx.currentTime),
-      rustle: createRustle(voice, ctx.currentTime),
-    });
+  const _fail = () => {
+    disable();
+    const ctx = state.context;
+    state.context = null;
+    state.engine = null;
+    void ctx?.close().catch(() => undefined);
+    failure?.();
   };
 
-  const _running = () =>
-    state.on && state.engine?.ctx.state === 'running' ? state.engine : null;
+  let failure: (() => void) | undefined;
 
-  const enable = () => (
-    (state.on = true), (state.engine ??= _create()), _resume(state.engine)
+  const enable = (confirm = true) => (
+    _disarm(), (state.on = true), _resume(confirm).catch(_fail)
   );
 
-  const disable = () =>
-    void ((state.on = false), state.engine && _suspend(state.engine));
-
-  const _onGesture = () => (
-    _GESTURES.forEach(
-      (type) => void window.removeEventListener(type, _onGesture, true)
-    ),
-    (state.armed = false),
-    state.on && enable()
-  );
+  const _onGesture = (event: Event) =>
+    void (
+      state.on &&
+      !document.hidden &&
+      !(
+        event.target instanceof Element && event.target.closest('button.sound')
+      ) &&
+      enable(false)
+    );
 
   const arm = () =>
     void (
       !state.armed &&
+      !state.on &&
       ((state.on = true),
       (state.armed = true),
       _GESTURES.forEach(
@@ -146,44 +133,47 @@ export var defineSoundService = () => {
       ))
     );
 
-  const play = (cue: Cue, placement: Placement) =>
+  const watch = (onFailure: () => void) => {
+    failure = onFailure;
+    document.addEventListener('visibilitychange', _visibility);
+    return () =>
+      void (disable(),
+      (failure = undefined),
+      document.removeEventListener('visibilitychange', _visibility));
+  };
+
+  const play = (cue: Cue, placement: Placement, after = 0) =>
     ((engine) =>
       void (
         engine &&
-        (playCue(
-          engine.voice,
-          cue,
-          engine.ctx.currentTime + _LOOKAHEAD,
-          placement
-        ),
+        (engine.play(cue, placement, after),
         import.meta.env.DEV &&
-          state.log.push([Math.round(performance.now()), cue]))
+          state.log.push([Math.round(performance.now() + after * 1000), cue]))
       ))(_running());
 
-  const frame = ({ delta, whoosh, rustle, lamp }: SoundFrame) =>
+  const paper = (gesture: Gesture, pan = 0) =>
     ((engine) =>
-      void (
-        engine &&
-        (engine.whoosh.update(whoosh, engine.ctx.currentTime),
-        engine.ambience.lamp(lamp, engine.ctx.currentTime),
-        engine.rustle.update(
-          rustle.activity,
-          rustle.pan,
-          Math.min(delta, 0.1),
-          engine.ctx.currentTime + _LOOKAHEAD
-        ))
-      ))(_running());
+      void (engine
+        ? _paper(engine, gesture, pan)
+        : _audible() &&
+          state.context &&
+          (state.pending = { gesture, pan, at: performance.now() })))(
+      _running()
+    );
 
   const mood = (next: Mood) =>
-    void ((state.mood = next),
-    state.engine?.ambience.mood(next, state.engine.ctx.currentTime));
+    void ((state.mood = next), state.engine?.mood(next));
 
   return {
     enable,
     disable,
     arm,
+    watch,
     play,
-    frame,
+    paper,
+    cancel: () => void ((state.pending = null), state.engine?.cancel()),
+    stop: () => void ((state.pending = null), state.engine?.stop()),
+    frame: (frame: SoundFrame) => _running()?.frame(frame),
     mood,
     get active() {
       return Boolean(_running());

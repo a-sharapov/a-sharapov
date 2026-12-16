@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { SCENE_MEDIA } from '#lib/common/constants.ts';
   import { GlyphPreview } from '#lib/common/glyph-preview.svelte.ts';
   import { restoreSound, setSound, shell } from '#lib/common/shell.svelte.ts';
   import sound from '#lib/components/@UX/Sound/engine.ts';
@@ -11,7 +12,15 @@
   const t = $derived(getT());
   const preview = new GlyphPreview();
 
-  onMount(() => void (restoreSound() && sound.arm()));
+  onMount(() => {
+    const desktop = matchMedia(SCENE_MEDIA);
+    const sync = () => void (desktop.matches && shell.sound ? sound.arm() : sound.disable());
+    const unwatch = sound.watch(() => setSound(false));
+    restoreSound();
+    sync();
+    desktop.addEventListener('change', sync);
+    return () => (desktop.removeEventListener('change', sync), unwatch());
+  });
 
   $effect(() => sound.mood(shell.theme === 'dark' ? 'night' : 'day'));
 

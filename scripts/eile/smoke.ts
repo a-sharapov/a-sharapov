@@ -35,6 +35,13 @@ var _CHECKS: Check[] = [
   { path: '/index.md', status: 200, type: 'text/markdown' },
   { path: '/media/icons/favicon.svg', status: 200, type: 'image/svg+xml' },
   { path: '/media/fonts/pt-sans-400-cyrillic.woff2', status: 200 },
+  ...[...new Bun.Glob('*.mp3').scanSync(resolve(_ROOT, 'web/static/sounds'))]
+    .sort()
+    .map((name) => ({
+      path: `/media/sounds/${name}`,
+      status: 200,
+      type: 'audio/mpeg',
+    })),
 ];
 
 var _VIDEO: Check = {
@@ -91,24 +98,27 @@ var _run = (base: string, check: Check): Promise<Result> =>
     )
     .catch((error: Error) => ({ check, problem: error.message }));
 
-var _scripts = (base: string): Promise<Check[]> =>
-  _fetch(base, '/')
-    .then((response) => response.text())
-    .then((html) => html.match(_SHELL)?.[0] ?? '/_cms/scripts/shell.missing.js')
-    .then((shell) =>
-      _fetch(base, shell)
-        .then((response) => response.text())
-        .then((source) => [
-          { path: shell, status: 200, type: 'text/javascript' },
-          ...[...new Set([...source.matchAll(_IMPORTS)].map((_) => _[1]))].map(
-            (file) => ({
-              path: new URL(file ?? '', new URL(shell, base)).pathname,
-              status: 200,
-              type: 'text/javascript',
-            })
-          ),
-        ])
-    );
+var _scripts = async (base: string): Promise<Result[]> => {
+  const seen = new Set<string>();
+  const visit = async (path: string): Promise<Result[]> => {
+    if (seen.has(path)) return [];
+    seen.add(path);
+    const check = { path, status: 200, type: 'text/javascript' };
+    const response = await _fetch(base, path);
+    const source = await response.text();
+    const problem = _problem(check, response, source);
+    const imports = problem
+      ? []
+      : await Promise.all(
+          [...source.matchAll(_IMPORTS)].map(({ 1: file }) =>
+            visit(new URL(file!, response.url).pathname)
+          )
+        );
+    return [{ check, problem }, ...imports.flat()];
+  };
+  const html = await _fetch(base, '/').then((response) => response.text());
+  return visit(html.match(_SHELL)?.[0] ?? '/_cms/scripts/shell.missing.js');
+};
 
 var _report = (results: Result[]): number => (
   results.forEach(
@@ -119,15 +129,14 @@ var _report = (results: Result[]): number => (
 );
 
 var _check = (base: string): Promise<number> =>
-  _scripts(base)
-    .then((scripts) =>
-      Promise.all(
-        [..._CHECKS, ...scripts, ...(values.video ? [_VIDEO] : [])].map(
-          (check) => _run(base, check)
-        )
+  Promise.all([
+    _scripts(base),
+    Promise.all(
+      [..._CHECKS, ...(values.video ? [_VIDEO] : [])].map((check) =>
+        _run(base, check)
       )
-    )
-    .then(_report);
+    ),
+  ]).then(({ 0: scripts, 1: results }) => _report([...results, ...scripts]));
 
 var _healthy = (base: string, tries: number): Promise<void> =>
   fetch(new URL('/_cms/health', base))

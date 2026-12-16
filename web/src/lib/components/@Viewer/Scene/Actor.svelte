@@ -110,6 +110,7 @@
       group.position.copy(pose.position),
       group.quaternion.copy(pose.quaternion),
       (planeFold.unfold = pose.unfold),
+      (planeFold.airborne = pose.airborne),
       plane.blend > 0 &&
         ((plane.blend = Math.max(0, plane.blend - delta / _BLEND)),
         ((k) => (

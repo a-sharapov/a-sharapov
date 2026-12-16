@@ -2,7 +2,6 @@ import { describe, expect, test } from 'bun:test';
 import {
   AMBIENCE,
   contact,
-  createMotion,
   crossed,
   dB,
   distanceGain,
@@ -56,44 +55,6 @@ describe('пересечение порога', () => {
   });
 });
 
-describe('детектор движения', () => {
-  const run = (speeds: number[], delta = 1 / 60) =>
-    ((motion) => speeds.map((speed) => motion.step(speed, delta)))(
-      createMotion({ start: 6, stop: 1.2, peak: 10, settle: 0.08 })
-    );
-
-  test('старт и остановка после разгона', () => {
-    const events = run([0, 2, 8, 20, 30, 12, 3, 0.5, 0.3, 0.2, 0.1, 0, 0]);
-    expect(events.filter(Boolean)).toEqual(['start', 'stop']);
-    expect(events.indexOf('start')).toBe(2);
-  });
-
-  test('остановка — только когда стоит дольше settle', () => {
-    const events = run([10, 20, 0.5, 15, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]);
-    expect(events.filter(Boolean)).toEqual(['start', 'stop']);
-    expect(events.lastIndexOf('stop')).toBe(8);
-  });
-
-  test('без разгона до peak — без «удара»', () => {
-    const events = run([7, 8, 0, 0, 0, 0, 0, 0]);
-    expect(events.filter(Boolean)).toEqual(['start']);
-  });
-
-  test('сброс забывает движение', () => {
-    const motion = createMotion({
-      start: 6,
-      stop: 1.2,
-      peak: 10,
-      settle: 0.08,
-    });
-    expect(motion.step(20, 0.016)).toBe('start');
-    expect(motion.moving).toBe(true);
-    expect(motion.reset()).toBeNull();
-    expect(motion.moving).toBe(false);
-    expect(motion.step(0, 0.5)).toBeNull();
-  });
-});
-
 describe('голос самолётика', () => {
   test('на месте — тишина', () => {
     expect(planeVoice(0).gain).toBe(0);
@@ -106,7 +67,7 @@ describe('голос самолётика', () => {
     expect(fast.gain).toBeGreaterThan(slow.gain);
     expect(fast.frequency).toBeGreaterThan(slow.frequency);
     expect(fast.flutter).toBeGreaterThan(slow.flutter);
-    expect(planeVoice(500).gain).toBeCloseTo(dB(-26), 6);
+    expect(planeVoice(500).gain).toBeCloseTo(dB(-30), 6);
   });
 });
 

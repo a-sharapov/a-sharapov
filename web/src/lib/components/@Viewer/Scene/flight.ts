@@ -16,6 +16,7 @@ import {
   THROW,
   yawQuaternion,
 } from './staging';
+import { PLANE_FOLD } from './timing';
 
 export var G = 50;
 var _BANK = 0.95;
@@ -30,9 +31,10 @@ export type PlanePose = {
   position: Vector3;
   quaternion: Quaternion;
   unfold: number;
+  airborne: boolean;
 };
 
-export var planeFold = { unfold: 0 };
+export var planeFold = { unfold: 0, airborne: false };
 
 type Knot = [t: number, right: number, depth: number, height: number];
 
@@ -519,7 +521,8 @@ var _ARRIVAL = {
   pace: { speed: 32, drag: 9, launch: 0, flare: 9, touch: 19 } as Pace,
 };
 
-export var PLANE_FOLD = { back: 0.4, around: 0.6 };
+export { PLANE_FOLD };
+
 var _STEP = 3;
 var _DEPARTURE = 36;
 
@@ -723,6 +726,7 @@ export var createPlaneFlight = (
     position: new Vector3(),
     quaternion: new Quaternion(),
     unfold: 0,
+    airborne: false,
   };
   const point = new Vector3();
   const velocity = new Vector3();
@@ -864,26 +868,40 @@ export var createPlaneFlight = (
       smooth(apex + _FORTH.unfold[0], apex + _FORTH.unfold[1], t)
     );
 
+  const _pose = (sample: PlanePose, airborne: boolean) => (
+    (sample.airborne = airborne), sample
+  );
+
   const _return = (track: typeof back, fold: number) => (t: number) =>
-    t < fold
-      ? _folding(1 - smooth(0, fold, t))
-      : _landing(track, Math.min(t, track.stop), fold, lying.launch);
+    _pose(
+      t < fold
+        ? _folding(1 - smooth(0, fold, t))
+        : _landing(track, Math.min(t, track.stop), fold, lying.launch),
+      t >= fold && t < track.touch
+    );
 
   return {
-    forth: (t: number) => _forth(clamp(t, 0, apex + _FORTH.land)),
+    forth: (t: number) =>
+      _pose(
+        _forth(clamp(t, 0, apex + _FORTH.land)),
+        t > 0.02 && t < apex + _FORTH.land
+      ),
     back: _return(back, PLANE_FOLD.back),
     around: _return(around, PLANE_FOLD.around),
     throwing: (t: number) =>
-      t < throwStart
-        ? _folding(1 - smooth(0, throwStart, t))
-        : t < swap
-          ? (_flight(departure, t, throwStart, lying.launch), _place(motion))
-          : _landing(
-              arrival,
-              Math.min(t, arrival.stop),
-              swap - 1,
-              lying.launch
-            ),
+      _pose(
+        t < throwStart
+          ? _folding(1 - smooth(0, throwStart, t))
+          : t < swap
+            ? (_flight(departure, t, throwStart, lying.launch), _place(motion))
+            : _landing(
+                arrival,
+                Math.min(t, arrival.stop),
+                swap - 1,
+                lying.launch
+              ),
+        t >= throwStart && t < arrival.touch
+      ),
     marks: {
       apex,
       land: apex + _FORTH.land,

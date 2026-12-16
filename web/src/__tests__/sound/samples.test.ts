@@ -84,6 +84,17 @@ describe('подготовка клипа', () => {
     expect(leadOffset(new Float32Array(10), 48000)).toBe(0);
   });
 
+  test('не повторяет предыдущий дубль, в том числе при дозагрузке', () => {
+    const clips = [1, 2, 3].map((n) => ({ buffer: { n } as never, offset: 0 }));
+    clips.forEach((previous) => {
+      const draws = [0, 0.3, 0.75, 1].map((x) => pickClip(clips, x, previous));
+      expect(new Set(draws)).toEqual(
+        new Set(clips.filter((clip) => clip !== previous))
+      );
+    });
+    expect(pickClip(clips.slice(0, 1), 0.5, clips[0])).toBe(clips[0]!);
+  });
+
   test('вариант и разброс', () => {
     const clips = [1, 2, 3].map((n) => ({ buffer: { n } as never, offset: 0 }));
     expect(pickClip(clips, 0)).toBe(clips[0]!);
@@ -92,7 +103,7 @@ describe('подготовка клипа', () => {
     expect(jitter(0, 0.06)).toBeCloseTo(0.97, 6);
     expect(jitter(1, 0.06)).toBeCloseTo(1.03, 6);
     expect(jitterGain(0.5)).toBe(1);
-    expect(jitterGain(0)).toBeCloseTo(10 ** (-1.5 / 20), 6);
+    expect(jitterGain(0)).toBeCloseTo(10 ** (-0.75 / 20), 6);
   });
 });
 

@@ -1,5 +1,6 @@
 import { leaf } from '#lib/common/leaf.svelte.ts';
 import { localize } from '#lib/common/utils.ts';
+import sound from '#lib/components/@UX/Sound/engine.ts';
 import type { Dictionary } from '#lib/i18n/context.ts';
 
 type Pager = {
@@ -52,6 +53,7 @@ var _turn = (pager: Pager, index: number): void =>
   (leaf.index = index),
   (leaf.turns += 1),
   pager.sheet.setAttribute('data-turn', leaf.step > 0 ? 'next' : 'prev'),
+  sound.paper(leaf.step > 0 ? 'next' : 'prev'),
   clearTimeout(_state.timer),
   (_state.timer = window.setTimeout(
     () => _settle(pager),

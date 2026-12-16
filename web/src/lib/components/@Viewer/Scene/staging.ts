@@ -1,4 +1,3 @@
-import { SENT_HOLD } from '#lib/common/constants.ts';
 import type { Shot, XYZ } from '#lib/common/types.ts';
 import { clamp } from '#lib/common/utils.ts';
 import {
@@ -26,6 +25,19 @@ import {
   TOP_FOV,
 } from './shots';
 import type { Actor, Stage } from './state.svelte';
+import { carryTravel, TOOL_WINDOWS, type Tool } from './timing';
+
+export {
+  ACTOR_SECONDS,
+  CARRY_SPAN,
+  carryEase,
+  carryShare,
+  carryTime,
+  carryTravel,
+  SKETCH_TIMELINE,
+  THROW,
+  type Tool,
+} from './timing';
 
 export var ACTOR_SHOTS: Record<Actor, Shot> = {
   resume: 'resume',
@@ -107,13 +119,6 @@ export var yawQuaternion = (yaw: number): Stage['quaternion'] => [
 
 export var TABLE_STAGE: XYZ = onFrame(-3, 8);
 
-export var THROW = ((seconds) => ({
-  delay: SENT_HOLD,
-  seconds,
-  fold: 1.1 / seconds,
-  away: 2.2 / seconds,
-}))(6.9);
-
 export type StageFit = { pose: Pose; stage: Stage };
 
 export var LENSES: Record<Actor, number> = {
@@ -156,8 +161,6 @@ var _tableFit = (actor: Actor, viewport: Size, rect: Rect): StageFit => {
 export var stageFit = (actor: Actor, viewport: Size, rect: Rect): StageFit =>
   _tableFit(actor, viewport, rect);
 
-export type Tool = 'pen' | 'pencil' | 'stylus';
-
 var _TOOL_GAP = 0.6;
 
 var _beside = (
@@ -192,7 +195,7 @@ export var TOOLS: Record<
     radius: 0.43,
     edge: -10.6,
     depth: 3,
-    window: [0.45, 1],
+    window: TOOL_WINDOWS.pen,
     jitter: { turn: 0.105, depth: [-0.5, 1.5], roll: 0.26 },
   },
   pencil: {
@@ -201,7 +204,7 @@ export var TOOLS: Record<
     radius: 0.35,
     edge: -15,
     depth: 3,
-    window: [0.45, 1],
+    window: TOOL_WINDOWS.pencil,
     jitter: { turn: 0.087, depth: [0.5, 2], roll: 0.5 },
   },
   stylus: {
@@ -210,7 +213,7 @@ export var TOOLS: Record<
     radius: 0.455,
     edge: -12.7,
     depth: 0,
-    window: [0.55, 1],
+    window: TOOL_WINDOWS.stylus,
     jitter: { turn: 0.087, depth: [0, 1], roll: 0.5 },
   },
 };
@@ -584,41 +587,6 @@ export var PILE: Array<[actor: Actor, thickness: number]> = [
 ];
 
 var _BASE: Partial<Record<Actor, number>> = { sketchbook: 0.09 };
-
-var _CARRY_SHARE: Partial<Record<Actor, number>> = { sketchbook: 0.55 };
-
-export var carryShare = (actor: Actor) => _CARRY_SHARE[actor] ?? 1;
-
-export var carryTravel = (actor: Actor, p: number) =>
-  clamp(p / carryShare(actor));
-
-export var SKETCH_TIMELINE = { open: [0.58, 0.9], blank: [0.9, 1] } as const;
-
-export var ACTOR_SECONDS: Partial<
-  Record<Actor, [forth: number, back: number]>
-> = {
-  resume: [2.2, 2],
-  sketchbook: [2.6, 2.6],
-  tablet: [2.2, 2],
-  plane: [2.6, 1.6],
-};
-
-export var CARRY_SPAN = 0.9;
-
-export var carryEase = (t: number) =>
-  ((x) => x * x * x * (x * (x * 6 - 15) + 10))(clamp(t / CARRY_SPAN));
-
-export var carryTime = (p: number) =>
-  p <= 0 || p >= 1
-    ? clamp(p)
-    : Array.from({ length: 24 }).reduce<[number, number]>(
-        ({ 0: low, 1: high }) =>
-          ((mid) =>
-            carryEase(mid * CARRY_SPAN) < p ? [mid, high] : [low, mid])(
-            (low + high) / 2
-          ),
-        [0, 1]
-      )[1];
 
 export type Footprint = {
   center: [number, number];

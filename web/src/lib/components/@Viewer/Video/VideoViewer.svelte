@@ -5,6 +5,7 @@
   import { setTheme, shell } from '#lib/common/shell.svelte.ts';
   import type { ContactRecord, NavItem, Shot, Theme } from '#lib/common/types.ts';
   import { delay, localize } from '#lib/common/utils.ts';
+  import sound from '#lib/components/@UX/Sound/engine.ts';
   import type { Dictionary } from '#lib/i18n/context.ts';
   import {
     afterNavigate,
@@ -15,6 +16,7 @@
   } from '$app/navigation';
   import DeskLabel from '../DeskLabel.svelte';
   import type { Phase } from '../Scene/state.svelte';
+  import { createVideoSound } from '../Sound/video-sound';
   import {
     type Clip,
     cardLinks,
@@ -114,6 +116,7 @@
     tossed: { thrown: false, away: false },
   };
 
+  const audio = createVideoSound(engine.theme);
   const sources = new Map<string, Promise<string>>();
 
   const _theme = (): Theme => shell.theme;
@@ -177,6 +180,8 @@
       shown[slot] = true;
       engine.playing = el;
       engine.live = true;
+      const showing = engine.showing;
+      void (showing && audio.swap(showing.spot, showing.leg, showing.clip, engine.theme));
       void (el && engine.showing?.leg && _hurried() && (el.playbackRate = _HURRY));
       void delay(ms + 50).then(
         () => void (front === slot && ((shown[1 - slot] = false), videos[1 - slot]?.pause()))
@@ -299,7 +304,8 @@
       ((engine.tossed.away = true), _home()));
 
   const _tick = () =>
-    void (engine.live &&
+    void (audio.tick(engine.live ? engine.playing : null),
+    engine.live &&
       engine.showing?.leg?.name === 'toss' &&
       engine.showing.clip &&
       engine.playing &&
@@ -453,6 +459,7 @@
     window.addEventListener(INQUIRY_SENT, onSent);
     return () => {
       cancelAnimationFrame(frame.id);
+      sound.stop();
       window.removeEventListener('resize', _measure);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener(INQUIRY_SENT, onSent);

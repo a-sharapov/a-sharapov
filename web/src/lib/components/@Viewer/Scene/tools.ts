@@ -1,9 +1,7 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
-import { clamp } from '#lib/common/utils.ts';
 import { smooth } from './carry';
 import { onFrame, PEN_HOLDER, PEN_SLOTS } from './layout';
 import {
-  carryTime,
   roomFor,
   TOOL_STEADY,
   TOOLS,
@@ -12,6 +10,7 @@ import {
   toolLaid,
 } from './staging';
 import type { Actor } from './state.svelte';
+import { toolAt } from './timing';
 
 var _OUT = { share: 0.25, length: 9.8 };
 
@@ -45,12 +44,7 @@ export var TOOL_PATHS: Record<
 export var TOOL_OUT_SHARE = _OUT.share;
 
 export var toolProgress = (tool: Tool, actors: Record<Actor, number>) =>
-  ((x) => x * x * (3 - 2 * x))(
-    clamp(
-      (carryTime(actors[TOOLS[tool].actor]) - TOOLS[tool].window[0]) /
-        (TOOLS[tool].window[1] - TOOLS[tool].window[0])
-    )
-  );
+  toolAt(tool, actors[TOOLS[tool].actor]);
 
 export type ToolPose = { position: Vector3; quaternion: Quaternion };
 

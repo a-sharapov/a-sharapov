@@ -4,6 +4,7 @@ import { shell } from '#lib/common/shell.svelte.ts';
 import type { ContactRecord, NavItem } from '#lib/common/types.ts';
 import PaperCard from '#lib/components/@Content/Card/PaperCard.svelte';
 import SceneLoaderExtras from '#lib/components/@UX/SceneLoader/SceneLoaderExtras.svelte';
+import sound from '#lib/components/@UX/Sound/engine.ts';
 import type { Dictionary } from '#lib/i18n/context.ts';
 import HeaderHost from './HeaderHost.svelte';
 import { watchInquiry } from './inquiry.ts';
@@ -38,6 +39,7 @@ var _replace = <P extends Record<string, unknown>>(
     : null;
 
 var _pageMounts = (boot: Boot): Instance[] => (
+  sound.cancel(),
   addPrintLink(boot.i18n),
   mountProduction(),
   mountLeaves(boot.i18n),

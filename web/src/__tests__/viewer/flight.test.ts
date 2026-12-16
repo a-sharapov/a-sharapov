@@ -49,6 +49,7 @@ var _snapshot = (pose: PlanePose): PlanePose => ({
   position: pose.position.clone(),
   quaternion: pose.quaternion.clone(),
   unfold: pose.unfold,
+  airborne: pose.airborne,
 });
 
 type Sample = {
@@ -284,6 +285,31 @@ describe('полёт самолётика', () => {
             ).toBeLessThan(8))
           )
       ));
+
+  test('при складывании лист ещё на столе, после касания скольжение проходит без повторной посадки', () => {
+    const runs = [
+      { pose: flight.forth, launch: 0.02, touch: flight.marks.land },
+      { pose: flight.back, launch: PLANE_FOLD.back, touch: flight.marks.back },
+      {
+        pose: flight.around,
+        launch: PLANE_FOLD.around,
+        touch: flight.marks.around,
+      },
+      {
+        pose: flight.throwing,
+        launch: THROW.fold * THROW.seconds,
+        touch: flight.marks.arrival,
+      },
+    ];
+    runs.forEach(({ pose, launch, touch }) => {
+      expect(pose(launch - 0.01).airborne).toBe(false);
+      expect(pose(launch + 0.01).airborne).toBe(true);
+      expect(pose(touch - 0.01).airborne).toBe(true);
+      expect(pose(touch).airborne).toBe(false);
+      expect(pose(touch + 0.2).airborne).toBe(false);
+    });
+    expect(flight.throwing(flight.marks.swap).airborne).toBe(true);
+  });
 
   test('туда: лист ложится на место подачи до проявления контента', () => {
     const end = flight.forth(forthSeconds);

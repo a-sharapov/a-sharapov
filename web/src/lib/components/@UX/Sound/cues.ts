@@ -1,16 +1,8 @@
 export type Mood = 'day' | 'night';
 
-export type Placement = { pan: number; gain: number };
+export type Placement = { pan: number; gain: number; rate?: number };
 
 export type Lamp = Placement & { power: number };
-
-export type Motion = 'start' | 'stop' | null;
-
-export type MotionTracker = {
-  step: (speed: number, delta: number) => Motion;
-  reset: () => Motion;
-  readonly moving: boolean;
-};
 
 export var dB = (value: number) => 10 ** (value / 20);
 
@@ -28,49 +20,13 @@ export var distanceGain = (distance: number) =>
 export var crossed = (previous: number, next: number, at: number) =>
   previous < at && next >= at ? 1 : previous >= at && next < at ? -1 : 0;
 
-export var createMotion = ({
-  start,
-  stop,
-  peak,
-  settle,
-}: {
-  start: number;
-  stop: number;
-  peak: number;
-  settle: number;
-}): MotionTracker => {
-  const state = { moving: false, top: 0, still: 0 };
-  const _begin = (speed: number): Motion =>
-    speed > start
-      ? (Object.assign(state, { moving: true, top: speed, still: 0 }), 'start')
-      : null;
-  const _follow = (speed: number, delta: number): Motion => (
-    (state.top = Math.max(state.top, speed)),
-    (state.still = speed < stop ? state.still + delta : 0),
-    state.still >= settle
-      ? ((state.moving = false), state.top >= peak ? 'stop' : null)
-      : null
-  );
-
-  return {
-    step: (speed, delta) =>
-      state.moving ? _follow(speed, delta) : _begin(speed),
-    reset: () => (
-      Object.assign(state, { moving: false, top: 0, still: 0 }), null
-    ),
-    get moving() {
-      return state.moving;
-    },
-  };
-};
-
 export var planeVoice = (speed: number) =>
   ((s) => ({
-    gain: dB(-26) * s,
-    frequency: 380 + 1250 * s,
-    q: 1.3 - 0.55 * s,
+    gain: dB(-30) * s,
+    frequency: 310 + 1080 * s,
+    q: 1.1 - 0.5 * s,
     flutter: s * s,
-  }))(_smooth(4, 90, speed));
+  }))(_smooth(4, 70, speed));
 
 export var rustleActivity = (rate: number, full: number) =>
   _clamp(Math.abs(rate) / full, 0, 1);

@@ -21,6 +21,7 @@ import {
   ROOM_LOOP,
   SAMPLE_CUES,
   type SampleCue,
+  type SampleName,
 } from './samples';
 
 export type Noise = {
@@ -34,6 +35,7 @@ export type Voice = {
   out: AudioNode;
   noise: Noise;
   bank: Bank;
+  recent: Map<SampleName, Clip>;
 };
 
 type Envelope = { attack: number; peak: number; decay: number; hold?: number };
@@ -53,6 +55,7 @@ export type Cue =
   | 'coverOpen'
   | 'coverClose'
   | 'click'
+  | 'switch'
   | 'flick'
   | 'slide'
   | 'tap'
@@ -104,19 +107,20 @@ var _buffer = (
   const next = _SHAPES[kind](() => random() * 2 - 1);
   const length = Math.round(ctx.sampleRate * seconds);
   const fade = Math.round(ctx.sampleRate * _FADE);
-  const raw = Float32Array.from({ length: length + fade }, next);
-  const mean = raw.reduce((sum, value) => sum + value, 0) / raw.length;
-  const data = Float32Array.from({ length }, (_, i) =>
-    i < fade
-      ? (raw[i]! - mean) * (i / fade) +
-        (raw[length + i]! - mean) * (1 - i / fade)
-      : raw[i]! - mean
-  );
-  const rms = Math.sqrt(
-    data.reduce((sum, value) => sum + value * value, 0) / data.length
-  );
   const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-  buffer.getChannelData(0).set(data.map((value) => (value / rms) * 0.25));
+  const data = buffer.getChannelData(0);
+  let sum = 0;
+  let square = 0;
+  for (let i = 0; i < length; i++) data[i] = next();
+  for (let i = 0; i < fade; i++)
+    data[i] = data[i]! * (i / fade) + next() * (1 - i / fade);
+  for (const sample of data) {
+    sum += sample;
+    square += sample * sample;
+  }
+  const mean = sum / length;
+  const scale = 0.25 / Math.sqrt(square / length - mean * mean);
+  for (let i = 0; i < length; i++) data[i] = (data[i]! - mean) * scale;
   return buffer;
 };
 
@@ -346,7 +350,7 @@ var _pat = (
   at: number,
   { low, thump, slap }: { low: number; thump: number; slap: number }
 ) => (
-  _thump(voice, input, at, low, thump, 0.085),
+  _thump(voice, input, at, low, thump, 0.074),
   _layer(
     voice,
     input,
@@ -360,7 +364,7 @@ var _pat = (
 var _CERAMIC: Partials = {
   frequencies: [1870, 2960, 4630, 6900],
   amps: [1, 0.7, 0.45, 0.25],
-  decays: [0.26, 0.19, 0.13, 0.08],
+  decays: [0.16, 0.13, 0.09, 0.05],
 };
 
 var _PLATINUM: Partials = {
@@ -410,18 +414,18 @@ var _VOICES: Record<
   }
 > = {
   paperLift: {
-    level: dB(-24),
+    level: dB(-23.5),
     play: (voice, input, at) => (
-      _slide(voice, input, at, 2600, 0.6, {
-        attack: 0.05,
-        peak: 0.5,
-        hold: 0.08,
-        decay: 0.3,
+      _slide(voice, input, at, 2250, 0.6, {
+        attack: 0.032,
+        peak: 0.64,
+        hold: 0.036,
+        decay: 0.22,
       }),
       _grains(voice, input, at, {
-        count: 12,
-        spread: 0.35,
-        band: [2000, 7500],
+        count: 10,
+        spread: 0.24,
+        band: [1500, 6000],
         q: 2.5,
         length: [0.008, 0.026],
         level: 0.9,
@@ -429,7 +433,7 @@ var _VOICES: Record<
     ),
   },
   bookLift: {
-    level: dB(-23),
+    level: dB(-24),
     play: (voice, input, at) => (
       _slide(voice, input, at, 1300, 0.7, {
         attack: 0.06,
@@ -448,7 +452,7 @@ var _VOICES: Record<
     ),
   },
   tabletLift: {
-    level: dB(-25),
+    level: dB(-26),
     play: (voice, input, at) =>
       _slide(voice, input, at, 950, 0.8, {
         attack: 0.07,
@@ -458,29 +462,29 @@ var _VOICES: Record<
       }),
   },
   paperPat: {
-    level: dB(-23),
+    level: dB(-28),
     play: (voice, input, at) =>
       _pat(voice, input, at, { low: 125, thump: 0.7, slap: 0.55 }),
   },
   bookPat: {
-    level: dB(-23),
+    level: dB(-29),
     play: (voice, input, at) =>
       _pat(voice, input, at, { low: 88, thump: 1, slap: 0.35 }),
   },
   tabletPat: {
-    level: dB(-23),
+    level: dB(-29.5),
     play: (voice, input, at) => (
       _pat(voice, input, at, { low: 98, thump: 0.9, slap: 0.15 }),
       _partials(voice, input, at, _ALUMINIUM, 0.06)
     ),
   },
   planePat: {
-    level: dB(-25),
+    level: dB(-29),
     play: (voice, input, at) =>
       _pat(voice, input, at, { low: 170, thump: 0.25, slap: 0.6 }),
   },
   planeLaunch: {
-    level: dB(-24),
+    level: dB(-27),
     play: (voice, input, at) =>
       _layer(
         voice,
@@ -492,7 +496,7 @@ var _VOICES: Record<
       ),
   },
   strap: {
-    level: dB(-29),
+    level: dB(-33),
     play: (voice, input, at) =>
       ((oscillator) => (
         oscillator.frequency.setValueAtTime(390, at),
@@ -506,7 +510,7 @@ var _VOICES: Record<
       ))(_tone(voice.ctx, at, 0.2, 390, 'triangle')),
   },
   coverOpen: {
-    level: dB(-27),
+    level: dB(-25),
     play: (voice, input, at) => (
       _slide(voice, input, at, 1700, 0.7, {
         attack: 0.04,
@@ -525,19 +529,26 @@ var _VOICES: Record<
     ),
   },
   coverClose: {
-    level: dB(-25),
+    level: dB(-32),
     play: (voice, input, at) =>
       _pat(voice, input, at, { low: 105, thump: 0.6, slap: 0.4 }),
   },
+  switch: {
+    level: dB(-31),
+    play: (voice, input, at) => (
+      _press(voice, input, at, 1560),
+      _thump(voice, input, at + 0.008, 310, 0.65, 0.034)
+    ),
+  },
   click: {
-    level: dB(-22),
+    level: dB(-27.5),
     play: (voice, input, at) => (
       _press(voice, input, at, 2350),
       _press(voice, _gainTo(voice.ctx, 0.45, input), at + 0.085, 2900)
     ),
   },
   flick: {
-    level: dB(-21),
+    level: dB(-23.5),
     play: (voice, input, at) =>
       ((filter) => (
         filter.frequency.setValueAtTime(650, at),
@@ -552,7 +563,7 @@ var _VOICES: Record<
       ))(_filter(voice.ctx, 'bandpass', 650, 1.2)),
   },
   slide: {
-    level: dB(-33),
+    level: dB(-33.5),
     play: (voice, input, at) =>
       _layer(
         voice,
@@ -560,10 +571,10 @@ var _VOICES: Record<
         at,
         'white',
         [
-          _filter(voice.ctx, 'highpass', 3500, 0.7),
-          _filter(voice.ctx, 'bandpass', 6000, 0.7),
+          _filter(voice.ctx, 'highpass', 1800, 0.7),
+          _filter(voice.ctx, 'bandpass', 4400, 0.7),
         ],
-        { attack: 0.012, peak: 1, hold: 0.05, decay: 0.12 }
+        { attack: 0.012, peak: 1, hold: 0.032, decay: 0.115 }
       ),
   },
   tap: {
@@ -574,11 +585,11 @@ var _VOICES: Record<
     ),
   },
   penTock: {
-    level: dB(-27),
+    level: dB(-29.5),
     play: (voice, input, at) =>
       _bounce(
         (when, level) => (
-          _partials(voice, input, when, _PLATINUM, 0.3 * level),
+          _partials(voice, input, when, _PLATINUM, 0.26 * level),
           _transient(voice, input, when, 2000, 0.8 * level)
         ),
         at,
@@ -586,7 +597,7 @@ var _VOICES: Record<
       ),
   },
   pencilTock: {
-    level: dB(-23),
+    level: dB(-24.5),
     play: (voice, input, at) =>
       _bounce(
         (when, level) => (
@@ -613,21 +624,22 @@ var _VOICES: Record<
       ),
   },
   stylusTock: {
-    level: dB(-26),
+    level: dB(-30.5),
     play: (voice, input, at) =>
       _bounce(
         (when, level) => (
-          _partials(voice, input, when, _ALUMINIUM, 0.3 * level),
-          _transient(voice, input, when, 2200, 0.7 * level)
+          _partials(voice, input, when, _ALUMINIUM, 0.19 * level),
+          _thump(voice, input, when, 510, 0.36 * level, 0.034),
+          _transient(voice, input, when, 2200, 0.29 * level)
         ),
         at,
         1
       ),
   },
   clink: {
-    level: dB(-28),
+    level: dB(-31),
     play: (voice, input, at) => (
-      _partials(voice, input, at, _CERAMIC, 0.3),
+      _partials(voice, input, at, _CERAMIC, 0.275),
       _transient(voice, input, at, 2500, 0.7, 0.003)
     ),
   },
@@ -661,15 +673,24 @@ var _playClip = (
   placement: Placement
 ) =>
   ((source) => (
+    voice.recent.set(spec.sample, clip),
     (source.buffer = clip.buffer),
     source.playbackRate.setValueAtTime(
-      (spec.rate ?? 1) * jitter(Math.random(), JITTER.rate),
+      (spec.rate ?? 1) *
+        (placement.rate ?? 1) *
+        jitter(Math.random(), JITTER.rate),
       at
     ),
-    source.connect(
+    _chain(
+      source,
+      ...(spec.cutoff ? [_filter(voice.ctx, 'lowpass', spec.cutoff, 0)] : []),
       _bus(voice, at, {
-        ...placement,
-        gain: placement.gain * spec.level * jitterGain(Math.random()),
+        pan: placement.pan,
+        gain:
+          placement.gain *
+          spec.level *
+          (clip.trim ?? 1) *
+          jitterGain(Math.random()),
       })
     ),
     source.start(at, clip.offset),
@@ -693,7 +714,13 @@ export var playCue = (
   ((spec) =>
     ((clips) =>
       spec && clips?.length
-        ? _playClip(voice, spec, pickClip(clips, Math.random()), at, placement)
+        ? _playClip(
+            voice,
+            spec,
+            pickClip(clips, Math.random(), voice.recent.get(spec.sample)),
+            at,
+            placement
+          )
         : _synth(voice, cue, at, placement))(
       spec && voice.bank.get(spec.sample)
     ))(SAMPLE_CUES[cue]);
@@ -764,11 +791,11 @@ export var createAmbience = (voice: Voice, mood: Mood, at = 0) => {
   );
   const room = ctx.createGain();
   const roomLowpass = _filter(ctx, 'lowpass', settings.roomLowpass, 0.5);
-  const state = { mood, real: false };
+  const state = { mood, real: false, ticking: false };
   room.gain.setValueAtTime(0, at);
   _chain(roomLowpass, room, out);
   const clock = ctx.createGain();
-  clock.gain.setValueAtTime(settings.clock, at);
+  clock.gain.setValueAtTime(0, at);
   _chain(clock, _bus(voice, at, { pan: CLOCK_PAN, gain: 1 }));
   const hum = ctx.createGain();
   const humPan = ctx.createStereoPanner();
@@ -791,7 +818,7 @@ export var createAmbience = (voice: Voice, mood: Mood, at = 0) => {
         _target(lowpass.frequency, target.lowpass, when, 0.8),
         _target(roomLowpass.frequency, target.roomLowpass, when, 0.8),
         _target(room.gain, state.real ? target.room : 0, when, 0.8),
-        _target(clock.gain, target.clock, when, 0.8),
+        _target(clock.gain, state.ticking ? target.clock : 0, when, 0.55),
         _synthGain(target, when)
       ))(AMBIENCE[next]),
     lamp: ({ power, pan, gain }: Lamp, when: number) => (
@@ -806,7 +833,9 @@ export var createAmbience = (voice: Voice, mood: Mood, at = 0) => {
         _synthGain(target, when)
       ))(AMBIENCE[state.mood]),
     clock: (clip: Clip, when: number) =>
-      void _sampleLoop(ctx, clip, CLOCK_LOOP, when).connect(clock),
+      void (_sampleLoop(ctx, clip, CLOCK_LOOP, when).connect(clock),
+      (state.ticking = true),
+      _target(clock.gain, AMBIENCE[state.mood].clock, when, 0.32)),
   };
 };
 
@@ -856,7 +885,7 @@ export var createRustle = (voice: Voice, at = 0) => {
   const bed = ctx.createGain();
   const level = ctx.createGain();
   bed.gain.setValueAtTime(0, at);
-  level.gain.setValueAtTime(dB(-24), at);
+  level.gain.setValueAtTime(dB(-25.5), at);
   _chain(panner, level, out);
   _chain(
     _loop(voice, 'pink', at),
@@ -900,16 +929,17 @@ export var createRustle = (voice: Voice, at = 0) => {
       ((clip) => (
         _target(bed.gain, activity * (clip ? 0.12 : 0.35), when, 0.05),
         _target(panner.pan, pan, when, 0.08),
-        clip
-          ? _slices(clip, activity, delta, when)
-          : _grains(voice, panner, when, {
-              count: grainCount(activity, delta, Math.random()),
-              spread: delta,
-              band: [1800, 7500],
-              q: 2.4,
-              length: [0.008, 0.028],
-              level: 0.8,
-            })
+        activity > 0 &&
+          (clip
+            ? _slices(clip, activity, delta, when)
+            : _grains(voice, panner, when, {
+                count: grainCount(activity, delta, Math.random()),
+                spread: delta,
+                band: [1800, 7500],
+                q: 2.4,
+                length: [0.008, 0.028],
+                level: 0.8,
+              }))
       ))(voice.bank.get('crinkle')?.[0]),
     rate: GRAIN_RATE,
   };
